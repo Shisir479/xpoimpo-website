@@ -203,12 +203,12 @@ const ProductCard = ({ product }: ProductCardProps) => {
             </div>
           )}
 
-          {/* Action Buttons (Wishlist & Compare) top-right */}
-          <div className="absolute top-2 right-2 z-20 flex flex-col gap-1.5">
+          {/* Action Buttons (Wishlist) top-right - Initially hidden, shows on hover */}
+          <div className="absolute top-2 right-2 z-20 flex flex-col gap-1.5 transition-all duration-300 opacity-0 transform translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 pointer-events-none group-hover:pointer-events-auto">
             {/* Wishlist Button */}
             <button
               onClick={handleToggleWishlist}
-              className={`w-8 h-8 rounded flex items-center justify-center transition-all duration-200 bg-white shadow-sm border border-gray-100 ${
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 bg-white shadow-md border border-gray-100 cursor-pointer ${
                 isInWishlist
                   ? "text-[#eb1c24] bg-red-50"
                   : "text-gray-500 hover:text-[#eb1c24] hover:bg-gray-50"
