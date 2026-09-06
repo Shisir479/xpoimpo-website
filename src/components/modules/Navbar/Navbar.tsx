@@ -186,7 +186,7 @@ export default function Navbar() {
   const email = settings?.contactAndSocial?.email || "mekog@support.com";
 
   return (
-    <header className="w-full select-none">
+    <header className="w-full select-none sticky top-0 z-50 shadow-md bg-white">
       {/* ═══════════════════════════════════════════════════════════════
           TIER 1 ▸ Top Bar (Call Us, Email, Sign In / Register)
       ═══════════════════════════════════════════════════════════════ */}
@@ -289,7 +289,7 @@ export default function Navbar() {
       {/* ═══════════════════════════════════════════════════════════════
           TIER 2 ▸ Middle White Nav Bar (Logo + Links + Wishlist + Cart)
       ═══════════════════════════════════════════════════════════════ */}
-      <div className="w-full bg-white border-b border-gray-100 py-3 sm:py-4">
+      <div className="w-full bg-white border-b border-gray-100 py-2 sm:py-3">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-4">
             {/* ── Left: Logo ── */}
@@ -310,7 +310,7 @@ export default function Navbar() {
                     alt="Logo"
                     width={200}
                     height={160}
-                    className="h-20 w-28 object-contain "
+                    className="h-14 sm:h-16 md:h-20 w-auto object-contain"
                     priority
                   />
                 ) : (
@@ -505,7 +505,7 @@ export default function Navbar() {
       {/* ═══════════════════════════════════════════════════════════════
           TIER 3 ▸ Bottom Red Bar (ALL CATEGORIES + Search Bar)
       ═══════════════════════════════════════════════════════════════ */}
-      <div className="w-full bg-[#eb1c24] py-1.5 shadow-md sticky top-0 z-40">
+      <div className="w-full bg-[#eb1c24] py-1.5 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 sm:gap-4">
             {/* ── ALL CATEGORIES Button ── */}
