@@ -32,7 +32,20 @@ export default function BannerSlider({ ssrSettings }: { ssrSettings?: any }) {
         href: "/product-listing",
       }));
     }
-    return [];
+    return [
+      {
+        _id: "slide-default-1",
+        imageUrl: "/b1.png",
+        alt: "Special Offer Banner",
+        href: "/product-listing",
+      },
+      {
+        _id: "slide-default-2",
+        imageUrl: "/b2.png",
+        alt: "New Arrivals Banner",
+        href: "/product-listing",
+      },
+    ];
   }, [settings]);
 
   const [current, setCurrent] = useState(0);

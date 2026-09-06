@@ -42,7 +42,7 @@ export default function AdidasCollection() {
               typeof product.description === "object" &&
               "name" in product.description
                 ? String((product.description as Record<string, unknown>).name)
-                : product.title || "Product"),
+                : (product as any).title || "Product"),
             image:
               (typeof product.image === "string" && product.image) ||
               (typeof product.featuredImg === "string" &&

@@ -15,7 +15,7 @@ const toNum = (v: unknown): number => {
 };
 
 const pickTitle = (p: IProduct) =>
-  p?.description?.name || p?.name || p?.title || p?.label || "Product";
+  p?.description?.name || p?.name || (p as any)?.title || (p as any)?.label || "Product";
 
 const pickImage = (p: IProduct): string => {
   if (!p) return "/placeholder.png";
@@ -23,7 +23,7 @@ const pickImage = (p: IProduct): string => {
   if (typeof feat === "string" && feat.trim() !== "") return feat;
   if (Array.isArray(feat) && feat.length > 0) return feat[0];
   if (p.gallery && p.gallery.length > 0) return p.gallery[0];
-  if (p.image) return p.image;
+  if ((p as any).image) return (p as any).image;
   return "/placeholder.png";
 };
 
@@ -63,9 +63,9 @@ function mapRealReviewed(list: IProduct[], limit: number): UIItem[] {
         toNum(p?.productInfo?.price) ||
         toNum(p?.price) ||
         0;
-      const mrp = toNum(p?.productInfo?.price) || toNum(p?.mrp) || price;
+      const mrp = toNum(p?.productInfo?.price) || toNum((p as any)?.mrp) || price;
       return {
-        id: p._id || p.id || "",
+        id: p._id || (p as any).id || "",
         title: pickTitle(p),
         image: pickImage(p),
         price,
@@ -97,9 +97,9 @@ function mapFallbackFromData(list: IProduct[], limit: number): UIItem[] {
       toNum(p?.productInfo?.price) ||
       toNum(p?.price) ||
       1200 + i * 60;
-    const mrp = toNum(p?.productInfo?.price) || toNum(p?.mrp) || price;
+    const mrp = toNum(p?.productInfo?.price) || toNum((p as any)?.mrp) || price;
     return {
-      id: p._id || p.id || `tr-${i}`,
+      id: p._id || (p as any).id || `tr-${i}`,
       title: pickTitle(p),
       image: pickImage(p),
       price,

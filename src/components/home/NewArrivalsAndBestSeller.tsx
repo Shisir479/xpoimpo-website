@@ -87,8 +87,8 @@ export default function NewArrivalsAndBestSeller() {
   // Normalize Products from API
   const newArrivals = useMemo(() => {
     if (Array.isArray(apiProducts) && apiProducts.length >= 4) {
-      return apiProducts.slice(0, 4).map((p) => ({
-        _id: String(p._id || p.id),
+      return apiProducts.slice(0, 4).map((p: any) => ({
+        _id: String(p._id || p.id || ""),
         name: p.description?.name || p.name || "Product",
         image: p.featuredImg || (Array.isArray(p.gallery) && p.gallery[0]) || "/placeholder.png",
         price: p.productInfo?.salePrice || p.productInfo?.price || p.price || 0,
@@ -102,8 +102,8 @@ export default function NewArrivalsAndBestSeller() {
 
   const bestSellers = useMemo(() => {
     if (Array.isArray(apiProducts) && apiProducts.length >= 7) {
-      return apiProducts.slice(4, 7).map((p) => ({
-        _id: String(p._id || p.id),
+      return apiProducts.slice(4, 7).map((p: any) => ({
+        _id: String(p._id || p.id || ""),
         name: p.description?.name || p.name || "Product",
         image: p.featuredImg || (Array.isArray(p.gallery) && p.gallery[0]) || "/placeholder.png",
         price: p.productInfo?.salePrice || p.productInfo?.price || p.price || 0,
@@ -125,8 +125,7 @@ export default function NewArrivalsAndBestSeller() {
         productName: item.name,
         unitPrice: Number(item.price),
         quantity: 1,
-        totalAmount: Number(item.price),
-        image: item.image,
+        productImage: item.image,
       })
     );
 
