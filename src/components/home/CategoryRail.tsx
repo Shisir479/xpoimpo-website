@@ -1,18 +1,39 @@
 "use client";
 
-import { useMemo, useRef, useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useMemo, useState, useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  Flame,
+  Tv,
+  Armchair,
+  Shirt,
+  Sparkles,
+  ShoppingBag,
+  Baby,
+  BookOpen,
+  Camera,
+  Smartphone,
+  Watch,
+  Coffee,
+  Tag,
+  Gamepad2,
+  Clock,
+  Utensils,
+  Footprints,
+  Crown,
+  Briefcase,
+  LucideIcon,
+} from "lucide-react";
+
 import {
   useGetAllCategoryQuery,
   type RemoteCategory,
 } from "@/redux/featured/category/categoryApi";
-import Image from "next/image";
-import Link from "next/link";
-import { ChevronRight, ChevronLeft } from "lucide-react";
+import { useGetAllProductsQuery } from "@/redux/featured/product/productApi";
+import type { IProduct } from "@/types/product";
 
-// ─── Types ───────────────────────────────────────────────────────────────────
-type UICategory = { id: string; slug?: string; label: string; image?: string };
-
+// ─── Safe Record Helpers ─────────────────────────────────────────────────────
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
@@ -23,291 +44,302 @@ function getStr(obj: unknown, key: string): string | undefined {
   const v = getProp(obj, key);
   return typeof v === "string" ? v : undefined;
 }
+function getArray(obj: unknown, key: string): unknown[] {
+  const v = getProp(obj, key);
+  return Array.isArray(v) ? v : [];
+}
 
-const GRADIENTS = [
-  "from-violet-500 to-purple-700",
-  "from-pink-500 to-rose-700",
-  "from-blue-500 to-indigo-700",
-  "from-emerald-500 to-teal-700",
-  "from-amber-500 to-orange-700",
-  "from-cyan-500 to-blue-700",
-  "from-fuchsia-500 to-pink-700",
-  "from-lime-500 to-green-700",
+// ─── Icon Mapping by Keyword ─────────────────────────────────────────────────
+function getCategoryIcon(name: string): LucideIcon {
+  const n = name.toLowerCase();
+  if (n.includes("hot") || n.includes("trend") || n.includes("deal") || n.includes("popular")) return Flame;
+  if (n.includes("elect") || n.includes("tech") || n.includes("gadget") || n.includes("pc") || n.includes("laptop")) return Tv;
+  if (n.includes("furn") || n.includes("chair") || n.includes("bed") || n.includes("home")) return Armchair;
+  if (n.includes("garm") || n.includes("cloth") || n.includes("fash") || n.includes("dress") || n.includes("wear")) return Shirt;
+  if (n.includes("health") || n.includes("beauty") || n.includes("cosmetic") || n.includes("skin")) return Sparkles;
+  if (n.includes("bag") || n.includes("handbag") || n.includes("purse") || n.includes("luggage")) return ShoppingBag;
+  if (n.includes("baby") || n.includes("kid") || n.includes("mom") || n.includes("toy") || n.includes("child")) return Baby;
+  if (n.includes("book") || n.includes("office") || n.includes("paper") || n.includes("stationery")) return BookOpen;
+  if (n.includes("cam") || n.includes("photo")) return Camera;
+  if (n.includes("phone") || n.includes("mobile") || n.includes("ipad")) return Smartphone;
+  if (n.includes("watch") || n.includes("clock")) return Watch;
+  if (n.includes("drink") || n.includes("tea") || n.includes("coffee") || n.includes("food") || n.includes("milk")) return Coffee;
+  if (n.includes("game") || n.includes("xbox") || n.includes("ps")) return Gamepad2;
+  if (n.includes("clock")) return Clock;
+  if (n.includes("kitchen") || n.includes("cook")) return Utensils;
+  if (n.includes("shoe") || n.includes("footwear")) return Footprints;
+  if (n.includes("hat") || n.includes("cap")) return Crown;
+  return Tag;
+}
+
+// ─── Product Normalizer ─────────────────────────────────────────────────────
+type UIProduct = {
+  id: string;
+  title: string;
+  thumb: string;
+  categoryTokens: string[];
+};
+
+function normalizeProduct(p: IProduct): UIProduct {
+  const id = String(p._id || (p as { id?: string }).id || "");
+  const title =
+    p.description?.name ||
+    p.name ||
+    (p as { title?: string }).title ||
+    "Product";
+
+  const rawThumb =
+    p.featuredImg ||
+    (Array.isArray(p.gallery) && p.gallery[0]) ||
+    "/placeholder.png";
+
+  const tokens: string[] = [];
+
+  // Extract category tokens from brandAndCategories
+  const bac = getProp(p, "brandAndCategories");
+  if (isRecord(bac)) {
+    const cats = getArray(bac, "categories");
+    for (const item of cats) {
+      if (typeof item === "string") {
+        tokens.push(item.trim().toLowerCase());
+      } else if (isRecord(item)) {
+        const cid = getStr(item, "_id") ?? getStr(item, "id");
+        const slug = getStr(item, "slug");
+        const nm = getStr(item, "name") ?? getStr(item, "label");
+        if (cid) tokens.push(cid.toLowerCase());
+        if (slug) tokens.push(slug.toLowerCase());
+        if (nm) tokens.push(nm.trim().toLowerCase());
+      }
+    }
+  }
+
+  // Categories flat array
+  const flatCats = getArray(p, "categories");
+  for (const c of flatCats) {
+    if (typeof c === "string") tokens.push(c.trim().toLowerCase());
+  }
+
+  return {
+    id,
+    title,
+    thumb: rawThumb,
+    categoryTokens: tokens,
+  };
+}
+
+// ─── Sample Trending Products (Fallback if DB has fewer products) ───────────
+const SAMPLE_FALLBACKS = [
+  { id: "sample-1", title: "Camera", thumb: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&q=80" },
+  { id: "sample-2", title: "Phone", thumb: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&q=80" },
+  { id: "sample-3", title: "Ipad Pro", thumb: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&q=80" },
+  { id: "sample-4", title: "PC & Laptop", thumb: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&q=80" },
+  { id: "sample-5", title: "Spelt Hoodie", thumb: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=400&q=80" },
+  { id: "sample-6", title: "Footwear", thumb: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80" },
+  { id: "sample-7", title: "Fashion Hat", thumb: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=400&q=80" },
+  { id: "sample-8", title: "Luggage Bag", thumb: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&q=80" },
+  { id: "sample-9", title: "Cosmetics", thumb: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&q=80" },
+  { id: "sample-10", title: "Xbox", thumb: "https://images.unsplash.com/photo-1605901309584-818e25960a8f?w=400&q=80" },
+  { id: "sample-11", title: "Ceramic Clock", thumb: "https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?w=400&q=80" },
+  { id: "sample-12", title: "Kitchen Utensils", thumb: "https://images.unsplash.com/photo-1584990347449-399b662d51b3?w=400&q=80" },
+  { id: "sample-13", title: "Side Chair", thumb: "https://images.unsplash.com/photo-1580481077197-734ed170a798?w=400&q=80" },
+  { id: "sample-14", title: "Toy", thumb: "https://images.unsplash.com/photo-1558877385-81a1c7e67d72?w=400&q=80" },
+  { id: "sample-15", title: "Requisite", thumb: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400&q=80" },
+  { id: "sample-16", title: "Smart Watch", thumb: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80" },
 ];
 
-// ─── Component ───────────────────────────────────────────────────────────────
 export default function CategoryRail({
   ssrCategories,
 }: {
   ssrCategories?: RemoteCategory[];
 }) {
-  const { data: queryData } = useGetAllCategoryQuery(undefined, {
+  const { data: categoryData } = useGetAllCategoryQuery(undefined, {
     skip: !!ssrCategories,
   });
-  const data = ssrCategories ?? queryData;
-  const router = useRouter();
-  const railRef = useRef<HTMLDivElement>(null);
-  const [offset, setOffset] = useState(0); // pixel offset
-  const [isPaused, setIsPaused] = useState(false);
-  const [touchStart, setTouchStart] = useState<number | null>(null);
-  const [cardWidth, setCardWidth] = useState(0);
-  const autoRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const rawCategories = ssrCategories ?? categoryData;
 
-  // ─── Normalize categories ─────────────────────────────────────────────────
-  const cats = useMemo<UICategory[]>(() => {
-    const raw: RemoteCategory[] = Array.isArray(data) ? data : [];
-    return raw.map((c) => {
-      const id = String((c._id ?? c.id ?? c.slug ?? "") || "");
-      const slug = typeof c.slug === "string" ? c.slug : undefined;
+  const { data: productsData, isLoading: isProductsLoading } = useGetAllProductsQuery();
+
+  // ─── Build Category Tabs ──────────────────────────────────────────────────
+  const categoryTabs = useMemo(() => {
+    const list = Array.isArray(rawCategories) ? rawCategories : [];
+    const formatted = list.map((c) => {
+      const id = String(c._id || c.id || c.slug || "");
+      const slug = typeof c.slug === "string" ? c.slug : id;
       const label = String(getStr(c, "name") ?? getStr(c, "label") ?? "Category");
-      const icon = getProp(c, "icon");
-      const iconUrl = isRecord(icon) ? getStr(icon, "url") : undefined;
-      const image = getStr(c, "image") ?? iconUrl ?? undefined;
-      return { id, slug, label, image };
+      return {
+        id: slug || id,
+        rawId: id,
+        slug,
+        label,
+        Icon: getCategoryIcon(label),
+      };
     });
-  }, [data]);
 
-  // Triple clone for seamless infinite loop
-  const items = useMemo(() => {
-    if (cats.length === 0) return [];
-    return [...cats, ...cats, ...cats];
-  }, [cats]);
+    // Add "Hot Trending" as the default first category tab
+    return [
+      {
+        id: "hot-trending",
+        rawId: "hot-trending",
+        slug: "hot-trending",
+        label: "Hot Trending",
+        Icon: Flame,
+      },
+      ...formatted,
+    ];
+  }, [rawCategories]);
 
-  // Measure card width on mount and resize
-  const measureCard = useCallback(() => {
-    if (!railRef.current || cats.length === 0) return;
-    const containerWidth = railRef.current.parentElement?.clientWidth ?? 0;
-    let perView = 4;
-    if (window.innerWidth < 480) perView = 1;
-    else if (window.innerWidth < 640) perView = 2;
-    else if (window.innerWidth < 1024) perView = 3;
-    const gap = 12; // px gap between cards
-    const cw = (containerWidth - gap * (perView - 1)) / perView;
-    setCardWidth(cw);
-    // Start at middle clone
-    setOffset(-(cats.length * (cw + gap)));
-  }, [cats.length]);
+  // Active category state - initially first tab is active
+  const [activeTabId, setActiveTabId] = useState<string>("hot-trending");
 
+  // Keep first category active if tabs change
   useEffect(() => {
-    // Small delay to let DOM paint first
-    const t = setTimeout(measureCard, 100);
-    window.addEventListener("resize", measureCard);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener("resize", measureCard);
-    };
-  }, [measureCard]);
+    if (categoryTabs.length > 0 && !categoryTabs.some((t) => t.id === activeTabId)) {
+      setActiveTabId(categoryTabs[0].id);
+    }
+  }, [categoryTabs, activeTabId]);
 
-  const GAP = 12; // px
+  // ─── Normalized Products ──────────────────────────────────────────────────
+  const normalizedProducts = useMemo<UIProduct[]>(() => {
+    if (!Array.isArray(productsData)) return [];
+    return productsData.map(normalizeProduct);
+  }, [productsData]);
 
-  const totalItems = items.length;
-  const cloneLength = cats.length; // number of items in one copy
-
-  const slideNext = useCallback(() => {
-    if (cats.length === 0 || cardWidth === 0) return;
-    setOffset((prev) => {
-      const next = prev - (cardWidth + GAP);
-      // If we've gone past 2nd copy, silently jump back to 1st copy equivalent
-      const boundary = -(cloneLength * 2 * (cardWidth + GAP));
-      if (next <= boundary) {
-        return -(cloneLength * (cardWidth + GAP));
+  // ─── Filtered Products for Active Tab ──────────────────────────────────────
+  const displayedProducts = useMemo(() => {
+    if (activeTabId === "hot-trending") {
+      if (normalizedProducts.length > 0) {
+        return normalizedProducts.slice(0, 16);
       }
-      return next;
-    });
-  }, [cats.length, cardWidth, cloneLength]);
+      return SAMPLE_FALLBACKS;
+    }
 
-  const slidePrev = useCallback(() => {
-    if (cats.length === 0 || cardWidth === 0) return;
-    setOffset((prev) => {
-      const next = prev + (cardWidth + GAP);
-      // If we've gone before 1st copy, silently jump to 2nd copy equivalent
-      const boundary = 0;
-      if (next >= boundary) {
-        return -(cloneLength * (cardWidth + GAP));
-      }
-      return next;
-    });
-  }, [cats.length, cardWidth, cloneLength]);
+    const currentTab = categoryTabs.find((t) => t.id === activeTabId);
+    if (!currentTab) return normalizedProducts.slice(0, 16);
 
-  // Auto-slide
-  useEffect(() => {
-    if (isPaused || cats.length === 0 || cardWidth === 0) return;
-    autoRef.current = setInterval(slideNext, 3000);
-    return () => {
-      if (autoRef.current) clearInterval(autoRef.current);
-    };
-  }, [isPaused, cats.length, cardWidth, slideNext]);
+    const tokenMatches = [
+      currentTab.id.toLowerCase(),
+      currentTab.rawId.toLowerCase(),
+      currentTab.slug.toLowerCase(),
+      currentTab.label.trim().toLowerCase(),
+    ];
 
-  // Touch swipe
-  const onTouchStart = (e: React.TouchEvent) =>
-    setTouchStart(e.touches[0].clientX);
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchStart === null) return;
-    const diff = touchStart - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 40) diff > 0 ? slideNext() : slidePrev();
-    setTouchStart(null);
-  };
-
-  if (cats.length === 0) {
-    return (
-      <section className="w-full py-8">
-        <div className="flex items-center justify-between mb-5">
-          <div className="h-7 w-44 bg-gray-200 rounded animate-pulse" />
-          <div className="h-4 w-16 bg-gray-200 rounded animate-pulse" />
-        </div>
-        <div className="flex gap-3">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="flex-1 aspect-[3/4] bg-gray-200 rounded-xl animate-pulse" />
-          ))}
-        </div>
-      </section>
+    const matched = normalizedProducts.filter((p) =>
+      p.categoryTokens.some((t) => tokenMatches.includes(t))
     );
-  }
+
+    if (matched.length > 0) {
+      return matched.slice(0, 16);
+    }
+
+    // Fallback if no specific product matches that category
+    return normalizedProducts.slice(0, 16).length > 0
+      ? normalizedProducts.slice(0, 16)
+      : SAMPLE_FALLBACKS;
+  }, [activeTabId, categoryTabs, normalizedProducts]);
 
   return (
-    <section
-      className="w-full py-6 sm:py-8"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-    >
-      {/* ── Header ── */}
-      <div className="flex items-center justify-between mb-5">
-        <h2 className="font-bold text-xl sm:text-2xl text-gray-900 tracking-tight">
-          Featured Categories
-        </h2>
-        <Link
-          href="/product-listing"
-          className="text-sm font-semibold text-[#892E99] hover:underline flex items-center gap-0.5 group"
-        >
-          View All
-          <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-        </Link>
-      </div>
-
-      {/* ── Slider wrapper ── */}
-      <div className="relative">
-        {/* Prev */}
-        <button
-          onClick={slidePrev}
-          aria-label="Previous"
-          className="absolute -left-4 sm:-left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white shadow-xl border border-gray-200 flex items-center justify-center hover:bg-[#892E99] hover:border-[#892E99] transition-all duration-200 group"
-        >
-          <ChevronLeft className="w-4 h-4 text-gray-700 group-hover:text-white" />
-        </button>
-
-        {/* Viewport (overflow hidden) */}
-        <div
-          className="overflow-hidden"
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-        >
-          {/* Track */}
-          <div
-            ref={railRef}
-            className="flex"
-            style={{
-              transform: `translateX(${offset}px)`,
-              transition: "transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
-              gap: `${GAP}px`,
-              width: "max-content",
-            }}
-          >
-            {items.map((cat, i) => {
-              const gradient = GRADIENTS[i % GRADIENTS.length];
-              return (
-                <div
-                  key={`${cat.id}-${i}`}
-                  style={{ width: cardWidth > 0 ? `${cardWidth}px` : undefined }}
-                  className={`flex-shrink-0 ${cardWidth === 0 ? "w-64" : ""}`}
-                >
-                  <button
-                    onClick={() =>
-                      router.push(`/product-listing?category=${cat.slug ?? cat.id}`)
-                    }
-                    className="w-full group relative rounded-xl overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#892E99] focus:ring-offset-2 block"
-                    aria-label={cat.label}
-                  >
-                    {/* Portrait image card */}
-                    <div className="relative w-full aspect-[3/4] sm:aspect-[4/5]">
-                      {cat.image ? (
-                        <Image
-                          src={cat.image}
-                          alt={cat.label}
-                          fill
-                          sizes="33vw"
-                          className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                          unoptimized={cat.image.startsWith("http")}
-                        />
-                      ) : (
-                        <div className={`absolute inset-0 bg-gradient-to-br ${gradient}`} />
-                      )}
-
-                      {/* Gradient overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-                      {/* Bottom label */}
-                      <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
-                        <div className="flex items-center gap-1 mb-1">
-                          <span className="font-bold text-white text-sm sm:text-base leading-tight line-clamp-1">
-                            {cat.label}
-                          </span>
-                          <ChevronRight className="w-4 h-4 text-white/90 flex-shrink-0 group-hover:translate-x-1 transition-transform duration-200" />
-                        </div>
-                        <div className="flex flex-wrap gap-x-2 gap-y-0.5">
-                          <span className="text-[10px] sm:text-xs text-white/70">
-                            New Arrivals
-                          </span>
-                          <span className="text-white/30 text-[10px]">·</span>
-                          <span className="text-[10px] sm:text-xs text-white/70">
-                            Best Sellers
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+    <div className="w-full select-none">
+      {/* ═══════════════════════════════════════════════════════════════
+          HEADER: "Search Trending" Title + Horizontal Category Tabs
+      ═══════════════════════════════════════════════════════════════ */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-gray-200/90 gap-4 mb-6">
+        {/* Left: Title with Red Bottom Line */}
+        <div className="relative shrink-0 pb-3">
+          <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight font-sans">
+            Search Trending
+          </h2>
+          <div className="absolute -bottom-px left-0 w-16 sm:w-20 h-[3px] bg-[#eb1c24] rounded-full" />
         </div>
 
-        {/* Next */}
-        <button
-          onClick={slideNext}
-          aria-label="Next"
-          className="absolute -right-4 sm:-right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white shadow-xl border border-gray-200 flex items-center justify-center hover:bg-[#892E99] hover:border-[#892E99] transition-all duration-200 group"
-        >
-          <ChevronRight className="w-4 h-4 text-gray-700 group-hover:text-white" />
-        </button>
-      </div>
+        {/* Right: Horizontally Scrollable Category Tabs */}
+        <div className="flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar scroll-smooth py-1 px-1">
+          {categoryTabs.map((tab) => {
+            const isActive = activeTabId === tab.id;
+            const IconComponent = tab.Icon;
 
-      {/* ── Dots (show only up to 8 for cleanliness) ── */}
-      {cats.length > 1 && (
-        <div className="flex justify-center items-center gap-1.5 mt-4">
-          {cats.slice(0, Math.min(cats.length, 8)).map((_, i) => {
-            // derive active index from offset
-            const step = cardWidth + GAP;
-            const rawIdx = step > 0 ? Math.round(Math.abs(offset) / step) % cats.length : 0;
-            const isActive = i === rawIdx;
             return (
               <button
-                key={i}
-                onClick={() => {
-                  if (cardWidth > 0) {
-                    setOffset(-(cats.length * step + i * step));
-                  }
-                }}
-                aria-label={`Category ${i + 1}`}
-                className={`rounded-full transition-all duration-300 ${
-                  isActive
-                    ? "w-6 h-2 bg-[#892E99]"
-                    : "w-2 h-2 bg-gray-300 hover:bg-gray-400"
+                key={tab.id}
+                onClick={() => setActiveTabId(tab.id)}
+                className={`group relative flex flex-col items-center justify-center gap-1.5 pb-3 transition-all duration-200 cursor-pointer shrink-0 ${
+                  isActive ? "text-[#eb1c24]" : "text-gray-700 hover:text-[#eb1c24]"
                 }`}
-              />
+              >
+                {/* Category Icon */}
+                <IconComponent
+                  className={`w-5 h-5 transition-transform duration-200 group-hover:scale-110 ${
+                    isActive ? "text-[#eb1c24] stroke-[2.2px]" : "text-gray-800 group-hover:text-[#eb1c24] stroke-[1.8px]"
+                  }`}
+                />
+
+                {/* Category Label */}
+                <span
+                  className={`text-xs sm:text-[13px] whitespace-nowrap transition-colors ${
+                    isActive ? "font-bold text-[#eb1c24]" : "font-medium text-gray-700 group-hover:text-[#eb1c24]"
+                  }`}
+                >
+                  {tab.label}
+                </span>
+
+                {/* Active Red Bottom Indicator */}
+                {isActive && (
+                  <div className="absolute -bottom-px inset-x-0 h-[2.5px] bg-[#eb1c24] rounded-t-sm animate-in fade-in zoom-in-95 duration-200" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          PRODUCT GRID: Square Product Cards (Image + Name below)
+      ═══════════════════════════════════════════════════════════════ */}
+      {isProductsLoading ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4 lg:gap-5 animate-pulse">
+          {Array.from({ length: 16 }).map((_, i) => (
+            <div key={i} className="flex flex-col items-center">
+              <div className="w-full aspect-square bg-gray-100 rounded-sm" />
+              <div className="h-3.5 bg-gray-100 rounded w-3/4 mt-2" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4 lg:gap-5">
+          {displayedProducts.map((p) => {
+            const productHref = p.id.startsWith("sample-")
+              ? `/product-listing?search=${encodeURIComponent(p.title)}`
+              : `/product-details?id=${encodeURIComponent(p.id)}`;
+
+            return (
+              <Link
+                key={p.id}
+                href={productHref}
+                className="group flex flex-col items-center cursor-pointer"
+              >
+                {/* Product Image Square Card */}
+                <div className="w-full aspect-square bg-[#f5f5f7] hover:bg-[#ebebee] rounded-sm flex items-center justify-center p-3 relative overflow-hidden transition-all duration-300 group-hover:shadow-md">
+                  <Image
+                    src={p.thumb}
+                    alt={p.title}
+                    fill
+                    className="object-contain p-2.5 group-hover:scale-105 transition-transform duration-300"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 12.5vw"
+                    unoptimized={p.thumb.startsWith("http")}
+                  />
+                </div>
+
+                {/* Product Title below */}
+                <p
+                  className="text-xs sm:text-[13px] font-medium text-gray-800 text-center truncate w-full mt-2.5 group-hover:text-[#eb1c24] transition-colors"
+                  title={p.title}
+                >
+                  {p.title}
+                </p>
+              </Link>
             );
           })}
         </div>
       )}
-    </section>
+    </div>
   );
 }
