@@ -494,7 +494,7 @@ export default function Navbar() {
                 </div>
 
                 <span className="text-[15px] font-bold text-gray-900 group-hover:text-[#eb1c24] transition-colors whitespace-nowrap">
-                  ${displayCartAmount.toFixed(2)}
+                  ৳{displayCartAmount.toFixed(2)}
                 </span>
               </button>
             </div>

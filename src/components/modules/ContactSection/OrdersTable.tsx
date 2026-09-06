@@ -12,11 +12,11 @@ interface Order {
 }
 
 const ORDERS: Order[] = [
-  { id: "#ORD-12345", items: 34, status: "Delivered", date: "2023-09-28", total: "$249.97" },
-  { id: "#ORD-12346", items: 26, status: "Cancelled", date: "2023-09-28", total: "$249.97" },
-  { id: "#ORD-12345", items: 45, status: "Processing", date: "2023-09-28", total: "$249.97" },
-  { id: "#ORD-12345", items: 87, status: "Processing", date: "2023-09-28", total: "$249.97" },
-  { id: "#ORD-12345", items: 22, status: "Delivered", date: "2023-09-28", total: "$249.97" },
+  { id: "#ORD-12345", items: 34, status: "Delivered", date: "2023-09-28", total: "৳249.97" },
+  { id: "#ORD-12346", items: 26, status: "Cancelled", date: "2023-09-28", total: "৳249.97" },
+  { id: "#ORD-12345", items: 45, status: "Processing", date: "2023-09-28", total: "৳249.97" },
+  { id: "#ORD-12345", items: 87, status: "Processing", date: "2023-09-28", total: "৳249.97" },
+  { id: "#ORD-12345", items: 22, status: "Delivered", date: "2023-09-28", total: "৳249.97" },
 ];
 
 const cx = (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(" ");

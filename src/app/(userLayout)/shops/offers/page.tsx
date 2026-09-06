@@ -28,17 +28,17 @@ const offers: Offer[] = [
       "Get 20% discount on your first purchase. Use code: WELCOME20",
     details: [
       "Valid for new customers only",
-      "Minimum order $30",
-      "Expires: Dec 31, 2024",
+      "Minimum order ৳500",
+      "Expires: Dec 31, 2026",
     ],
     buttonText: "Use Code: WELCOME20",
     styleType: "filled",
   },
   {
     title: "FREE SHIPPING",
-    subtitle: "Orders Over $50",
+    subtitle: "Orders Over ৳1000",
     mainDescription:
-      "Enjoy free shipping on all orders over $50. No code needed.",
+      "Enjoy free shipping on all orders over ৳1000. No code needed.",
     details: ["Automatic at checkout", "Worldwide delivery", "3-7 business days"],
     buttonText: "Shop Now",
     styleType: "outline",

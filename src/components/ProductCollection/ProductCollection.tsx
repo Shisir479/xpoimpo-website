@@ -629,19 +629,19 @@ const getProductDate = (product: Product): number => {
                           product.productInfo.salePrice > 0 ? (
                             <>
                               <span className="font-bold text-lg">
-                                ${product.productInfo.salePrice.toFixed(2)}
+                                ৳{product.productInfo.salePrice.toFixed(2)}
                               </span>
                               {product.productInfo.price &&
                                 product.productInfo.price >
                                   product.productInfo.salePrice && (
                                   <span className="text-sm text-muted-foreground line-through">
-                                    ${product.productInfo.price.toFixed(2)}
+                                    ৳{product.productInfo.price.toFixed(2)}
                                   </span>
                                 )}
                             </>
                           ) : (
                             <span className="font-bold text-lg">
-                              ${(product.productInfo?.price || 0).toFixed(2)}
+                              ৳{(product.productInfo?.price || 0).toFixed(2)}
                             </span>
                           )}
                         </div>

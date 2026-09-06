@@ -185,7 +185,7 @@ export default function CartSidebar({
                           {item.productId[0].description?.name}
                         </h3>
                         <p className="text-sm font-semibold">
-                          ${item.productId[0].productInfo?.price.toFixed(2)}
+                          ৳{item.productId[0].productInfo?.price.toFixed(2)}
                         </p>
                         <div className="flex items-center justify-between mt-2">
                           <div className="flex items-center gap-2">
@@ -206,7 +206,7 @@ export default function CartSidebar({
                               <Minus className="h-3 w-3" />
                             </Button>
 
-                            <span className="text-sm font-medium w-8 text-center">  
+                            <span className="text-sm font-medium">
                                 {item.quantity}
                             </span>
 
@@ -253,7 +253,7 @@ export default function CartSidebar({
               <div className="border-t p-4 space-y-4">
                 <div className="flex justify-between items-center">
                   <span className="font-medium">Subtotal</span>
-                  <span className="font-bold text-lg">{overallTotal}</span>
+                  <span className="font-bold text-lg">৳{overallTotal.toFixed(2)}</span>
                 </div>
                 <Link href={`/dashboard/checkout`}>
                   <Button className="w-full bg-orange-500 hover:bg-orange-600 text-white">

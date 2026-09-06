@@ -118,11 +118,11 @@ export default function ShopPage() {
                 {/* Price */}
                 <div className="flex items-center gap-2">
                   <span className="text-[#FF6933] font-bold text-lg">
-                    ${product.price?.toFixed(2) || 0}
+                    ৳{product.price?.toFixed(2) || 0}
                   </span>
                   {product.oldPrice && (
                     <span className="text-gray-400 line-through text-sm">
-                      ${product.oldPrice?.toFixed(2)}
+                      ৳{product.oldPrice?.toFixed(2)}
                     </span>
                   )}
                 </div>
