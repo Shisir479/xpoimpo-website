@@ -3,6 +3,7 @@
 import BannerSlider from "@/components/home/BannerSlider";
 import FeatureMoreBar from "@/components/home/FeatureMoreBar";
 import CategoryRail from "@/components/home/CategoryRail";
+import DualPromoBanner from "@/components/home/DualPromoBanner";
 import FeaturedProductCards from "@/components/home/FeaturedProductCards";
 import MobileBottomNav from "@/components/home/MobileBottomNav";
 import {
@@ -48,6 +49,11 @@ export default function ClientHome({
         {/* CATEGORIES */}
         <section className="mt-6">
           <CategoryRail ssrCategories={ssrCategories} />
+        </section>
+
+        {/* DUAL PROMO BANNER SECTION */}
+        <section>
+          <DualPromoBanner />
         </section>
 
         {/* FEATURED PRODUCTS */}

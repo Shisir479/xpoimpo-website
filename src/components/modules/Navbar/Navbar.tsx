@@ -186,7 +186,7 @@ export default function Navbar() {
   const email = settings?.contactAndSocial?.email || "mekog@support.com";
 
   return (
-    <header className="w-full select-none sticky top-0 z-50 shadow-md bg-white">
+    <header className="w-full select-none shadow-md bg-white">
       {/* ═══════════════════════════════════════════════════════════════
           TIER 1 ▸ Top Bar (Call Us, Email, Sign In / Register)
       ═══════════════════════════════════════════════════════════════ */}
