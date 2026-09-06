@@ -190,14 +190,14 @@ const ProductCard = ({ product }: ProductCardProps) => {
   };
 
   return (
-    <div className="group relative h-full flex flex-col justify-between bg-white rounded-lg p-3 transition-all duration-300 border-2 border-transparent hover:border-[#a855f7] hover:shadow-lg">
+    <div className="group relative h-full flex flex-col justify-between bg-white rounded-lg p-3 transition-all duration-300 border-2 border-transparent hover:border-red-200 hover:shadow-lg">
       <div>
         {/* Image Container with Top-Right Action Buttons & Add to Cart Overlay */}
         <div className="relative aspect-square w-full overflow-hidden rounded-md bg-[#f8f9fa] flex items-center justify-center">
           {/* Discount Badge (if any) */}
           {discountPercent > 0 && (
             <div className="absolute top-2 left-2 z-20">
-              <span className="bg-[#e11d48] text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded shadow-sm">
+              <span className="bg-[#eb1c24] text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded shadow-sm">
                 -{discountPercent}%
               </span>
             </div>
@@ -210,32 +210,18 @@ const ProductCard = ({ product }: ProductCardProps) => {
               onClick={handleToggleWishlist}
               className={`w-8 h-8 rounded flex items-center justify-center transition-all duration-200 bg-white shadow-sm border border-gray-100 ${
                 isInWishlist
-                  ? "text-red-500 bg-red-50"
-                  : "text-gray-500 hover:text-red-500 hover:bg-gray-50"
+                  ? "text-[#eb1c24] bg-red-50"
+                  : "text-gray-500 hover:text-[#eb1c24] hover:bg-gray-50"
               }`}
               title={isInWishlist ? "Remove from wishlist" : "Add to wishlist"}
               aria-label="Wishlist"
             >
               <Heart
                 className={`w-4 h-4 transition-transform duration-200 ${
-                  isInWishlist ? "fill-current scale-110" : "hover:scale-110"
+                  isInWishlist ? "fill-current scale-110 text-[#eb1c24]" : "hover:scale-110"
                 }`}
               />
             </button>
-
-            {/* Compare Button */}
-            {/* <button
-              onClick={handleToggleCompare}
-              className={`w-8 h-8 rounded flex items-center justify-center transition-all duration-200 bg-white shadow-sm border border-gray-100 ${
-                compared
-                  ? "text-[#a855f7] bg-purple-50"
-                  : "text-gray-500 hover:text-[#a855f7] hover:bg-gray-50"
-              }`}
-              title={compared ? "Remove from compare" : "Compare product"}
-              aria-label="Compare"
-            >
-              <ArrowLeftRight className="w-4 h-4" />
-            </button> */}
           </div>
 
           {/* Product Image Link */}
@@ -255,35 +241,35 @@ const ProductCard = ({ product }: ProductCardProps) => {
             />
           </Link>
 
-          {/* "Add to cart" Bar at Bottom of Image */}
+          {/* "Add to cart" Bar at Bottom of Image - Initially Hidden, Shows on Hover with Red Background */}
           <button
             onClick={handleAddToCart}
-            className="absolute bottom-0 inset-x-0 z-20 bg-[#3a3a3a] hover:bg-[#222222] text-white font-semibold text-xs sm:text-sm py-2.5 px-3 flex items-center justify-center gap-1.5 transition-colors duration-200 shadow-sm cursor-pointer"
+            className="absolute bottom-0 inset-x-0 z-20 bg-[#eb1c24] hover:bg-[#d0171f] text-white font-semibold text-xs sm:text-sm py-2.5 px-3 flex items-center justify-center gap-1.5 shadow-md cursor-pointer transition-all duration-300 transform translate-y-full opacity-0 pointer-events-none group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100"
             aria-label="Add to cart"
           >
             {isAdding ? (
               <>
-                <Check className="w-4 h-4 text-green-400 animate-bounce" />
-                <span className="text-green-400">Added!</span>
+                <Check className="w-4 h-4 text-white animate-bounce" />
+                <span className="text-white font-bold">Added!</span>
               </>
             ) : (
               <>
-                <ShoppingCart className="w-3.5 h-3.5 opacity-80" />
+                <ShoppingCart className="w-3.5 h-3.5 opacity-90" />
                 <span>Add to cart</span>
               </>
             )}
           </button>
         </div>
 
-        {/* Product Title Section */}
+        {/* Product Title Section (2 Lines) */}
         <div className="mt-3 text-center px-1">
           <Link
             href={productUrl}
             onClick={handleProductClick}
-            className="block hover:text-[#a855f7] transition-colors"
+            className="block hover:text-[#eb1c24] transition-colors"
             title={productName}
           >
-            <h3 className="text-[#333333] font-medium text-xs sm:text-sm leading-snug line-clamp-2 min-h-[2.4rem]">
+            <h3 className="text-[#333333] hover:text-[#eb1c24] transition-colors font-medium text-xs sm:text-sm leading-snug line-clamp-2 min-h-[2.5rem] h-[2.5rem] flex items-center justify-center">
               {productName}
             </h3>
           </Link>
@@ -293,7 +279,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
       {/* Product Price Section */}
       <div className="mt-2 text-center">
         <div className="flex items-center justify-center gap-2">
-          <span className="text-[#a855f7] font-bold text-sm sm:text-base md:text-lg">
+          <span className="text-[#eb1c24] font-bold text-sm sm:text-base md:text-lg">
             ৳{Math.round(numericPrice).toLocaleString("en-US")}
           </span>
           {numericMRP > numericPrice && (
