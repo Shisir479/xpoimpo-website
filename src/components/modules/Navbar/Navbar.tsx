@@ -2,7 +2,8 @@
 
 import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+import Image from "next/image";
 import {
   Menu,
   X,
@@ -12,15 +13,9 @@ import {
   User as UserIcon,
   ChevronDown,
   Phone,
-  Store,
-  Search,
-  Home,
+  Mail,
   Tag,
-  Flame,
-  BookOpen,
-  Award,
-  Users,
-  Star,
+  Package,
 } from "lucide-react";
 
 import {
@@ -28,10 +23,11 @@ import {
   type RemoteCategory,
 } from "@/redux/featured/category/categoryApi";
 import { useGetSettingsQuery } from "@/redux/featured/settings/settingsApi";
-import Image from "next/image";
-
 import { useAppSelector } from "@/redux/hooks";
-import { selectCartItems, selectCartTotalAmount } from "@/redux/featured/cart/cartSlice";
+import {
+  selectCartItems,
+  selectCartTotalAmount,
+} from "@/redux/featured/cart/cartSlice";
 import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
 import { useLogoutMutation } from "@/redux/featured/auth/authApi";
 import SmartSearch from "@/components/search/SmartSearch";
@@ -62,24 +58,21 @@ const getLocalCart = () => {
   }
 };
 
-// ─── Nav Links (Bottom purple bar) ──────────────────────────────────────────
-const NAV_LINKS = [
-  { label: "Home", href: "/", icon: Home },
-  { label: "Flash Sale", href: "/deals", icon: Flame },
-  { label: "Brands", href: "/all-product-brand", icon: Award },
-  { label: "Sellers", href: "/shops", icon: Users },
-  { label: "Todays Deal", href: "/deals", icon: Star },
-];
-
-// ─── Component ───────────────────────────────────────────────────────────────
+// ─── Main Navbar Component ──────────────────────────────────────────────────
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCatDropdownOpen, setIsCatDropdownOpen] = useState(false);
+  const [isShopDropdownOpen, setIsShopDropdownOpen] = useState(false);
+  const [isPagesDropdownOpen, setIsPagesDropdownOpen] = useState(false);
+  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const [guestCartCount, setGuestCartCount] = useState(0);
+
   const catDropdownRef = useRef<HTMLDivElement>(null);
+  const userDropdownRef = useRef<HTMLDivElement>(null);
 
   const router = useRouter();
+  const pathname = usePathname();
   const { data: settings } = useGetSettingsQuery();
   const currentUser = useAppSelector(selectCurrentUser);
   const [logoutMutation, { isLoading: isLogoutLoading }] = useLogoutMutation();
@@ -99,11 +92,20 @@ export default function Navbar() {
     }
   }, [isLoggedIn]);
 
-  // Close category dropdown when clicking outside
+  // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (catDropdownRef.current && !catDropdownRef.current.contains(e.target as Node)) {
+      if (
+        catDropdownRef.current &&
+        !catDropdownRef.current.contains(e.target as Node)
+      ) {
         setIsCatDropdownOpen(false);
+      }
+      if (
+        userDropdownRef.current &&
+        !userDropdownRef.current.contains(e.target as Node)
+      ) {
+        setIsUserDropdownOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -113,22 +115,28 @@ export default function Navbar() {
   // Lock body scroll when mobile menu is open
   useEffect(() => {
     document.body.style.overflow = isMobileMenuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [isMobileMenuOpen]);
 
-  const { data } = useGetAllCategoryQuery();
+  const { data: categoryData } = useGetAllCategoryQuery();
   const categories = useMemo<UICategory[]>(() => {
-    const raw: RemoteCategory[] = Array.isArray(data) ? data : [];
+    const raw: RemoteCategory[] = Array.isArray(categoryData)
+      ? categoryData
+      : [];
     return raw.map((c) => {
       const id = String((c._id ?? c.id ?? c.slug ?? "") || "");
       const slug = typeof c.slug === "string" ? c.slug : undefined;
-      const label = String(getStr(c, "name") ?? getStr(c, "label") ?? "Category");
+      const label = String(
+        getStr(c, "name") ?? getStr(c, "label") ?? "Category"
+      );
       const icon = getProp(c, "icon");
       const iconUrl = isRecord(icon) ? getStr(icon, "url") : undefined;
       const image = iconUrl ?? getStr(c, "image") ?? undefined;
       return { id, slug, label, image };
     });
-  }, [data]);
+  }, [categoryData]);
 
   const handleLogout = async () => {
     try {
@@ -149,215 +157,409 @@ export default function Navbar() {
     const cart = cartItems.length > 0 ? cartItems : getLocalCart();
     const totalValue = cart.reduce(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (acc: number, item: any) => acc + (item.totalAmount || item.unitPrice * item.quantity),
+      (acc: number, item: any) =>
+        acc + (item.totalAmount || item.unitPrice * item.quantity),
       0
     );
     if (cart.length > 0) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      trackViewCart(cart.map((item: any) => ({
-        item_id: item.productId,
-        item_name: item.productName,
-        price: item.unitPrice,
-        quantity: item.quantity,
-      })), totalValue);
+      trackViewCart(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        cart.map((item: any) => ({
+          item_id: item.productId,
+          item_name: item.productName,
+          price: item.unitPrice,
+          quantity: item.quantity,
+        })),
+        totalValue
+      );
     }
     router.push("/dashboard/checkout");
   };
 
-  const displayCartCount = cartItems.length > 0 ? cartItems.length : guestCartCount;
+  const displayCartCount =
+    cartItems.length > 0 ? cartItems.length : guestCartCount;
   const displayCartAmount = cartTotalAmount > 0 ? cartTotalAmount : 0;
-  const phone = settings?.contactAndSocial?.phone || "+88 01810-185636";
+
+  // Contact Info
+  const phone = settings?.contactAndSocial?.phone || "(+084) 859-481-3614";
+  const email = settings?.contactAndSocial?.email || "mekog@support.com";
 
   return (
-    <>
+    <header className="w-full select-none">
       {/* ═══════════════════════════════════════════════════════════════
-          TIER 1 ▸ Top Utility Bar (Desktop only)
+          TIER 1 ▸ Top Bar (Call Us, Email, Sign In / Register)
       ═══════════════════════════════════════════════════════════════ */}
-      <div className="hidden md:block w-full bg-gray-100 border-b border-gray-200">
+      <div className="w-full bg-[#fcfcfd] border-b border-gray-200/70 text-[13px] text-gray-500 font-normal">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-end gap-6 h-9 text-xs text-gray-600">
-            {/* Become a Seller */}
-            <Link
-              href="/shops"
-              className="flex items-center gap-1.5 font-semibold text-[#892E99] hover:text-[#6b1f7a] transition-colors group"
-            >
-              <Store className="w-3.5 h-3.5" />
-              Become a Seller !
-              <ChevronDown className="w-3 h-3 group-hover:rotate-180 transition-transform duration-200" />
-            </Link>
-
-            <span className="text-gray-300">|</span>
-
-            {/* Helpline */}
-            <div className="flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5 text-gray-500" />
-              <span className="font-medium">
-                Helpline:{" "}
+          <div className="flex items-center justify-between h-9">
+            {/* Left: Contact Info */}
+            <div className="flex items-center gap-6">
+              <div className="flex items-center gap-1 text-gray-600">
+                <span>Call Us:</span>
                 <a
-                  href={`tel:${phone}`}
-                  className="font-bold text-gray-800 hover:text-[#892E99] transition-colors"
+                  href={`tel:${phone.replace(/\s+/g, "")}`}
+                  className="font-normal text-gray-700 hover:text-[#eb1c24] transition-colors"
                 >
                   {phone}
                 </a>
-              </span>
+              </div>
+              <div className="hidden sm:flex items-center gap-1 text-gray-600">
+                <span>Email:</span>
+                <a
+                  href={`mailto:${email}`}
+                  className="font-normal text-gray-700 hover:text-[#eb1c24] transition-colors"
+                >
+                  {email}
+                </a>
+              </div>
+            </div>
+
+            {/* Right: User Auth / Account */}
+            <div className="flex items-center gap-3">
+              {isLoggedIn ? (
+                <div ref={userDropdownRef} className="relative">
+                  <button
+                    onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
+                    className="flex items-center gap-1 text-gray-700 hover:text-[#eb1c24] transition-colors font-medium text-xs sm:text-[13px] py-1"
+                  >
+                    <span>Hello, {currentUser?.name?.split(" ")[0] || "User"}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        isUserDropdownOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {isUserDropdownOpen && (
+                    <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-gray-100 rounded-lg shadow-xl z-50 py-1.5 text-xs text-gray-700 animate-in fade-in zoom-in-95 duration-150">
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setIsUserDropdownOpen(false)}
+                        className="flex items-center gap-2 px-4 py-2 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                      >
+                        <UserIcon className="w-3.5 h-3.5" />
+                        My Dashboard
+                      </Link>
+                      <Link
+                        href="/dashboard/order"
+                        onClick={() => setIsUserDropdownOpen(false)}
+                        className="flex items-center gap-2 px-4 py-2 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                      >
+                        <Package className="w-3.5 h-3.5" />
+                        My Orders
+                      </Link>
+                      <div className="border-t border-gray-100 my-1" />
+                      <button
+                        onClick={() => {
+                          setIsUserDropdownOpen(false);
+                          handleLogout();
+                        }}
+                        disabled={isLogoutLoading}
+                        className="flex items-center gap-2 w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 transition-colors"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        Sign Out
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-center gap-1 text-xs sm:text-[13px] text-gray-600">
+                  <Link
+                    href="/auth/login"
+                    className="hover:text-[#eb1c24] transition-colors font-medium"
+                  >
+                    Sign In
+                  </Link>
+                  <span className="text-gray-400">/</span>
+                  <Link
+                    href="/auth/register"
+                    className="hover:text-[#eb1c24] transition-colors font-medium"
+                  >
+                    Register
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════
-          TIER 2 ▸ Middle Bar — Logo + Search + Login (Desktop)
+          TIER 2 ▸ Middle White Nav Bar (Logo + Links + Wishlist + Cart)
       ═══════════════════════════════════════════════════════════════ */}
-      <div className="hidden md:block w-full bg-white border-b border-gray-200 shadow-sm">
+      <div className="w-full bg-white border-b border-gray-100 py-3 sm:py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-center gap-6 py-4">
-            {/* ── Logo ── */}
-            <Link href="/" className="flex-shrink-0 flex items-center gap-3" aria-label="Milko Home">
-              {settings?.logo ? (
-                <Image
-                  src={settings.logo}
-                  alt="Milko Logo"
-                  width={150}
-                  height={50}
-                  className="h-12 w-auto object-contain"
-                />
-              ) : (
-                <div className="flex items-center gap-2">
-                  <div className="w-11 h-11 rounded-xl bg-[#892E99] flex items-center justify-center shadow-md">
-                    <span className="text-white font-black text-lg">M</span>
-                  </div>
-                  <div className="flex flex-col leading-tight">
-                    <span className="font-black text-lg text-[#892E99] tracking-wide">Milko</span>
-                    <span className="text-[10px] text-gray-500 font-medium tracking-widest uppercase">
-                      eCommerce Store
-                    </span>
-                  </div>
-                </div>
-              )}
-            </Link>
+          <div className="flex items-center justify-between gap-4">
+            {/* ── Left: Logo ── */}
+            <div className="flex items-center gap-3">
+              {/* Mobile Menu Button (< lg) */}
+              <button
+                onClick={() => setIsMobileMenuOpen(true)}
+                className="lg:hidden p-1.5 text-gray-700 hover:text-[#eb1c24] rounded-md transition-colors"
+                aria-label="Open Mobile Menu"
+              >
+                <Menu className="w-6 h-6" />
+              </button>
 
-            {/* ── Search Bar ── */}
-            <div className="flex-1 max-w-2xl">
-              <SmartSearch placeholder="I am shopping for..." />
+              <Link href="/" className="flex items-center gap-1.5 group shrink-0" aria-label="Home">
+                {settings?.logo ? (
+                  <Image
+                    src={settings.logo}
+                    alt="Logo"
+                    width={200}
+                    height={160}
+                    className="h-20 w-28 object-contain "
+                    priority
+                  />
+                ) : (
+                  <span className="text-2xl sm:text-3xl lg:text-[34px] font-black tracking-tight text-gray-900 font-sans">
+                    mekog<span className="text-[#eb1c24] text-3xl sm:text-4xl lg:text-[40px] leading-none">.</span>
+                  </span>
+                )}
+              </Link>
             </div>
 
-            {/* ── Right Actions ── */}
-            <div className="flex items-center gap-4 flex-shrink-0">
+            {/* ── Center: Desktop Navigation Links (≥ lg) ── */}
+            <nav className="hidden lg:flex items-center gap-7 xl:gap-8">
+              {/* Home Link */}
+              <Link
+                href="/"
+                className={`text-[15px] font-semibold transition-colors ${
+                  pathname === "/" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
+                }`}
+              >
+                Home
+              </Link>
+
+              {/* Shop Dropdown */}
+              <div
+                className="relative group py-2"
+                onMouseEnter={() => setIsShopDropdownOpen(true)}
+                onMouseLeave={() => setIsShopDropdownOpen(false)}
+              >
+                <button className="flex items-center gap-1 text-[15px] font-semibold text-gray-800 hover:text-[#eb1c24] transition-colors">
+                  <span>Shop</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-gray-600 group-hover:text-[#eb1c24] transition-transform duration-200 group-hover:rotate-180" />
+                </button>
+
+                {isShopDropdownOpen && (
+                  <div className="absolute top-full left-0 w-52 bg-white rounded-lg shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <Link
+                      href="/product-listing"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                    >
+                      All Products
+                    </Link>
+                    <Link
+                      href="/deals"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                    >
+                      Flash Deals
+                    </Link>
+                    <Link
+                      href="/all-product-brand"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                    >
+                      Top Brands
+                    </Link>
+                    <Link
+                      href="/shops"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                    >
+                      Verified Shops
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* Pages Dropdown */}
+              <div
+                className="relative group py-2"
+                onMouseEnter={() => setIsPagesDropdownOpen(true)}
+                onMouseLeave={() => setIsPagesDropdownOpen(false)}
+              >
+                <button className="flex items-center gap-1 text-[15px] font-semibold text-gray-800 hover:text-[#eb1c24] transition-colors">
+                  <span>Pages</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-gray-600 group-hover:text-[#eb1c24] transition-transform duration-200 group-hover:rotate-180" />
+                </button>
+
+                {isPagesDropdownOpen && (
+                  <div className="absolute top-full left-0 w-52 bg-white rounded-lg shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <Link
+                      href="/about"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                    >
+                      About Us
+                    </Link>
+                    <Link
+                      href="/contact-us"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                    >
+                      Contact Us
+                    </Link>
+                    <Link
+                      href="/faqs-page"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                    >
+                      FAQ & Help
+                    </Link>
+                    <Link
+                      href="/terms-conditions"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                    >
+                      Terms & Conditions
+                    </Link>
+                    <Link
+                      href="/privacy-policy"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                    >
+                      Privacy Policy
+                    </Link>
+                    <Link
+                      href="/return-policy"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                    >
+                      Return Policy
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* Blogs */}
+              <Link
+                href="/deals"
+                className={`text-[15px] font-semibold transition-colors ${
+                  pathname === "/deals" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
+                }`}
+              >
+                Blogs
+              </Link>
+
+              {/* About */}
+              <Link
+                href="/about"
+                className={`text-[15px] font-semibold transition-colors ${
+                  pathname === "/about" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
+                }`}
+              >
+                About
+              </Link>
+
+              {/* Contact */}
+              <Link
+                href="/contact-us"
+                className={`text-[15px] font-semibold transition-colors ${
+                  pathname === "/contact-us" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
+                }`}
+              >
+                Contact
+              </Link>
+
+              {/* Become A Vendor */}
+              <Link
+                href="/shops"
+                className="text-[15px] font-semibold text-gray-800 hover:text-[#eb1c24] transition-colors"
+              >
+                Become A Vendor
+              </Link>
+            </nav>
+
+            {/* ── Right: Wishlist & Cart ── */}
+            <div className="flex items-center gap-5 sm:gap-6">
               {/* Wishlist */}
               <Link
                 href="/wishlist"
-                className="relative flex flex-col items-center gap-0.5 text-gray-600 hover:text-[#892E99] transition-colors group"
-                title="Wishlist"
+                className="relative flex items-center justify-center p-1 text-gray-800 hover:text-[#eb1c24] transition-colors group"
+                aria-label="Wishlist"
               >
-                <div className="relative">
-                  <Heart className="w-6 h-6 group-hover:scale-110 transition-transform" />
-                  {isClient && wishlistCount > 0 && (
-                    <span className="absolute -top-2 -right-2 h-4 min-w-4 px-1 rounded-full text-[10px] font-black bg-[#892E99] text-white flex items-center justify-center">
-                      {wishlistCount}
-                    </span>
-                  )}
-                </div>
-                <span className="text-[10px] font-medium hidden lg:block">Wishlist</span>
+                <Heart className="w-6 h-6 group-hover:scale-105 transition-transform" strokeWidth={1.8} />
+                <span className="absolute -top-1 -right-1.5 min-w-[17px] h-[17px] px-1 bg-[#eb1c24] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                  {isClient ? wishlistCount : 0}
+                </span>
               </Link>
 
-              <div className="h-8 w-px bg-gray-200" />
+              {/* Cart */}
+              <button
+                onClick={handleCartClick}
+                className="flex items-center gap-2 group text-left cursor-pointer"
+                aria-label="Shopping Cart"
+              >
+                <div className="relative flex items-center justify-center p-1 text-gray-800 group-hover:text-[#eb1c24] transition-colors">
+                  <ShoppingCart className="w-6 h-6 group-hover:scale-105 transition-transform" strokeWidth={1.8} />
+                  <span className="absolute -top-1 -right-1.5 min-w-[17px] h-[17px] px-1 bg-[#eb1c24] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                    {isClient ? displayCartCount : 0}
+                  </span>
+                </div>
 
-              {/* User / Login */}
-              {isLoggedIn ? (
-                <div className="flex items-center gap-3">
-                  <Link
-                    href="/dashboard"
-                    className="flex flex-col items-center gap-0.5 text-gray-600 hover:text-[#892E99] transition-colors group"
-                    title="My Account"
-                  >
-                    <UserIcon className="w-6 h-6 group-hover:scale-110 transition-transform" />
-                    <span className="text-[10px] font-medium hidden lg:block">
-                      {currentUser?.name?.split(" ")[0] || "Account"}
-                    </span>
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    disabled={isLogoutLoading}
-                    className="text-xs font-semibold text-gray-500 hover:text-red-500 transition-colors border border-gray-300 hover:border-red-300 px-3 py-1.5 rounded-lg"
-                    title="Logout"
-                  >
-                    <LogOut className="w-4 h-4" />
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-1 text-sm">
-                  <UserIcon className="w-6 h-6 text-gray-500" />
-                  <div className="flex flex-col text-xs leading-tight">
-                    <Link
-                      href="/auth/login"
-                      className="font-bold text-gray-700 hover:text-[#892E99] transition-colors"
-                    >
-                      Login
-                    </Link>
-                    <span className="text-gray-300">|</span>
-                    <Link
-                      href="/auth/register"
-                      className="font-medium text-gray-600 hover:text-[#892E99] transition-colors"
-                    >
-                      Registration
-                    </Link>
-                  </div>
-                </div>
-              )}
+                <span className="text-[15px] font-bold text-gray-900 group-hover:text-[#eb1c24] transition-colors whitespace-nowrap">
+                  ${displayCartAmount.toFixed(2)}
+                </span>
+              </button>
             </div>
           </div>
         </div>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════
-          TIER 3 ▸ Bottom Purple Nav Bar (Desktop)
+          TIER 3 ▸ Bottom Red Bar (ALL CATEGORIES + Search Bar)
       ═══════════════════════════════════════════════════════════════ */}
-      <div className="hidden md:block w-full bg-[#892E99] shadow-lg sticky top-0 z-50">
+      <div className="w-full bg-[#eb1c24] py-1.5 shadow-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center h-12">
-
-            {/* ── Categories Dropdown ── */}
-            <div ref={catDropdownRef} className="relative h-full">
+          <div className="flex items-center gap-3 sm:gap-4">
+            {/* ── ALL CATEGORIES Button ── */}
+            <div ref={catDropdownRef} className="relative shrink-0">
               <button
                 onClick={() => setIsCatDropdownOpen(!isCatDropdownOpen)}
-                className="flex items-center gap-2 h-full px-5 font-bold text-white text-sm bg-black/20 hover:bg-black/30 transition-colors border-r border-white/20"
+                className="flex items-center justify-between gap-2.5 sm:gap-4 px-3.5 sm:px-5 h-[38px] sm:h-10 bg-[#c8101a] hover:bg-[#b80f17] text-white text-xs sm:text-sm font-bold tracking-wider uppercase rounded-sm transition-colors cursor-pointer shadow-inner"
               >
-                <span>Categories</span>
-                <span className="text-white/70 text-xs font-normal">(See All)</span>
+                <div className="flex items-center gap-2">
+                  <Menu className="w-4 h-4 text-white shrink-0" strokeWidth={2.5} />
+                  <span className="whitespace-nowrap">ALL CATEGORIES</span>
+                </div>
                 <ChevronDown
-                  className={`w-4 h-4 text-white/80 transition-transform duration-200 ${
+                  className={`w-3.5 h-3.5 text-white/90 transition-transform duration-200 shrink-0 ${
                     isCatDropdownOpen ? "rotate-180" : ""
                   }`}
                 />
               </button>
 
-              {/* Category Dropdown Panel */}
+              {/* Category Dropdown List */}
               {isCatDropdownOpen && (
-                <div className="absolute top-full left-0 w-64 bg-white shadow-2xl border border-gray-200 rounded-b-xl z-50 overflow-hidden">
-                  <div className="py-2 max-h-80 overflow-y-auto">
+                <div className="absolute top-full left-0 mt-1 w-64 sm:w-72 bg-white shadow-2xl border border-gray-200 rounded-b-md z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                  <div className="py-2 max-h-96 overflow-y-auto divide-y divide-gray-50">
                     <Link
                       href="/product-listing"
                       onClick={() => setIsCatDropdownOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#892E99] hover:bg-purple-50 transition-colors"
+                      className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#eb1c24] hover:bg-red-50 transition-colors"
                     >
+                      <Tag className="w-4 h-4" />
                       All Products
                     </Link>
-                    <div className="border-t border-gray-100 my-1" />
+
                     {categories.map((cat) => (
                       <Link
                         key={cat.id}
                         href={`/category?slug=${cat.slug ?? cat.id}`}
                         onClick={() => setIsCatDropdownOpen(false)}
-                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-purple-50 hover:text-[#892E99] transition-colors"
+                        className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
                       >
                         {cat.image ? (
-                          <Image src={cat.image} alt={cat.label} width={20} height={20} className="w-5 h-5 object-cover rounded" unoptimized />
+                          <Image
+                            src={cat.image}
+                            alt={cat.label}
+                            width={20}
+                            height={20}
+                            className="w-5 h-5 object-cover rounded"
+                            unoptimized
+                          />
                         ) : (
-                          <div className="w-5 h-5 rounded bg-purple-100 flex items-center justify-center">
-                            <Tag className="w-3 h-3 text-[#892E99]" />
+                          <div className="w-5 h-5 rounded bg-red-100 flex items-center justify-center shrink-0">
+                            <Tag className="w-3 h-3 text-[#eb1c24]" />
                           </div>
                         )}
-                        {cat.label}
+                        <span className="truncate">{cat.label}</span>
                       </Link>
                     ))}
                   </div>
@@ -365,231 +567,101 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* ── Nav Links ── */}
-            <nav className="flex items-center h-full flex-1">
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className="flex items-center h-full px-4 text-sm font-medium text-white/90 hover:text-white hover:bg-white/15 transition-colors border-r border-white/10 whitespace-nowrap"
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-
-            {/* ── Cart Total ── */}
-            <button
-              onClick={handleCartClick}
-              className="flex items-center gap-2.5 ml-auto px-5 h-full text-white hover:bg-white/15 transition-colors border-l border-white/20"
-            >
-              <div className="relative">
-                <ShoppingCart className="w-5 h-5" />
-                {isClient && displayCartCount > 0 && (
-                  <span className="absolute -top-2 -right-2 h-4 min-w-4 px-1 rounded-full text-[10px] font-black bg-white text-[#892E99] flex items-center justify-center">
-                    {displayCartCount}
-                  </span>
-                )}
-              </div>
-              <div className="text-sm font-bold whitespace-nowrap">
-                ৳{displayCartAmount.toFixed(2)}{" "}
-                <span className="font-normal text-white/80 text-xs">
-                  ({displayCartCount} {displayCartCount === 1 ? "Item" : "Items"})
-                </span>
-              </div>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════════
-          MOBILE HEADER (< md breakpoint)
-      ═══════════════════════════════════════════════════════════════ */}
-      <div className="md:hidden sticky top-0 z-50 shadow-lg">
-        {/* Mobile Top Bar */}
-        <div className="bg-[#892E99] text-white">
-          <div className="px-3 py-2.5">
-            <div className="flex items-center justify-between gap-2">
-              {/* Left: Hamburger + Logo */}
-              <div className="flex items-center gap-2.5">
-                <button
-                  onClick={() => setIsMobileMenuOpen(true)}
-                  className="p-2 rounded-lg bg-white/15 hover:bg-white/25 transition-colors"
-                  aria-label="Open menu"
-                >
-                  <Menu className="w-5 h-5" />
-                </button>
-                <Link href="/" aria-label="Milko Home">
-                  {settings?.logo ? (
-                    <Image
-                      src={settings.logo}
-                      alt="Milko Logo"
-                      width={90}
-                      height={32}
-                      className="h-8 w-auto object-contain brightness-0 invert"
-                    />
-                  ) : (
-                    <span className="font-black text-xl tracking-wide">
-                      Milko<span className="text-yellow-300">.</span>
-                    </span>
-                  )}
-                </Link>
-              </div>
-
-              {/* Right: Wishlist + Cart + User */}
-              <div className="flex items-center gap-1.5">
-                {/* Wishlist */}
-                <Link
-                  href="/wishlist"
-                  className="relative p-2 rounded-lg bg-white/15 hover:bg-white/25 transition-colors"
-                  aria-label="Wishlist"
-                >
-                  <Heart className="w-5 h-5" />
-                  {isClient && wishlistCount > 0 && (
-                    <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full text-[10px] font-black bg-yellow-400 text-[#892E99] flex items-center justify-center">
-                      {wishlistCount}
-                    </span>
-                  )}
-                </Link>
-
-                {/* Cart */}
-                <button
-                  onClick={handleCartClick}
-                  className="relative p-2 rounded-lg bg-white/15 hover:bg-white/25 transition-colors"
-                  aria-label="Cart"
-                >
-                  <ShoppingCart className="w-5 h-5" />
-                  {isClient && displayCartCount > 0 && (
-                    <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full text-[10px] font-black bg-yellow-400 text-[#892E99] flex items-center justify-center">
-                      {displayCartCount}
-                    </span>
-                  )}
-                </button>
-
-                {/* User */}
-                {isLoggedIn ? (
-                  <button
-                    onClick={handleLogout}
-                    disabled={isLogoutLoading}
-                    className="p-2 rounded-lg bg-red-500 hover:bg-red-600 transition-colors"
-                    aria-label="Logout"
-                  >
-                    <LogOut className="w-5 h-5" />
-                  </button>
-                ) : (
-                  <Link
-                    href="/auth/login"
-                    className="p-2 rounded-lg bg-white text-[#892E99] hover:bg-gray-100 transition-colors"
-                    aria-label="Login"
-                  >
-                    <UserIcon className="w-5 h-5" />
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            {/* Mobile Search Bar */}
-            <div className="mt-2.5">
+            {/* ── Search Bar ── */}
+            <div className="flex-1 min-w-0">
               <SmartSearch
-                placeholder="Search products, brands..."
+                variant="header"
+                placeholder="Enter your keyword..."
                 onSearch={(q) => router.push(`/product-listing?search=${encodeURIComponent(q)}`)}
               />
             </div>
           </div>
         </div>
-
-        {/* Mobile Quick Nav (horizontal scroll) */}
-        <div className="bg-white border-b border-gray-200 overflow-x-auto no-scrollbar">
-          <div className="flex items-center px-3 py-2 gap-4 min-w-max">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="text-xs font-semibold text-gray-600 hover:text-[#892E99] transition-colors whitespace-nowrap py-1"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════
-          MOBILE SLIDE-OUT MENU
+          MOBILE SLIDE-OUT DRAWER MENU (< lg)
       ═══════════════════════════════════════════════════════════════ */}
-      {/* Overlay */}
+      {/* Overlay Backdrop */}
       {isMobileMenuOpen && (
         <div
-          className="md:hidden fixed inset-0 bg-black/50 z-[60] backdrop-blur-sm"
+          className="lg:hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 transition-opacity"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
-      {/* Drawer */}
+      {/* Mobile Drawer Container */}
       <div
-        className={`md:hidden fixed top-0 left-0 h-full w-80 max-w-[90vw] bg-white z-[70] shadow-2xl transform transition-transform duration-300 ease-in-out flex flex-col ${
+        className={`lg:hidden fixed top-0 left-0 h-full w-[310px] max-w-[85vw] bg-white z-50 shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out ${
           isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Drawer Header */}
-        <div className="bg-[#892E99] px-5 py-4 flex items-center justify-between flex-shrink-0">
-          <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
+        <div className="bg-[#eb1c24] px-4 py-4 flex items-center justify-between text-white shrink-0">
+          <Link
+            href="/"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="flex items-center gap-1.5"
+          >
             {settings?.logo ? (
               <Image
                 src={settings.logo}
-                alt="Milko Logo"
-                width={100}
-                height={36}
-                className="h-9 w-auto object-contain brightness-0 invert"
+                alt="Logo"
+                width={150}
+                height={48}
+                className="h-9 sm:h-10 w-auto object-contain brightness-0 invert"
               />
             ) : (
-              <span className="font-black text-xl text-white tracking-wide">
-                Milko<span className="text-yellow-300">.</span>
+              <span className="text-2xl sm:text-3xl font-black tracking-tight text-white font-sans">
+                mekog<span className="text-yellow-300">.</span>
               </span>
             )}
           </Link>
+
           <button
             onClick={() => setIsMobileMenuOpen(false)}
-            className="p-2 rounded-lg bg-white/20 hover:bg-white/30 text-white transition-colors"
+            className="p-1.5 rounded-md hover:bg-white/20 text-white transition-colors"
             aria-label="Close menu"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Drawer Content */}
-        <div className="flex-1 overflow-y-auto">
-          {/* User section */}
-          <div className="px-5 py-4 border-b border-gray-100 bg-gray-50">
+        {/* Drawer Scrollable Content */}
+        <div className="flex-1 overflow-y-auto divide-y divide-gray-100">
+          {/* User Section */}
+          <div className="p-4 bg-gray-50">
             {isLoggedIn ? (
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#892E99]/10 border-2 border-[#892E99]/30 flex items-center justify-center">
-                  <UserIcon className="w-5 h-5 text-[#892E99]" />
-                </div>
-                <div>
-                  <p className="font-bold text-sm text-gray-800">{currentUser?.name}</p>
-                  <Link
-                    href="/dashboard"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="text-xs text-[#892E99] font-medium"
-                  >
-                    View Dashboard →
-                  </Link>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-full bg-red-100 flex items-center justify-center text-[#eb1c24] font-bold">
+                    <UserIcon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-gray-900">{currentUser?.name}</p>
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="text-xs text-[#eb1c24] font-medium hover:underline"
+                    >
+                      View Dashboard →
+                    </Link>
+                  </div>
                 </div>
               </div>
             ) : (
-              <div className="flex gap-3">
+              <div className="flex items-center gap-2">
                 <Link
                   href="/auth/login"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex-1 text-center py-2.5 text-sm font-bold text-white bg-[#892E99] rounded-xl hover:bg-[#6b1f7a] transition-colors"
+                  className="flex-1 py-2 text-center text-xs font-bold text-white bg-[#eb1c24] hover:bg-[#d0171f] rounded-md transition-colors"
                 >
-                  Login
+                  Sign In
                 </Link>
                 <Link
                   href="/auth/register"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex-1 text-center py-2.5 text-sm font-bold text-[#892E99] border-2 border-[#892E99] rounded-xl hover:bg-purple-50 transition-colors"
+                  className="flex-1 py-2 text-center text-xs font-bold text-gray-800 border border-gray-300 hover:bg-gray-100 rounded-md transition-colors"
                 >
                   Register
                 </Link>
@@ -597,89 +669,125 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Main Navigation */}
-          <nav className="px-4 py-3">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1 mb-2">Navigation</p>
-            {NAV_LINKS.map((link) => {
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-purple-50 hover:text-[#892E99] transition-colors mb-0.5"
-                >
-                  <Icon className="w-4 h-4 text-[#892E99]" />
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Categories */}
-          <div className="px-4 py-3 border-t border-gray-100">
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1 mb-2">Categories</p>
+          {/* Navigation Links */}
+          <div className="py-3 px-2">
+            <p className="px-3 pb-2 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+              Navigation
+            </p>
+            <Link
+              href="/"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
+            >
+              Home
+            </Link>
             <Link
               href="/product-listing"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-[#892E99] hover:bg-purple-50 transition-colors mb-0.5"
+              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
             >
-              <Tag className="w-4 h-4" />
-              All Products
+              Shop All
             </Link>
-            {categories.slice(0, 10).map((cat) => (
+            <Link
+              href="/deals"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
+            >
+              Flash Deals & Blogs
+            </Link>
+            <Link
+              href="/all-product-brand"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
+            >
+              Brands
+            </Link>
+            <Link
+              href="/about"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
+            >
+              About
+            </Link>
+            <Link
+              href="/contact-us"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
+            >
+              Contact
+            </Link>
+            <Link
+              href="/shops"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
+            >
+              Become A Vendor
+            </Link>
+          </div>
+
+          {/* Categories */}
+          <div className="py-3 px-2">
+            <p className="px-3 pb-2 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+              Categories
+            </p>
+            {categories.slice(0, 8).map((cat) => (
               <Link
                 key={cat.id}
                 href={`/category?slug=${cat.slug ?? cat.id}`}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-purple-50 hover:text-[#892E99] transition-colors mb-0.5"
+                className="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
               >
                 {cat.image ? (
-                  <Image src={cat.image} alt={cat.label} width={18} height={18} className="w-4.5 h-4.5 object-cover rounded" unoptimized />
+                  <Image
+                    src={cat.image}
+                    alt={cat.label}
+                    width={18}
+                    height={18}
+                    className="w-4.5 h-4.5 object-cover rounded"
+                    unoptimized
+                  />
                 ) : (
-                  <div className="w-4 h-4 rounded bg-purple-100 flex items-center justify-center flex-shrink-0">
-                    <Tag className="w-2.5 h-2.5 text-[#892E99]" />
-                  </div>
+                  <Tag className="w-4 h-4 text-gray-400" />
                 )}
-                {cat.label}
+                <span className="truncate">{cat.label}</span>
               </Link>
             ))}
           </div>
 
-          {/* Extra Links */}
-          <div className="px-4 py-3 border-t border-gray-100">
-            <Link
-              href="/shops"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-purple-50 hover:text-[#892E99] transition-colors"
-            >
-              <Store className="w-4 h-4 text-[#892E99]" />
-              Become a Seller
-            </Link>
-            <a
-              href={`tel:${phone}`}
-              className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium text-gray-700 hover:bg-purple-50 hover:text-[#892E99] transition-colors"
-            >
-              <Phone className="w-4 h-4 text-[#892E99]" />
-              {phone}
-            </a>
+          {/* Contact Support */}
+          <div className="p-4 space-y-2 text-xs text-gray-600">
+            <div className="flex items-center gap-2">
+              <Phone className="w-3.5 h-3.5 text-[#eb1c24]" />
+              <a href={`tel:${phone.replace(/\s+/g, "")}`} className="hover:underline">
+                {phone}
+              </a>
+            </div>
+            <div className="flex items-center gap-2">
+              <Mail className="w-3.5 h-3.5 text-[#eb1c24]" />
+              <a href={`mailto:${email}`} className="hover:underline">
+                {email}
+              </a>
+            </div>
           </div>
         </div>
 
-        {/* Drawer Footer (Logout if logged in) */}
+        {/* Drawer Footer (Sign out) */}
         {isLoggedIn && (
-          <div className="flex-shrink-0 px-5 py-4 border-t border-gray-200">
+          <div className="p-4 border-t border-gray-100 bg-gray-50 shrink-0">
             <button
-              onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                handleLogout();
+              }}
               disabled={isLogoutLoading}
-              className="flex items-center justify-center gap-2 w-full py-3 text-sm font-bold text-red-600 border-2 border-red-200 rounded-xl hover:bg-red-50 transition-colors"
+              className="flex items-center justify-center gap-2 w-full py-2.5 text-xs font-bold text-red-600 border border-red-200 rounded-md hover:bg-red-50 transition-colors"
             >
               <LogOut className="w-4 h-4" />
-              Logout
+              Sign Out
             </button>
           </div>
         )}
       </div>
-    </>
+    </header>
   );
 }

@@ -4,7 +4,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { ChevronDown, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useGetAllProductsQuery } from "@/redux/featured/product/productApi";
 import { useGetAllCategoryQuery, type RemoteCategory } from "@/redux/featured/category/categoryApi";
@@ -118,14 +118,16 @@ function score(item: Suggestion, q: string): number {
 const formatBDT = (n: number) => `৳${Math.round(n)}`;
 
 export default function SmartSearch({
-  placeholder = "Search...",
+  placeholder = "Enter your keyword...",
   maxResults = 8,
   className = "",
+  variant = "header",
   onSearch,
 }: {
   placeholder?: string;
   maxResults?: number;
   className?: string;
+  variant?: "header" | "rounded" | "default";
   onSearch?: (query: string) => void;
 }) {
   const router = useRouter();
@@ -207,63 +209,103 @@ export default function SmartSearch({
 
   return (
     <div className={`relative w-full ${className}`}>
-      {/* Porto Style Combined Input Container with Category Filter */}
-      <div className="relative flex items-center bg-white rounded-full h-11 border border-gray-200 overflow-hidden shadow-sm focus-within:ring-2 focus-within:ring-[#85e449]/50 transition-all">
-        {/* Search Input Field */}
-        <input
-          ref={inputRef}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={placeholder}
-          aria-label="Search products"
-          dir="auto"
-          className="flex-1 h-full pl-5 pr-3 text-sm text-gray-800 placeholder-gray-400 outline-none bg-transparent"
-        />
+      {variant === "header" ? (
+        /* ── Header Red Bar Search Design (100% match) ── */
+        <div className="relative flex items-center bg-white rounded-sm h-[38px] sm:h-10 overflow-hidden shadow-sm border border-transparent focus-within:ring-2 focus-within:ring-red-300 transition-all">
+          <div className="pl-3.5 pr-1 flex items-center pointer-events-none">
+            <Search className="w-4 h-4 text-[#ea2b2b]" />
+          </div>
 
-        {/* Clear Button */}
-        {query && (
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder={placeholder}
+            aria-label="Search products"
+            dir="auto"
+            className="flex-1 h-full px-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none bg-transparent"
+          />
+
+          {query && (
+            <button
+              type="button"
+              className="text-gray-400 hover:text-gray-600 p-1 mr-1"
+              onClick={() => {
+                setQuery("");
+                setOpen(false);
+                inputRef.current?.focus();
+              }}
+              aria-label="Clear search"
+            >
+              <X size={15} />
+            </button>
+          )}
+
           <button
             type="button"
-            className="text-gray-400 hover:text-gray-600 p-1 mr-1"
-            onClick={() => {
-              setQuery("");
-              setOpen(false);
-              inputRef.current?.focus();
-            }}
-            aria-label="Clear search"
+            className="h-full px-4 sm:px-7 bg-[#eb1c24] hover:bg-[#d0171f] text-white text-xs sm:text-sm font-semibold tracking-wide transition-colors flex items-center justify-center shrink-0 cursor-pointer"
+            aria-label="Search"
+            onClick={() => handleSearch()}
           >
-            <X size={15} />
+            Search
           </button>
-        )}
-
-        {/* Category Selector Dropdown (Porto exact style) */}
-        <div className="hidden sm:flex items-center h-full border-l border-gray-200 px-3 bg-gray-50/50">
-          <select
-            value={selectedCat}
-            onChange={(e) => setSelectedCat(e.target.value)}
-            className="bg-transparent text-xs font-semibold text-gray-600 outline-none cursor-pointer pr-1"
-          >
-            <option value="all">All Categories</option>
-            {Array.isArray(categoriesData) &&
-              categoriesData.map((cat: RemoteCategory) => (
-                <option key={cat._id || cat.id || cat.slug} value={cat.slug || cat._id || cat.id}>
-                  {cat.name || cat.label}
-                </option>
-              ))}
-          </select>
         </div>
+      ) : (
+        /* ── Rounded / Default Variant ── */
+        <div className="relative flex items-center bg-white rounded-full h-11 border border-gray-200 overflow-hidden shadow-sm focus-within:ring-2 focus-within:ring-[#ea2b2b]/40 transition-all">
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder={placeholder}
+            aria-label="Search products"
+            dir="auto"
+            className="flex-1 h-full pl-5 pr-3 text-sm text-gray-800 placeholder-gray-400 outline-none bg-transparent"
+          />
 
-        {/* Search Action Button */}
-        <button
-          type="button"
-          className="h-full px-5 text-gray-700 hover:text-[#85e449] hover:bg-gray-100 transition-colors flex items-center justify-center border-l border-gray-100"
-          aria-label="Search"
-          onClick={() => handleSearch()}
-        >
-          <Search size={18} className="stroke-[2.5px]" />
-        </button>
-      </div>
+          {query && (
+            <button
+              type="button"
+              className="text-gray-400 hover:text-gray-600 p-1 mr-1"
+              onClick={() => {
+                setQuery("");
+                setOpen(false);
+                inputRef.current?.focus();
+              }}
+              aria-label="Clear search"
+            >
+              <X size={15} />
+            </button>
+          )}
+
+          <div className="hidden sm:flex items-center h-full border-l border-gray-200 px-3 bg-gray-50/50">
+            <select
+              value={selectedCat}
+              onChange={(e) => setSelectedCat(e.target.value)}
+              className="bg-transparent text-xs font-semibold text-gray-600 outline-none cursor-pointer pr-1"
+            >
+              <option value="all">All Categories</option>
+              {Array.isArray(categoriesData) &&
+                categoriesData.map((cat: RemoteCategory) => (
+                  <option key={cat._id || cat.id || cat.slug} value={cat.slug || cat._id || cat.id}>
+                    {cat.name || cat.label}
+                  </option>
+                ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            className="h-full px-5 text-white bg-[#eb1c24] hover:bg-[#d0171f] transition-colors flex items-center justify-center"
+            aria-label="Search"
+            onClick={() => handleSearch()}
+          >
+            <Search size={18} className="stroke-[2.5px]" />
+          </button>
+        </div>
+      )}
 
       {/* Suggestions Panel - Responsive */}
       {open && (
