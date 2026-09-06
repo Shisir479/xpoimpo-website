@@ -186,9 +186,9 @@ export default function Navbar() {
   const email = settings?.contactAndSocial?.email || "mekog@support.com";
 
   return (
-    <header className="w-full select-none shadow-md bg-white">
+    <header className="w-full select-none bg-white">
       {/* ═══════════════════════════════════════════════════════════════
-          TIER 1 ▸ Top Bar (Call Us, Email, Sign In / Register)
+          TIER 1 ▸ Top Bar (Call Us, Email, Sign In / Register) - Non-Sticky
       ═══════════════════════════════════════════════════════════════ */}
       <div className="w-full bg-[#fcfcfd] border-b border-gray-200/70 text-[13px] text-gray-500 font-normal">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -287,13 +287,17 @@ export default function Navbar() {
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════
-          TIER 2 ▸ Middle White Nav Bar (Logo + Links + Wishlist + Cart)
+          STICKY NAVBAR (Tier 2 & Tier 3 sticky on scroll)
       ═══════════════════════════════════════════════════════════════ */}
-      <div className="w-full bg-white border-b border-gray-100 py-2 sm:py-3">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-4">
-            {/* ── Left: Logo ── */}
-            <div className="flex items-center gap-3">
+      <div className="sticky top-0 z-40 bg-white shadow-md">
+        {/* ═══════════════════════════════════════════════════════════════
+            TIER 2 ▸ Middle White Nav Bar (Logo + Links + Wishlist + Cart)
+        ═══════════════════════════════════════════════════════════════ */}
+        <div className="w-full bg-white border-b border-gray-100 py-2 sm:py-3">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between gap-4">
+              {/* ── Left: Logo ── */}
+              <div className="flex items-center gap-3">
               {/* Mobile Menu Button (< lg) */}
               <button
                 onClick={() => setIsMobileMenuOpen(true)}
@@ -578,6 +582,7 @@ export default function Navbar() {
           </div>
         </div>
       </div>
+      </div>
 
       {/* ═══════════════════════════════════════════════════════════════
           MOBILE SLIDE-OUT DRAWER MENU (< lg)
@@ -597,7 +602,7 @@ export default function Navbar() {
         }`}
       >
         {/* Drawer Header */}
-        <div className="bg-[#eb1c24] px-4 py-4 flex items-center justify-between text-white shrink-0">
+        <div className="bg-white border-b border-gray-100 px-4 py-3.5 flex items-center justify-between shrink-0">
           <Link
             href="/"
             onClick={() => setIsMobileMenuOpen(false)}
@@ -609,18 +614,18 @@ export default function Navbar() {
                 alt="Logo"
                 width={150}
                 height={48}
-                className="h-9 sm:h-10 w-auto object-contain brightness-0 invert"
+                className="h-9 sm:h-10 w-auto object-contain"
               />
             ) : (
-              <span className="text-2xl sm:text-3xl font-black tracking-tight text-white font-sans">
-                mekog<span className="text-yellow-300">.</span>
+              <span className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 font-sans">
+                mekog<span className="text-[#eb1c24]">.</span>
               </span>
             )}
           </Link>
 
           <button
             onClick={() => setIsMobileMenuOpen(false)}
-            className="p-1.5 rounded-md hover:bg-white/20 text-white transition-colors"
+            className="p-1.5 rounded-full hover:bg-gray-100 text-gray-600 hover:text-[#eb1c24] transition-colors cursor-pointer"
             aria-label="Close menu"
           >
             <X className="w-5 h-5" />
