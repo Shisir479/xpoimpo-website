@@ -261,7 +261,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
           </button>
         </div>
 
-        {/* Product Title Section (2 Lines) */}
+        {/* Product Title Section (Strict 2 Lines) */}
         <div className="mt-3 text-center px-1">
           <Link
             href={productUrl}
@@ -269,7 +269,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
             className="block hover:text-[#eb1c24] transition-colors"
             title={productName}
           >
-            <h3 className="text-[#333333] hover:text-[#eb1c24] transition-colors font-medium text-xs sm:text-sm leading-snug line-clamp-2 min-h-[2.5rem] h-[2.5rem] flex items-center justify-center">
+            <h3 className="text-[#333333] hover:text-[#eb1c24] transition-colors font-medium text-xs sm:text-sm leading-snug line-clamp-2 h-9 sm:h-10 text-center overflow-hidden">
               {productName}
             </h3>
           </Link>
