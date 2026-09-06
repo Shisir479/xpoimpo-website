@@ -211,9 +211,9 @@ export default function SmartSearch({
     <div className={`relative w-full ${className}`}>
       {variant === "header" ? (
         /* ── Header Red Bar Search Design (100% match) ── */
-        <div className="relative flex items-center bg-white rounded-sm h-[38px] sm:h-10 overflow-hidden shadow-sm border border-transparent focus-within:ring-2 focus-within:ring-red-300 transition-all">
-          <div className="pl-3.5 pr-1 flex items-center pointer-events-none">
-            <Search className="w-4 h-4 text-[#ea2b2b]" />
+        <div className="relative flex items-center bg-white rounded-xs sm:rounded-sm h-9 sm:h-10 overflow-hidden shadow-sm border border-transparent focus-within:ring-2 focus-within:ring-red-300 transition-all w-full">
+          <div className="pl-2 sm:pl-3.5 pr-1 flex items-center pointer-events-none shrink-0">
+            <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ea2b2b]" />
           </div>
 
           <input
@@ -224,13 +224,13 @@ export default function SmartSearch({
             placeholder={placeholder}
             aria-label="Search products"
             dir="auto"
-            className="flex-1 h-full px-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none bg-transparent"
+            className="flex-1 min-w-0 h-full px-1.5 sm:px-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 outline-none bg-transparent"
           />
 
           {query && (
             <button
               type="button"
-              className="text-gray-400 hover:text-gray-600 p-1 mr-1"
+              className="text-gray-400 hover:text-gray-600 p-1 mr-1 shrink-0"
               onClick={() => {
                 setQuery("");
                 setOpen(false);
@@ -238,17 +238,18 @@ export default function SmartSearch({
               }}
               aria-label="Clear search"
             >
-              <X size={15} />
+              <X size={14} />
             </button>
           )}
 
           <button
             type="button"
-            className="h-full px-4 sm:px-7 bg-[#eb1c24] hover:bg-[#d0171f] text-white text-xs sm:text-sm font-semibold tracking-wide transition-colors flex items-center justify-center shrink-0 cursor-pointer"
+            className="h-full px-3 sm:px-7 bg-[#eb1c24] hover:bg-[#d0171f] text-white text-xs sm:text-sm font-semibold tracking-wide transition-colors flex items-center justify-center shrink-0 cursor-pointer"
             aria-label="Search"
             onClick={() => handleSearch()}
           >
-            Search
+            <span className="hidden sm:inline">Search</span>
+            <Search className="w-4 h-4 sm:hidden stroke-[2.5px]" />
           </button>
         </div>
       ) : (

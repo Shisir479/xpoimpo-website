@@ -510,20 +510,21 @@ export default function Navbar() {
           TIER 3 ▸ Bottom Red Bar (ALL CATEGORIES + Search Bar)
       ═══════════════════════════════════════════════════════════════ */}
       <div className="w-full bg-[#eb1c24] py-1.5 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-1.5 sm:gap-4">
             {/* ── ALL CATEGORIES Button ── */}
             <div ref={catDropdownRef} className="relative shrink-0">
               <button
                 onClick={() => setIsCatDropdownOpen(!isCatDropdownOpen)}
-                className="flex items-center justify-between gap-2.5 sm:gap-4 px-3.5 sm:px-5 h-[38px] sm:h-10 bg-[#c8101a] hover:bg-[#b80f17] text-white text-xs sm:text-sm font-bold tracking-wider uppercase rounded-sm transition-colors cursor-pointer shadow-inner"
+                className="flex items-center justify-between gap-1.5 sm:gap-4 px-2 sm:px-5 h-9 sm:h-10 bg-[#c8101a] hover:bg-[#b80f17] text-white text-[11px] sm:text-sm font-bold tracking-wider uppercase rounded-xs sm:rounded-sm transition-colors cursor-pointer shadow-inner shrink-0"
               >
-                <div className="flex items-center gap-2">
-                  <Menu className="w-4 h-4 text-white shrink-0" strokeWidth={2.5} />
-                  <span className="whitespace-nowrap">ALL CATEGORIES</span>
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <Menu className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" strokeWidth={2.5} />
+                  <span className="whitespace-nowrap hidden sm:inline">ALL CATEGORIES</span>
+                  <span className="whitespace-nowrap sm:hidden">CATEGORIES</span>
                 </div>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-white/90 transition-transform duration-200 shrink-0 ${
+                  className={`w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/90 transition-transform duration-200 shrink-0 ${
                     isCatDropdownOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -531,7 +532,7 @@ export default function Navbar() {
 
               {/* Category Dropdown List */}
               {isCatDropdownOpen && (
-                <div className="absolute top-full left-0 mt-1 w-64 sm:w-72 bg-white shadow-2xl border border-gray-200 rounded-b-md z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute top-full left-0 mt-1 w-60 sm:w-72 max-w-[85vw] bg-white shadow-2xl border border-gray-200 rounded-b-md z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
                   <div className="py-2 max-h-96 overflow-y-auto divide-y divide-gray-50">
                     <Link
                       href="/product-listing"
