@@ -110,7 +110,7 @@ export default function Footer() {
                 />
               ) : (
                 <span className="text-3xl sm:text-4xl font-black tracking-tight text-white font-sans">
-                  mekog<span className="text-[#eb1c24] text-4xl sm:text-5xl leading-none">.</span>
+                  milkomart<span className="text-[#eb1c24] text-4xl sm:text-5xl leading-none">.</span>
                 </span>
               )}
             </Link>

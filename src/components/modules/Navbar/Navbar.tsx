@@ -182,8 +182,8 @@ export default function Navbar() {
   const displayCartAmount = cartTotalAmount > 0 ? cartTotalAmount : 0;
 
   // Contact Info
-  const phone = settings?.contactAndSocial?.phone || "(+084) 859-481-3614";
-  const email = settings?.contactAndSocial?.email || "mekog@support.com";
+  const phone = settings?.contactAndSocial?.phone || "";
+  const email = settings?.contactAndSocial?.email || "";
 
   return (
     <>
@@ -318,8 +318,8 @@ export default function Navbar() {
                     priority
                   />
                 ) : (
-                  <span className="text-2xl sm:text-3xl lg:text-[34px] font-black tracking-tight text-gray-900 font-sans">
-                    mekog<span className="text-[#eb1c24] text-3xl sm:text-4xl lg:text-[40px] leading-none">.</span>
+                  <span className="text-xl sm:text-3xl lg:text-[34px] font-black tracking-tight text-gray-900 font-sans">
+                    milkomart<span className="text-[#eb1c24] text-3xl sm:text-4xl lg:text-[40px] leading-none">.</span>
                   </span>
                 )}
               </Link>
@@ -618,7 +618,7 @@ export default function Navbar() {
               />
             ) : (
               <span className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 font-sans">
-                mekog<span className="text-[#eb1c24]">.</span>
+                milkomart<span className="text-[#eb1c24]">.</span>
               </span>
             )}
           </Link>
