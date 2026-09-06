@@ -53,11 +53,6 @@ export default function ClientHome({
           <CategoryRail ssrCategories={ssrCategories} />
         </section>
 
-        {/* FLASH DEALS SECTION */}
-        <section className="mt-6">
-          <FlashDeals />
-        </section>
-
         {/* DUAL PROMO BANNER SECTION */}
         <section>
           <DualPromoBanner />
@@ -71,6 +66,11 @@ export default function ClientHome({
         {/* FEATURED PRODUCTS */}
         <section className="mt-8">
           <FeaturedProductCards ssrFeatured={ssrFeatured} />
+        </section>
+
+        {/* FLASH DEALS SECTION */}
+        <section className="mt-8">
+          <FlashDeals />
         </section>
 
         {/* OUR PRODUCTS */}
