@@ -186,11 +186,11 @@ export default function Navbar() {
   const email = settings?.contactAndSocial?.email || "mekog@support.com";
 
   return (
-    <header className="w-full select-none bg-white">
+    <>
       {/* ═══════════════════════════════════════════════════════════════
           TIER 1 ▸ Top Bar (Call Us, Email, Sign In / Register) - Non-Sticky
       ═══════════════════════════════════════════════════════════════ */}
-      <div className="w-full bg-[#fcfcfd] border-b border-gray-200/70 text-[13px] text-gray-500 font-normal">
+      <div className="w-full bg-[#fcfcfd] border-b border-gray-200/70 text-[13px] text-gray-500 font-normal select-none">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-9">
             {/* Left: Contact Info */}
@@ -287,9 +287,9 @@ export default function Navbar() {
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════
-          STICKY NAVBAR (Tier 2 & Tier 3 sticky on scroll)
+          STICKY HEADER (Tier 2 & Tier 3 stick to top of page on scroll)
       ═══════════════════════════════════════════════════════════════ */}
-      <div className="sticky top-0 z-40 bg-white shadow-md">
+      <header className="sticky top-0 z-50 w-full bg-white shadow-md select-none">
         {/* ═══════════════════════════════════════════════════════════════
             TIER 2 ▸ Middle White Nav Bar (Logo + Links + Wishlist + Cart)
         ═══════════════════════════════════════════════════════════════ */}
@@ -582,7 +582,7 @@ export default function Navbar() {
           </div>
         </div>
       </div>
-      </div>
+      </header>
 
       {/* ═══════════════════════════════════════════════════════════════
           MOBILE SLIDE-OUT DRAWER MENU (< lg)
@@ -614,7 +614,7 @@ export default function Navbar() {
                 alt="Logo"
                 width={150}
                 height={48}
-                className="h-9 sm:h-10 w-auto object-contain"
+                className="h-18  w-auto object-contain"
               />
             ) : (
               <span className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 font-sans">
@@ -793,6 +793,6 @@ export default function Navbar() {
           </div>
         )}
       </div>
-    </header>
+    </>
   );
 }
