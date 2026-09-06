@@ -1,0 +1,64 @@
+
+> milko_mart_customer@1.1.0 build
+> next build
+
+   ▲ Next.js 15.4.10
+   - Environments: .env
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 10.0s
+   Linting and checking validity of types ...
+
+Failed to compile.
+
+./src/app/(dashbordLayout)/dashboard/orders/invoice/[id]/page.tsx
+3:18  Warning: 'useEffect' is defined but never used.  @typescript-eslint/no-unused-vars
+3:29  Warning: 'useState' is defined but never used.  @typescript-eslint/no-unused-vars
+7:19  Warning: 'Download' is defined but never used.  @typescript-eslint/no-unused-vars
+8:8  Warning: 'Image' is defined but never used.  @typescript-eslint/no-unused-vars
+25:21  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+26:107  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+30:19  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+101:38  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+103:47  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+167:20  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+169:53  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/app/(userLayout)/discounts/page.tsx
+61:9  Warning: The 'discountedProducts' logical expression could make the dependencies of useMemo Hook (at line 85) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'discountedProducts' in its own useMemo() Hook.  react-hooks/exhaustive-deps
+
+./src/app/(userLayout)/more/page.tsx
+51:9  Warning: The 'apiProducts' logical expression could make the dependencies of useMemo Hook (at line 80) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'apiProducts' in its own useMemo() Hook.  react-hooks/exhaustive-deps
+
+./src/app/(userLayout)/product-details/page.tsx
+74:89  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/app/(userLayout)/reviews/page.tsx
+77:9  Warning: The 'apiProducts' logical expression could make the dependencies of useMemo Hook (at line 113) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'apiProducts' in its own useMemo() Hook.  react-hooks/exhaustive-deps
+
+./src/components/home/BannerSlider.tsx
+24:1  Warning: Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unused-vars').
+
+./src/components/home/CategoryRail.tsx
+49:9  Warning: 'scrollBy' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/components/home/FeaturedProductCards.tsx
+17:21  Warning: 'useSearchParams' is defined but never used.  @typescript-eslint/no-unused-vars
+18:10  Warning: 'useGetAllCategoryQuery' is defined but never used.  @typescript-eslint/no-unused-vars
+47:10  Warning: 'normCategory' is defined but never used.  @typescript-eslint/no-unused-vars
+167:10  Warning: 'selectedTokens' is defined but never used.  @typescript-eslint/no-unused-vars
+177:10  Warning: 'matchesCategory' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/components/product/ProductDetails.tsx
+48:6  Warning: 'SizeOption' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/components/ProductList/ProductList.tsx
+217:9  Warning: The 'apiProducts' logical expression could make the dependencies of useMemo Hook (at line 293) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'apiProducts' in its own useMemo() Hook.  react-hooks/exhaustive-deps
+
+./src/components/ProductList/ProductListWithPagination.tsx
+114:9  Warning: The 'apiProducts' logical expression could make the dependencies of useMemo Hook (at line 162) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'apiProducts' in its own useMemo() Hook.  react-hooks/exhaustive-deps
+176:5  Warning: 'filterType' is defined but never used.  @typescript-eslint/no-unused-vars
+177:5  Warning: 'value' is defined but never used.  @typescript-eslint/no-unused-vars
+178:5  Warning: 'checked' is defined but never used.  @typescript-eslint/no-unused-vars
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules

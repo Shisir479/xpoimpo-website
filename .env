@@ -1,0 +1,2 @@
+NEXT_PUBLIC_BASE_API=https://backend.milkomart.com/api/v1
+NEXTAUTH_SECRET=your_nextauth_secret_here
