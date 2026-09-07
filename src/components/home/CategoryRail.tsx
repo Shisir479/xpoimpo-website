@@ -127,37 +127,25 @@ function normalizeProduct(p: IProduct): UIProduct {
   };
 }
 
-// ─── Sample Trending Products (Fallback if DB has fewer products) ───────────
-const SAMPLE_FALLBACKS = [
-  { id: "sample-1", title: "Camera", thumb: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&q=80" },
-  { id: "sample-2", title: "Phone", thumb: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&q=80" },
-  { id: "sample-3", title: "Ipad Pro", thumb: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&q=80" },
-  { id: "sample-4", title: "PC & Laptop", thumb: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&q=80" },
-  { id: "sample-5", title: "Spelt Hoodie", thumb: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=400&q=80" },
-  { id: "sample-6", title: "Footwear", thumb: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80" },
-  { id: "sample-7", title: "Fashion Hat", thumb: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=400&q=80" },
-  { id: "sample-8", title: "Luggage Bag", thumb: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&q=80" },
-  { id: "sample-9", title: "Cosmetics", thumb: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&q=80" },
-  { id: "sample-10", title: "Xbox", thumb: "https://images.unsplash.com/photo-1605901309584-818e25960a8f?w=400&q=80" },
-  { id: "sample-11", title: "Ceramic Clock", thumb: "https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?w=400&q=80" },
-  { id: "sample-12", title: "Kitchen Utensils", thumb: "https://images.unsplash.com/photo-1584990347449-399b662d51b3?w=400&q=80" },
-  { id: "sample-13", title: "Side Chair", thumb: "https://images.unsplash.com/photo-1580481077197-734ed170a798?w=400&q=80" },
-  { id: "sample-14", title: "Toy", thumb: "https://images.unsplash.com/photo-1558877385-81a1c7e67d72?w=400&q=80" },
-  { id: "sample-15", title: "Requisite", thumb: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400&q=80" },
-  { id: "sample-16", title: "Smart Watch", thumb: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80" },
-];
-
 export default function CategoryRail({
   ssrCategories,
+  ssrProducts,
 }: {
   ssrCategories?: RemoteCategory[];
+  ssrProducts?: IProduct[];
 }) {
   const { data: categoryData } = useGetAllCategoryQuery(undefined, {
     skip: !!ssrCategories,
   });
   const rawCategories = ssrCategories ?? categoryData;
 
-  const { data: productsData, isLoading: isProductsLoading } = useGetAllProductsQuery();
+  const { data: productsData, isLoading: isProductsLoading } =
+    useGetAllProductsQuery(undefined, {
+      skip: !!ssrProducts && ssrProducts.length > 0,
+    });
+
+  const productsList =
+    ssrProducts && ssrProducts.length > 0 ? ssrProducts : productsData;
 
   // ─── Build Category Tabs ──────────────────────────────────────────────────
   const categoryTabs = useMemo(() => {
@@ -200,17 +188,14 @@ export default function CategoryRail({
 
   // ─── Normalized Products ──────────────────────────────────────────────────
   const normalizedProducts = useMemo<UIProduct[]>(() => {
-    if (!Array.isArray(productsData)) return [];
-    return productsData.map(normalizeProduct);
-  }, [productsData]);
+    if (!Array.isArray(productsList)) return [];
+    return productsList.map(normalizeProduct);
+  }, [productsList]);
 
   // ─── Filtered Products for Active Tab ──────────────────────────────────────
   const displayedProducts = useMemo(() => {
     if (activeTabId === "hot-trending") {
-      if (normalizedProducts.length > 0) {
-        return normalizedProducts.slice(0, 16);
-      }
-      return SAMPLE_FALLBACKS;
+      return normalizedProducts.slice(0, 16);
     }
 
     const currentTab = categoryTabs.find((t) => t.id === activeTabId);
@@ -227,15 +212,10 @@ export default function CategoryRail({
       p.categoryTokens.some((t) => tokenMatches.includes(t))
     );
 
-    if (matched.length > 0) {
-      return matched.slice(0, 16);
-    }
-
-    // Fallback if no specific product matches that category
-    return normalizedProducts.slice(0, 16).length > 0
-      ? normalizedProducts.slice(0, 16)
-      : SAMPLE_FALLBACKS;
+    return matched.slice(0, 16);
   }, [activeTabId, categoryTabs, normalizedProducts]);
+
+  const isLoading = isProductsLoading && (!productsList || productsList.length === 0);
 
   return (
     <div className="w-full select-none">
@@ -294,21 +274,23 @@ export default function CategoryRail({
       {/* ═══════════════════════════════════════════════════════════════
           PRODUCT GRID: Square Product Cards (Image + Name below)
       ═══════════════════════════════════════════════════════════════ */}
-      {isProductsLoading ? (
+      {isLoading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4 lg:gap-5 animate-pulse">
-          {Array.from({ length: 16 }).map((_, i) => (
+          {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="flex flex-col items-center">
               <div className="w-full aspect-square bg-gray-100 rounded-sm" />
               <div className="h-3.5 bg-gray-100 rounded w-3/4 mt-2" />
             </div>
           ))}
         </div>
+      ) : displayedProducts.length === 0 ? (
+        <div className="text-center py-10 text-gray-400 text-sm">
+          No products found
+        </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4 lg:gap-5">
           {displayedProducts.map((p) => {
-            const productHref = p.id.startsWith("sample-")
-              ? `/product-listing?search=${encodeURIComponent(p.title)}`
-              : `/product-details?id=${encodeURIComponent(p.id)}`;
+            const productHref = `/product-details?id=${encodeURIComponent(p.id)}`;
 
             return (
               <Link

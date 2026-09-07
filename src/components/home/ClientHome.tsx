@@ -50,7 +50,7 @@ export default function ClientHome({
 
         {/* CATEGORIES */}
         <section className="mt-6">
-          <CategoryRail ssrCategories={ssrCategories} />
+          <CategoryRail ssrCategories={ssrCategories} ssrProducts={allProducts} />
         </section>
 
         {/* DUAL PROMO BANNER SECTION */}
