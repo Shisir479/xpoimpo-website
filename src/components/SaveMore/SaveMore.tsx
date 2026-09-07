@@ -2,11 +2,11 @@ import { Camera, Heart, Truck, Shield } from "lucide-react";
 
 export default function SaveMore() {
   return (
-    <main className="min-h-screen bg-background p-8">
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-4xl font-bold text-center mb-16 text-foreground">
+    <section className="w-full bg-white border-t border-gray-100 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-center mb-10 text-gray-900 font-sans">
           Save More Risk Nothing
-        </h1>
+        </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Guaranteed Savings */}
@@ -66,6 +66,6 @@ export default function SaveMore() {
           </div>
         </div>
       </div>
-    </main>
+    </section>
   );
 }

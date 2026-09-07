@@ -70,7 +70,7 @@ export default function Pagination({
                 size="sm"
                 onClick={() => onPageChange(page as number)}
                 disabled={isLoading}
-                className={currentPage === page ? "bg-[#795548] hover:bg-[#6d4c41]" : ""}
+                className={currentPage === page ? "bg-[#eb1c24] hover:bg-[#d0171f] text-white" : ""}
               >
                 {page}
               </Button>

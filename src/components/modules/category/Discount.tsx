@@ -51,13 +51,10 @@ export default function Discount({
   // Loader
   if (loading) {
     return (
-      <section className="w-full py-12">
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold md:text-3xl">{title}</h2>
-        </div>
-        <div className="grid grid-cols-2 gap-4 px-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 lg:gap-6">
+      <section className="w-full py-4">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-5">
           {Array.from({ length: limit }).map((_, i) => (
-            <div key={i} className="h-[320px] w-full rounded-2xl bg-gray-100 animate-pulse" />
+            <div key={i} className="h-[300px] w-full rounded-md bg-gray-100 animate-pulse" />
           ))}
         </div>
       </section>
@@ -68,26 +65,13 @@ export default function Discount({
   const dataset = items.slice(0, displayLimit);
 
   return (
-    <section className="w-full py-12">
-      {/* <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-2xl font-bold md:text-3xl">{title}</h2>
-        <Button
-          asChild
-          variant="outline"
-          className="rounded-[12px] border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 md:px-6 md:py-3 md:text-base"
-        >
-          <Link href="/discounts">
-            View All <ChevronRight className="ml-1 inline h-4 w-4" />
-          </Link>
-        </Button>
-      </div> */}
-
+    <section className="w-full py-2 sm:py-4">
       {dataset.length === 0 ? (
-        <div className="text-center py-12">
-          <p className="text-gray-500">Failed to load products</p>
+        <div className="text-center py-10 text-gray-400 text-sm bg-gray-50 rounded-sm">
+          <p>No products available</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 px-2">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-5">
         {dataset.map((p) => {
           const transformedProduct = {
             _id: p.id,

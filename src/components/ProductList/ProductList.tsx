@@ -1,930 +1,1078 @@
 "use client";
 
-import { useEffect, useMemo, useState, useRef } from "react"
-import Link from "next/link"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { ChevronDown, ChevronUp, ShoppingCart, Filter, X } from "lucide-react"
-import Image from "next/image"
-import { useGetPaginatedProductsQuery } from "@/redux/featured/product/productApi"
-import { useGetAllCategoryQuery } from "@/redux/featured/category/categoryApi"
-import { useAppDispatch, useAppSelector } from "@/redux/hooks"
-import { addToCart, selectCartItems } from "@/redux/featured/cart/cartSlice"
-import toast from 'react-hot-toast'
-import clsx from 'clsx'
-import ProductCard from "@/components/product/ProductCard"
-import type { RemoteProduct } from '@/types/product'
-import MobileBottomNav from "@/components/home/MobileBottomNav"
-import { trackViewItemList, trackAddToCart, trackSelectItem } from '@/utils/gtm'
+import { useMemo, useState, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  Filter,
+  X,
+  Search,
+  SlidersHorizontal,
+  ChevronDown,
+  ChevronUp,
+  RotateCcw,
+  LayoutGrid,
+  List,
+  Check,
+  Tag,
+  Star,
+  Sparkles,
+  ArrowUpDown,
+  Home,
+  ChevronRight,
+  PackageX,
+} from "lucide-react";
+import { useGetAllProductsQuery } from "@/redux/featured/product/productApi";
+import { useGetAllCategoryQuery } from "@/redux/featured/category/categoryApi";
+import { useGetAllBrandsQuery } from "@/redux/featured/brand/brandApi";
+import ProductCard from "@/components/product/ProductCard";
+import type { IProduct } from "@/types/product";
+import Pagination from "./Pagination";
 
-interface Product {
-  id: string | number;
-  name: string;
-  brand: string;
-  price: number;
-  originalPrice?: number;
-  category: string;
-  size: string[];
-  colors: string[];
-  image: string;
-}
-
-interface FilterState {
-  // categories will store stable ids (slug or _id) to avoid matching on display names
-  categories: string[];
-  brands: string[];
-  priceRanges: string[];
-  sizes: string[];
-  colors: string[];
-}
-
-const products: Product[] = [
-  {
-    id: 1,
-    name: "Adidas Grey Men's T-shirt",
-    brand: "Adidas",
-    price: 40.0,
-    originalPrice: 50.0,
-    category: "Men",
-    size: ["Large", "XL", "Medium"],
-    colors: ["Grey"],
-    image: "/grey-adidas-t-shirt-men.png",
-  },
-  {
-    id: 2,
-    name: "Manlac Red Boys",
-    brand: "Manlac",
-    price: 50.0,
-    originalPrice: 65.0,
-    category: "Kids",
-    size: ["Small", "Medium", "Large"],
-    colors: ["Red", "Multi-Color"],
-    image: "/red-boys-patterned-shirt.png",
-  },
-  {
-    id: 3,
-    name: "Louise Vuitton Pure Black Shirt",
-    brand: "Louis Vuitton",
-    price: 30.0,
-    originalPrice: 45.0,
-    category: "Men",
-    size: ["Large", "XL"],
-    colors: ["Black"],
-    image: "/placeholder-zhcvp.png",
-  },
-  {
-    id: 4,
-    name: "Manlac Red Boys",
-    brand: "Manlac",
-    price: 50.0,
-    category: "Kids",
-    size: ["Medium", "Large"],
-    colors: ["Red", "Multi-Color"],
-    image: "/red-boys-patterned-shirt.png",
-  },
-  {
-    id: 5,
-    name: "Louise Vuitton Pure Black Shirt",
-    brand: "Louis Vuitton",
-    price: 30.0,
-    category: "Men",
-    size: ["Small", "Medium", "Large", "XL"],
-    colors: ["Black"],
-    image: "/placeholder-zhcvp.png",
-  },
-  {
-    id: 6,
-    name: "Adidas Grey Men's T-shirt",
-    brand: "Adidas",
-    price: 40.0,
-    category: "Men",
-    size: ["Small", "Medium", "Large"],
-    colors: ["Grey"],
-    image: "/grey-adidas-casual-t-shirt.png",
-  },
-  {
-    id: 7,
-    name: "Louise Vuitton Pure Black Shirt",
-    brand: "Louis Vuitton",
-    price: 30.0,
-    category: "Men",
-    size: ["Small", "Medium", "Large"],
-    colors: ["Black"],
-    image: "/placeholder-zhcvp.png",
-  },
-  {
-    id: 8,
-    name: "Adidas Grey Men's T-shirt",
-    brand: "Adidas",
-    price: 40.0,
-    category: "Men",
-    size: ["Small", "Medium", "Large"],
-    colors: ["Grey"],
-    image: "/grey-adidas-casual-t-shirt.png",
-  },
-  {
-    id: 9,
-    name: "Manlac Red Boys",
-    brand: "Manlac",
-    price: 50.0,
-    category: "Kids",
-    size: ["Small", "Medium", "Large"],
-    colors: ["Red", "Multi-Color"],
-    image: "/red-boys-patterned-shirt.png",
-  },
+// ─── Price Quick Presets ──────────────────────────────────────────────────────
+const PRICE_PRESETS = [
+  { label: "All Prices", min: 0, max: Infinity },
+  { label: "Under ৳500", min: 0, max: 500 },
+  { label: "৳500 – ৳1,500", min: 500, max: 1500 },
+  { label: "৳1,500 – ৳3,000", min: 1500, max: 3000 },
+  { label: "৳3,000 – ৳5,000", min: 3000, max: 5000 },
+  { label: "Above ৳5,000", min: 5000, max: Infinity },
 ];
 
-const filterOptions = {
-  // categories is a placeholder list used only when the categories API is not available.
-  // The real category list will be derived at runtime from the category API.
-  categories: ["Men", "Women", "Kids"],
-  brands: ["Adidas", "Tommy Hilfiger", "Nike", "Gucci", "Louis Vuitton"],
-  priceRanges: [
-    "Under ৳10,000",
-    "৳10,000 – ৳30,000",
-    "৳30,000 – ৳60,000",
-    "৳60,000 – ৳100,000",
-    "Above ৳100,000 (৳1 Lakh +)",
-  ],
-  sizes: ["Large", "Small", "Medium", "XL", "XXL"],
-  colors: [
-    "Black",
-    "White",
-    "Green",
-    "Multi-Color",
-    "Pink",
-    "Yellow",
-    "Red",
-    "Grey",
-  ],
-};
+// ─── Sort Options ─────────────────────────────────────────────────────────────
+const SORT_OPTIONS = [
+  { value: "default", label: "Default Sorting" },
+  { value: "price_asc", label: "Price: Low to High" },
+  { value: "price_desc", label: "Price: High to Low" },
+  { value: "newest", label: "Newest Arrivals" },
+  { value: "discount", label: "Biggest Discount" },
+  { value: "rating", label: "Customer Rating" },
+];
 
-const defaultFilters: FilterState = {
-  categories: [],
-  brands: [],
-  priceRanges: [],
-  sizes: [],
-  colors: [],
-};
-
-const formatPrice = (value: number) => {
-  // Show literal ৳ symbol and format the number with no decimals for compact UI
-  const n = Number(value) || 0;
-  return `৳${n.toLocaleString(undefined, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  })}`;
-};
-
-// Capitalize a color/label string for display (e.g. "red" -> "Red", "multi-color" -> "Multi-color")
-const capitalize = (s: unknown) => {
-  const str = String(s ?? "").trim();
-  if (!str) return "";
-  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
-};
-
-import { useSearchParams } from "next/navigation";
-
-export default function ProductListing() {
-  const dispatch = useAppDispatch()
-  const cartItems = useAppSelector(selectCartItems)
+function ProductListingContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const initCategory = searchParams.get("category");
 
-  const [filters, setFilters] = useState<FilterState>(() => ({
-    ...defaultFilters,
-    categories: initCategory ? [initCategory] : [],
-  }))
+  // ─── Data Fetching ──────────────────────────────────────────────────────────
+  const { data: rawProducts, isLoading: isProductsLoading } = useGetAllProductsQuery();
+  const { data: rawCategories, isLoading: isCategoriesLoading } = useGetAllCategoryQuery();
+  const { data: rawBrands, isLoading: isBrandsLoading } = useGetAllBrandsQuery();
+
+  // ─── State Management ───────────────────────────────────────────────────────
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    searchParams.get("category") ? [searchParams.get("category")!.toLowerCase()] : []
+  );
+  const [selectedBrands, setSelectedBrands] = useState<string[]>(
+    searchParams.get("brand") ? [searchParams.get("brand")!.toLowerCase()] : []
+  );
+  const [priceRange, setPriceRange] = useState<{ min: number; max: number }>({
+    min: Number(searchParams.get("minPrice")) || 0,
+    max: Number(searchParams.get("maxPrice")) || 100000,
+  });
+  const [selectedPreset, setSelectedPreset] = useState<number>(0);
+  const [onlyDiscount, setOnlyDiscount] = useState(searchParams.get("discount") === "true");
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [minRating, setMinRating] = useState<number>(0);
+  const [sortBy, setSortBy] = useState<string>(searchParams.get("sort") || "default");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(16);
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+
+  // Accordion Section States
   const [expandedSections, setExpandedSections] = useState({
     categories: true,
-    brands: false,
-    priceRanges: false,
-    sizes: false,
-    colors: false,
+    brands: true,
+    price: true,
+    rating: true,
   });
-  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [searchQuery, setSearchQuery] = useState("");
-
-  // RTK Query - Paginated products
-  const {
-    data: paginatedData,
-    isLoading: apiIsLoading,
-    isError: apiIsError,
-    isFetching,
-  } = useGetPaginatedProductsQuery({
-    page: currentPage,
-    limit: 30,
-    search: searchQuery
-  });
-
-  // categories from API
-  const { data: apiCategories } = useGetAllCategoryQuery();
-
-  const apiProducts = paginatedData?.data || [];
-  const hasNextPage = paginatedData?.pagination?.hasNextPage || false;
-  const totalItems = paginatedData?.pagination?.totalItems || 0;
-
-  // small type-safe extractor to get a stable id from remote category-like objects
-  const stableCatId = (c: unknown): string => {
-    if (!c || typeof c !== "object") return "";
-    const obj = c as Record<string, unknown>;
-    if (typeof obj.slug === "string" && obj.slug) return obj.slug;
-    if (typeof obj._id === "string" && obj._id) return obj._id;
-    if (typeof obj.id === "string" && obj.id) return obj.id;
-    if (typeof obj.name === "string" && obj.name) return obj.name;
-    return "";
-  };
-
-  // map API products to local Product shape; keep demo `products` as fallback
-  const sourceProducts: Product[] = useMemo(() => {
-    if (!apiProducts) return products;
-
-    return (apiProducts as RemoteProduct[]).map((prod: RemoteProduct) => {
-      // create a local typed view for fields that are missing in RemoteProduct
-      const p = prod as RemoteProduct & {
-        specifications?: Array<{ key?: string; value?: unknown }>;
-        brandAndCategories?: {
-          brand?: string | { name?: string };
-          categories?: Array<{ _id?: string; name?: string; slug?: string }>;
-          tags?: Array<{ name?: string }>;
-        };
-      };
-
-      // brand extraction: brand may be string or object, fall back to tags/categories
-      let brand = "";
-      const bRaw = p.brandAndCategories?.brand;
-      if (typeof bRaw === "string") brand = bRaw;
-      else if (
-        bRaw &&
-        typeof bRaw === "object" &&
-        typeof (bRaw as { name?: unknown }).name === "string"
-      )
-        brand = (bRaw as { name?: string }).name ?? "";
-      else
-        brand =
-          p.brandAndCategories?.tags?.[0]?.name ??
-          p.brandAndCategories?.categories?.[0]?.name ??
-          "";
-
-      // price logic: use salePrice if > 0, otherwise use regular price
-      const salePrice = Number(p.productInfo?.salePrice ?? 0);
-      const regularPrice = Number(p.productInfo?.price ?? 0);
-      const price = salePrice > 0 ? salePrice : regularPrice;
-      const originalPrice = salePrice > 0 ? regularPrice : undefined;
-
-      // colors: look into specifications for keys like 'color' or 'Color'
-      const specs = Array.isArray(p.specifications) ? p.specifications : [];
-      const colors = specs
-        .filter(
-          (s) => typeof s?.key === "string" && /color/i.test(s.key) && s?.value
-        )
-        .map((s) => capitalize(s.value));
-
-      return {
-        id: p._id,
-        name: p.description?.name ?? "",
-        brand,
-        price,
-        originalPrice,
-        // keep product category as a stable id if available (use slug > _id > name)
-        category:
-          p.brandAndCategories?.categories && p.brandAndCategories.categories[0]
-            ? stableCatId(p.brandAndCategories.categories[0])
-            : "",
-        size: [],
-        colors,
-        image: p.featuredImg ?? "/default_product.jpg",
-      };
-    });
-  }, [apiProducts]);
-
-  // derive category filter items from API categories (fall back to static list)
-  const categoryFilterItems: { id: string; label: string }[] = useMemo(() => {
-    if (!apiCategories || apiCategories.length === 0)
-      return filterOptions.categories.map((s) => ({ id: s, label: s }));
-
-    // map to display label but keep stable id (slug/_id) as value
-    return apiCategories.map((c) => {
-      const id = c.slug ?? c._id ?? c.id ?? c.name ?? "unknown";
-      const label = c.name ?? c.label ?? id;
-      return { id, label };
-    });
-  }, [apiCategories]);
-
-  // build a lookup to map category label (name) -> stable id (slug/_id/name)
-  const categoryNameToId = useMemo(() => {
-    const map: Record<string, string> = {};
-    if (!apiCategories) return map;
-    apiCategories.forEach((c) => {
-      const id = c.slug ?? c._id ?? c.id ?? c.name ?? "";
-      const label = c.name ?? c.label ?? id;
-      if (label) map[label] = id;
-      if (id) map[id] = id;
-    });
-    return map;
-  }, [apiCategories]);
-
-  // derive dynamic filter options from actual product data
-  const derivedFilters: {
-    brands: string[];
-    colors: string[];
-    priceRanges: string[];
-    getRange: (price: number) => string;
-  } = useMemo(() => {
-    const brandsSet = new Set<string>();
-    const colorsSet = new Set<string>();
-    const prices: number[] = [];
-
-    sourceProducts.forEach((p) => {
-      if (p.brand) brandsSet.add(p.brand);
-      if (Array.isArray(p.colors))
-        p.colors.forEach((c) => c && colorsSet.add(capitalize(c)));
-      if (typeof p.price === "number" && Number.isFinite(p.price))
-        prices.push(p.price);
-    });
-
-    // Use fixed BDT ranges provided by the user
-    const priceRangesFinal = filterOptions.priceRanges;
-    const thresholds = [0, 10000, 30000, 60000, 100000];
-
-    const getRange = (price: number): string => {
-      // Assume `price` is expressed in the same unit as the thresholds (here we
-      // keep the numeric thresholds but display labels with $). If your API
-      // uses another currency, convert to USD (or the bucket currency) first.
-      if (typeof price !== "number" || !Number.isFinite(price))
-        return priceRangesFinal[0];
-      if (price < thresholds[1]) return priceRangesFinal[0];
-      if (price >= thresholds[1] && price < thresholds[2])
-        return priceRangesFinal[1];
-      if (price >= thresholds[2] && price < thresholds[3])
-        return priceRangesFinal[2];
-      if (price >= thresholds[3] && price < thresholds[4])
-        return priceRangesFinal[3];
-      return priceRangesFinal[4];
-    };
-
-    return {
-      brands: Array.from(brandsSet).sort(),
-      colors: Array.from(colorsSet).sort(),
-      priceRanges: priceRangesFinal,
-      getRange,
-    };
-  }, [sourceProducts]);
-
-  // Note: getDerivedPriceRange moved inside derivedFilters useMemo to keep dependencies stable
-
-  const isAnyFilterActive =
-    filters.categories.length +
-    filters.brands.length +
-    filters.priceRanges.length +
-    filters.sizes.length +
-    filters.colors.length >
-    0;
-
-  // Prevent background scroll when mobile filter drawer is open
-  useEffect(() => {
-    if (isMobileFilterOpen) {
-      const prev = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = prev;
-      };
-    }
-  }, [isMobileFilterOpen]);
-
-  const handleFilterChange = (
-    filterType: keyof FilterState,
-    value: string,
-    checked: boolean
-  ) => {
-    setFilters((prev) => ({
-      ...prev,
-      [filterType]: checked
-        ? [...prev[filterType], value]
-        : prev[filterType].filter((item) => item !== value),
-    }));
-
-    // Reset pagination when filter changes
-    setCurrentPage(1);
-    // Scroll to top when filter changes
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleLoadMore = () => {
-    if (hasNextPage && !isFetching) {
-      setCurrentPage(prev => prev + 1);
-    }
-  };
-
-  const handleSearch = (query: string) => {
-    setSearchQuery(query);
-    setCurrentPage(1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const clearAll = () => {
-    setFilters({ ...defaultFilters });
-    setCurrentPage(1);
-  };
-
-  const handleAddToCart = (product: Product, e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-
-    const cartItem = {
-      productId: String(product.id),
-      productName: product.name,
-      productImage: product.image,
-      unitPrice: product.price,
-      quantity: 1,
-      color: product.colors[0] || 'Default',
-      size: product.size[0] || 'M',
-    }
-
-    dispatch(addToCart(cartItem))
-    toast.success("Added to cart successfully!")
-
-    // Track add to cart
-    trackAddToCart({
-      item_id: String(product.id),
-      item_name: product.name,
-      price: product.price,
-      quantity: 1,
-      item_category: product.category,
-    })
-  }
-
-  const isAddedToCart = (productId: string | number) => {
-    const productIdStr = String(productId)
-    return cartItems.some((item) => item.productId === productIdStr)
-  }
 
   const toggleSection = (section: keyof typeof expandedSections) => {
-    setExpandedSections((prev) => ({
-      ...prev,
-      [section]: !prev[section],
-    }));
+    setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
-  // removed old getPriceRange in favor of derivedFilters.getRange
+  // ─── Sync URL Query Params On Filter Change ─────────────────────────────────
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (searchQuery) params.set("search", searchQuery);
+    if (selectedCategories.length === 1) params.set("category", selectedCategories[0]);
+    if (selectedBrands.length === 1) params.set("brand", selectedBrands[0]);
+    if (priceRange.min > 0) params.set("minPrice", priceRange.min.toString());
+    if (priceRange.max < 100000) params.set("maxPrice", priceRange.max.toString());
+    if (onlyDiscount) params.set("discount", "true");
+    if (sortBy !== "default") params.set("sort", sortBy);
 
-  const filteredProducts = useMemo(() => {
-    return sourceProducts.filter((product) => {
-      // categories: tolerant match (product.category may be a name or id; selected values are ids)
-      if (filters.categories.length > 0) {
-        const candidates = new Set<string>();
-        if (product.category) candidates.add(product.category);
-        const mapped = categoryNameToId[product.category];
-        if (mapped) candidates.add(mapped);
+    const queryString = params.toString();
+    const newUrl = queryString ? `/product-listing?${queryString}` : `/product-listing`;
+    router.replace(newUrl, { scroll: false });
+  }, [searchQuery, selectedCategories, selectedBrands, priceRange, onlyDiscount, sortBy, router]);
 
-        const matchesCategory = filters.categories.some((sel) =>
-          candidates.has(sel)
-        );
-        if (!matchesCategory) return false;
+  // ─── Process Categories from API ────────────────────────────────────────────
+  const categoriesList = useMemo(() => {
+    if (!Array.isArray(rawCategories)) return [];
+    return rawCategories.map((c: any) => {
+      const id = String(c._id || c.id || c.slug || "");
+      const name = String(c.name || c.label || "Category");
+      const slug = String(c.slug || name.toLowerCase().replace(/\s+/g, "-"));
+      return { id, name, slug };
+    });
+  }, [rawCategories]);
+
+  // ─── Process Brands from API / Products ─────────────────────────────────────
+  const brandsList = useMemo(() => {
+    if (Array.isArray(rawBrands) && rawBrands.length > 0) {
+      return rawBrands.map((b: any) => ({
+        id: String(b._id || b.id || b.slug || ""),
+        name: String(b.name || b.label || "Brand"),
+      }));
+    }
+    // Extract unique brands from products
+    if (Array.isArray(rawProducts)) {
+      const set = new Set<string>();
+      rawProducts.forEach((p: any) => {
+        const b = p.brandAndCategories?.brand;
+        const brandName = typeof b === "string" ? b : b?.name;
+        if (brandName && typeof brandName === "string" && brandName.trim()) {
+          set.add(brandName.trim());
+        }
+      });
+      return Array.from(set).map((name) => ({ id: name.toLowerCase(), name }));
+    }
+    return [];
+  }, [rawBrands, rawProducts]);
+
+  // ─── Normalize Products Helper ──────────────────────────────────────────────
+  const normalizedProducts = useMemo(() => {
+    if (!Array.isArray(rawProducts)) return [];
+    return rawProducts.map((p: any) => {
+      const id = String(p._id || p.id || "");
+      const name = p.description?.name || p.name || p.title || "Product";
+      const image =
+        p.featuredImg ||
+        (Array.isArray(p.gallery) && p.gallery[0]) ||
+        p.image ||
+        "/placeholder.png";
+
+      const salePrice = Number(p.productInfo?.salePrice ?? p.price ?? 0);
+      const regularPrice = Number(p.productInfo?.price ?? p.mrp ?? salePrice);
+      const price = salePrice > 0 ? salePrice : regularPrice;
+      const mrp = regularPrice > 0 ? regularPrice : price;
+      const discount = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+      const rating = Number(p.rating ?? 5);
+
+      // Collect category tokens
+      const categoryTokens: string[] = [];
+      if (p.brandAndCategories?.categories) {
+        p.brandAndCategories.categories.forEach((cat: any) => {
+          if (typeof cat === "string") categoryTokens.push(cat.toLowerCase().trim());
+          if (typeof cat === "object") {
+            if (cat._id) categoryTokens.push(String(cat._id).toLowerCase());
+            if (cat.name) categoryTokens.push(String(cat.name).toLowerCase().trim());
+            if (cat.slug) categoryTokens.push(String(cat.slug).toLowerCase().trim());
+          }
+        });
+      }
+      if (p.categories && Array.isArray(p.categories)) {
+        p.categories.forEach((c: any) => {
+          if (typeof c === "string") categoryTokens.push(c.toLowerCase().trim());
+        });
       }
 
-      if (filters.brands.length > 0 && !filters.brands.includes(product.brand))
-        return false;
-      if (
-        filters.priceRanges.length > 0 &&
-        !filters.priceRanges.includes(derivedFilters.getRange(product.price))
-      )
-        return false;
-      if (
-        filters.sizes.length > 0 &&
-        !filters.sizes.some((s) => product.size.includes(s))
-      )
-        return false;
-      if (
-        filters.colors.length > 0 &&
-        !filters.colors.some((c) => product.colors.includes(c))
-      )
-        return false;
-      return true;
+      // Brand token
+      const brandRaw = p.brandAndCategories?.brand;
+      const brandName = typeof brandRaw === "string" ? brandRaw : brandRaw?.name || "";
+
+      return {
+        raw: p,
+        id,
+        name,
+        image,
+        price,
+        mrp,
+        discount,
+        rating,
+        brand: brandName,
+        categoryTokens,
+        inStock: p.stock !== 0,
+        createdAt: p.createdAt ? new Date(p.createdAt).getTime() : 0,
+      };
     });
-  }, [filters, sourceProducts, categoryNameToId, derivedFilters]);
+  }, [rawProducts]);
 
-  // Track view_item_list when products change
-  const hasTrackedItemList = useRef(false);
+  // ─── Filter & Search Logic ──────────────────────────────────────────────────
+  const filteredProducts = useMemo(() => {
+    let result = [...normalizedProducts];
 
-  useEffect(() => {
-    if (filteredProducts.length > 0 && !hasTrackedItemList.current) {
-      hasTrackedItemList.current = true;
-      trackViewItemList(
-        filteredProducts.slice(0, 10).map(p => ({
-          item_id: String(p.id),
-          item_name: p.name,
-          price: p.price,
-        })),
-        searchQuery ? `Search: ${searchQuery}` : 'Product Listing'
+    // 1. Search Query
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.brand.toLowerCase().includes(q) ||
+          p.categoryTokens.some((tok) => tok.includes(q))
       );
     }
-  }, [filteredProducts, searchQuery]);
 
-  const FilterSection = ({
-    title,
-    items,
-    filterKey,
-  }: {
-    title: string;
-    items: string[];
-    filterKey: keyof FilterState;
-  }) => (
-    <div className="mb-6">
-      <button
-        type="button"
-        className="flex w-full items-center justify-between mb-3"
-        onClick={() => toggleSection(filterKey)}
-        aria-expanded={expandedSections[filterKey]}
-      >
-        <h3 className="font-medium text-sm">{title}</h3>
-        {expandedSections[filterKey] ? (
-          <ChevronUp className="h-4 w-4 text-gray-400" />
-        ) : (
-          <ChevronDown className="h-4 w-4 text-gray-400" />
-        )}
-      </button>
+    // 2. Category Filter
+    if (selectedCategories.length > 0) {
+      result = result.filter((p) =>
+        selectedCategories.some((selectedCat) =>
+          p.categoryTokens.includes(selectedCat.toLowerCase())
+        )
+      );
+    }
 
-      {expandedSections[filterKey] && (
-        <div className="space-y-2">
-          {items.map((item) => (
-            <div key={item} className="flex items-center gap-2">
-              <Checkbox
-                id={`${filterKey}-${item}`}
-                checked={filters[filterKey].includes(item)}
-                onCheckedChange={(checked) =>
-                  handleFilterChange(filterKey, item, checked as boolean)
-                }
-                className="h-4 w-4"
-              />
-              <label
-                htmlFor={`${filterKey}-${item}`}
-                className="text-sm text-gray-700 cursor-pointer"
-              >
-                {item}
-              </label>
-            </div>
-          ))}
+    // 3. Brand Filter
+    if (selectedBrands.length > 0) {
+      result = result.filter((p) =>
+        selectedBrands.some(
+          (b) => p.brand.toLowerCase() === b.toLowerCase()
+        )
+      );
+    }
+
+    // 4. Price Range
+    result = result.filter(
+      (p) => p.price >= priceRange.min && p.price <= priceRange.max
+    );
+
+    // 5. Discount Only
+    if (onlyDiscount) {
+      result = result.filter((p) => p.discount > 0);
+    }
+
+    // 6. In Stock Only
+    if (inStockOnly) {
+      result = result.filter((p) => p.inStock);
+    }
+
+    // 7. Rating Filter
+    if (minRating > 0) {
+      result = result.filter((p) => p.rating >= minRating);
+    }
+
+    // 8. Sorting
+    switch (sortBy) {
+      case "price_asc":
+        result.sort((a, b) => a.price - b.price);
+        break;
+      case "price_desc":
+        result.sort((a, b) => b.price - a.price);
+        break;
+      case "newest":
+        result.sort((a, b) => b.createdAt - a.createdAt);
+        break;
+      case "discount":
+        result.sort((a, b) => b.discount - a.discount);
+        break;
+      case "rating":
+        result.sort((a, b) => b.rating - a.rating);
+        break;
+      default:
+        break;
+    }
+
+    return result;
+  }, [
+    normalizedProducts,
+    searchQuery,
+    selectedCategories,
+    selectedBrands,
+    priceRange,
+    onlyDiscount,
+    inStockOnly,
+    minRating,
+    sortBy,
+  ]);
+
+  // Reset page to 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [
+    searchQuery,
+    selectedCategories,
+    selectedBrands,
+    priceRange,
+    onlyDiscount,
+    inStockOnly,
+    minRating,
+    sortBy,
+  ]);
+
+  // ─── Pagination Calculations ────────────────────────────────────────────────
+  const totalItems = filteredProducts.length;
+  const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedProducts = filteredProducts.slice(
+    startIndex,
+    startIndex + itemsPerPage
+  );
+
+  // ─── Filter Toggle Handlers ─────────────────────────────────────────────────
+  const handleCategoryToggle = (token: string) => {
+    const t = token.toLowerCase();
+    setSelectedCategories((prev) =>
+      prev.includes(t) ? prev.filter((c) => c !== t) : [...prev, t]
+    );
+  };
+
+  const handleBrandToggle = (brandName: string) => {
+    const b = brandName.toLowerCase();
+    setSelectedBrands((prev) =>
+      prev.includes(b) ? prev.filter((item) => item !== b) : [...prev, b]
+    );
+  };
+
+  const handlePresetSelect = (index: number) => {
+    setSelectedPreset(index);
+    const preset = PRICE_PRESETS[index];
+    setPriceRange({ min: preset.min, max: preset.max === Infinity ? 100000 : preset.max });
+  };
+
+  const handleClearAllFilters = () => {
+    setSearchQuery("");
+    setSelectedCategories([]);
+    setSelectedBrands([]);
+    setPriceRange({ min: 0, max: 100000 });
+    setSelectedPreset(0);
+    setOnlyDiscount(false);
+    setInStockOnly(false);
+    setMinRating(0);
+    setSortBy("default");
+    setCurrentPage(1);
+  };
+
+  const activeFiltersCount =
+    (searchQuery ? 1 : 0) +
+    selectedCategories.length +
+    selectedBrands.length +
+    (selectedPreset !== 0 || priceRange.min > 0 || priceRange.max < 100000 ? 1 : 0) +
+    (onlyDiscount ? 1 : 0) +
+    (inStockOnly ? 1 : 0) +
+    (minRating > 0 ? 1 : 0);
+
+  // ─── Sidebar Filter Component ───────────────────────────────────────────────
+  const FilterContent = (
+    <div className="space-y-6">
+      {/* Search Filter input */}
+      <div className="relative">
+        <input
+          type="text"
+          placeholder="Filter by keyword..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-md focus:outline-none focus:border-[#eb1c24] focus:bg-white transition-all"
+        />
+        <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+        {searchQuery && (
           <button
-            className="text-sm text-blue-600 hover:underline mt-2"
-            type="button"
+            onClick={() => setSearchQuery("")}
+            className="absolute right-2.5 top-2.5 text-gray-400 hover:text-gray-600"
           >
-            + More
+            <X className="w-4 h-4" />
           </button>
+        )}
+      </div>
+
+      {/* ── 1. Categories Accordion ── */}
+      <div className="border-b border-gray-100 pb-5">
+        <button
+          onClick={() => toggleSection("categories")}
+          className="w-full flex items-center justify-between text-sm font-bold text-gray-900 mb-3 cursor-pointer"
+        >
+          <span className="flex items-center gap-2">
+            <Tag className="w-4 h-4 text-[#eb1c24]" />
+            Categories
+          </span>
+          {expandedSections.categories ? (
+            <ChevronUp className="w-4 h-4 text-gray-500" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-gray-500" />
+          )}
+        </button>
+
+        {expandedSections.categories && (
+          <div className="space-y-1 max-h-56 overflow-y-auto no-scrollbar pr-1">
+            {isCategoriesLoading ? (
+              <div className="space-y-2 py-1">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="h-5 bg-gray-100 rounded animate-pulse" />
+                ))}
+              </div>
+            ) : categoriesList.length === 0 ? (
+              <p className="text-xs text-gray-400">No categories found</p>
+            ) : (
+              categoriesList.map((cat) => {
+                const isSelected =
+                  selectedCategories.includes(cat.slug.toLowerCase()) ||
+                  selectedCategories.includes(cat.id.toLowerCase()) ||
+                  selectedCategories.includes(cat.name.toLowerCase());
+
+                return (
+                  <label
+                    key={cat.id}
+                    onClick={() => handleCategoryToggle(cat.slug || cat.name)}
+                    className={`flex items-center justify-between py-1.5 px-2 rounded-md text-xs sm:text-sm cursor-pointer transition-colors ${
+                      isSelected
+                        ? "bg-red-50 text-[#eb1c24] font-semibold"
+                        : "text-gray-700 hover:bg-gray-50"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
+                          isSelected
+                            ? "bg-[#eb1c24] border-[#eb1c24] text-white"
+                            : "border-gray-300 bg-white"
+                        }`}
+                      >
+                        {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                      </div>
+                      <span className="capitalize">{cat.name}</span>
+                    </div>
+                  </label>
+                );
+              })
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ── 2. Price Range Accordion ── */}
+      <div className="border-b border-gray-100 pb-5">
+        <button
+          onClick={() => toggleSection("price")}
+          className="w-full flex items-center justify-between text-sm font-bold text-gray-900 mb-3 cursor-pointer"
+        >
+          <span>Price Range (৳)</span>
+          {expandedSections.price ? (
+            <ChevronUp className="w-4 h-4 text-gray-500" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-gray-500" />
+          )}
+        </button>
+
+        {expandedSections.price && (
+          <div className="space-y-3">
+            {/* Quick Presets */}
+            <div className="flex flex-wrap gap-1.5">
+              {PRICE_PRESETS.map((preset, idx) => (
+                <button
+                  key={preset.label}
+                  onClick={() => handlePresetSelect(idx)}
+                  className={`text-[11px] font-medium px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+                    selectedPreset === idx
+                      ? "bg-[#eb1c24] text-white border-[#eb1c24]"
+                      : "bg-gray-50 text-gray-700 border-gray-200 hover:border-gray-300"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Custom Min / Max Inputs */}
+            <div className="flex items-center gap-2 pt-1">
+              <div className="flex-1">
+                <span className="text-[10px] text-gray-400 font-semibold uppercase">Min</span>
+                <input
+                  type="number"
+                  min={0}
+                  value={priceRange.min}
+                  onChange={(e) => {
+                    setSelectedPreset(-1);
+                    setPriceRange((prev) => ({ ...prev, min: Number(e.target.value) || 0 }));
+                  }}
+                  className="w-full px-2 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#eb1c24]"
+                />
+              </div>
+              <span className="text-gray-400 mt-4">-</span>
+              <div className="flex-1">
+                <span className="text-[10px] text-gray-400 font-semibold uppercase">Max</span>
+                <input
+                  type="number"
+                  min={0}
+                  value={priceRange.max === 100000 ? "" : priceRange.max}
+                  placeholder="100000"
+                  onChange={(e) => {
+                    setSelectedPreset(-1);
+                    setPriceRange((prev) => ({
+                      ...prev,
+                      max: Number(e.target.value) || 100000,
+                    }));
+                  }}
+                  className="w-full px-2 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#eb1c24]"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ── 3. Brands Accordion ── */}
+      {brandsList.length > 0 && (
+        <div className="border-b border-gray-100 pb-5">
+          <button
+            onClick={() => toggleSection("brands")}
+            className="w-full flex items-center justify-between text-sm font-bold text-gray-900 mb-3 cursor-pointer"
+          >
+            <span>Brands</span>
+            {expandedSections.brands ? (
+              <ChevronUp className="w-4 h-4 text-gray-500" />
+            ) : (
+              <ChevronDown className="w-4 h-4 text-gray-500" />
+            )}
+          </button>
+
+          {expandedSections.brands && (
+            <div className="space-y-1 max-h-48 overflow-y-auto no-scrollbar pr-1">
+              {brandsList.map((brand) => {
+                const isSelected = selectedBrands.includes(brand.name.toLowerCase());
+                return (
+                  <label
+                    key={brand.id}
+                    onClick={() => handleBrandToggle(brand.name)}
+                    className={`flex items-center justify-between py-1.5 px-2 rounded-md text-xs sm:text-sm cursor-pointer transition-colors ${
+                      isSelected
+                        ? "bg-red-50 text-[#eb1c24] font-semibold"
+                        : "text-gray-700 hover:bg-gray-50"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
+                          isSelected
+                            ? "bg-[#eb1c24] border-[#eb1c24] text-white"
+                            : "border-gray-300 bg-white"
+                        }`}
+                      >
+                        {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                      </div>
+                      <span>{brand.name}</span>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          )}
         </div>
+      )}
+
+      {/* ── 4. Special Offers & Stock ── */}
+      <div className="border-b border-gray-100 pb-5 space-y-2.5">
+        <span className="text-sm font-bold text-gray-900 block mb-2">Offer & Stock</span>
+
+        {/* Discount Only Toggle */}
+        <label
+          onClick={() => setOnlyDiscount((prev) => !prev)}
+          className={`flex items-center justify-between p-2 rounded-md border text-xs sm:text-sm cursor-pointer transition-all ${
+            onlyDiscount
+              ? "border-red-200 bg-red-50 text-[#eb1c24] font-semibold"
+              : "border-gray-200 text-gray-700 hover:bg-gray-50"
+          }`}
+        >
+          <span className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#eb1c24]" />
+            On Sale / Discounted
+          </span>
+          <div
+            className={`w-4 h-4 rounded border flex items-center justify-center ${
+              onlyDiscount ? "bg-[#eb1c24] border-[#eb1c24] text-white" : "border-gray-300"
+            }`}
+          >
+            {onlyDiscount && <Check className="w-3 h-3 stroke-[3]" />}
+          </div>
+        </label>
+
+        {/* In Stock Only Toggle */}
+        <label
+          onClick={() => setInStockOnly((prev) => !prev)}
+          className={`flex items-center justify-between p-2 rounded-md border text-xs sm:text-sm cursor-pointer transition-all ${
+            inStockOnly
+              ? "border-green-200 bg-green-50 text-green-700 font-semibold"
+              : "border-gray-200 text-gray-700 hover:bg-gray-50"
+          }`}
+        >
+          <span>In Stock Only</span>
+          <div
+            className={`w-4 h-4 rounded border flex items-center justify-center ${
+              inStockOnly ? "bg-green-600 border-green-600 text-white" : "border-gray-300"
+            }`}
+          >
+            {inStockOnly && <Check className="w-3 h-3 stroke-[3]" />}
+          </div>
+        </label>
+      </div>
+
+      {/* ── 5. Rating Filter ── */}
+      <div>
+        <button
+          onClick={() => toggleSection("rating")}
+          className="w-full flex items-center justify-between text-sm font-bold text-gray-900 mb-3 cursor-pointer"
+        >
+          <span>Rating</span>
+          {expandedSections.rating ? (
+            <ChevronUp className="w-4 h-4 text-gray-500" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-gray-500" />
+          )}
+        </button>
+
+        {expandedSections.rating && (
+          <div className="space-y-1">
+            {[4, 3, 2, 1].map((stars) => {
+              const isSelected = minRating === stars;
+              return (
+                <button
+                  key={stars}
+                  onClick={() => setMinRating(isSelected ? 0 : stars)}
+                  className={`w-full flex items-center justify-between py-1.5 px-2 rounded-md text-xs sm:text-sm cursor-pointer transition-colors ${
+                    isSelected ? "bg-amber-50 text-amber-900 font-semibold" : "hover:bg-gray-50 text-gray-700"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <div className="flex text-amber-400">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-3.5 h-3.5 ${
+                            i < stars ? "fill-current text-amber-400" : "text-gray-300"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-xs text-gray-600">& Up</span>
+                  </div>
+                  {isSelected && <Check className="w-3.5 h-3.5 text-amber-600" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Clear All Filters Button */}
+      {activeFiltersCount > 0 && (
+        <button
+          onClick={handleClearAllFilters}
+          className="w-full py-2 px-3 flex items-center justify-center gap-2 border border-red-200 text-[#eb1c24] hover:bg-red-50 text-xs sm:text-sm font-bold rounded-md transition-colors cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          Reset All Filters ({activeFiltersCount})
+        </button>
       )}
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="mx-auto max-w-screen-2xl w-full px-4 sm:px-6 lg:px-8 py-6">
-        {/* Search Bar */}
-        <div className="mb-4">
-          <div className="relative max-w-md">
-            <input
-              type="text"
-              placeholder="Search products..."
-              value={searchQuery}
-              onChange={(e) => handleSearch(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#795548] focus:border-transparent"
-            />
+    <div className="w-full bg-[#fdfdfd] min-h-screen pb-16">
+      {/* ═══════════════════════════════════════════════════════════════
+          BREADCRUMB & HEADER SECTION
+      ═══════════════════════════════════════════════════════════════ */}
+      <div className="bg-white border-b border-gray-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+          {/* Breadcrumb Links */}
+          <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
+            <Link href="/" className="flex items-center gap-1 hover:text-[#eb1c24] transition-colors">
+              <Home className="w-3.5 h-3.5" />
+              <span>Home</span>
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+            <span className="font-semibold text-gray-800">All Products</span>
           </div>
-        </div>
 
-        {/* Top row (mobile: stacked) */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
-          <p className="text-sm text-gray-600">
-            Showing{" "}
-            <span className="font-medium">{filteredProducts.length}</span> of{" "}
-            <span className="font-medium">{totalItems}</span> products
-          </p>
-
-          <div className="flex gap-2">
-            {isAnyFilterActive && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={clearAll}
-                className="text-sm"
-              >
-                Clear all
-              </Button>
-            )}
-            <Button
-              onClick={() => setIsMobileFilterOpen(true)}
-              variant="outline"
-              className="flex items-center gap-2 w-full justify-center sm:w-auto lg:hidden"
-            >
-              <Filter className="h-4 w-4" />
-              Filters{" "}
-              {isAnyFilterActive
-                ? `(${filters.categories.length +
-                filters.brands.length +
-                filters.priceRanges.length +
-                filters.sizes.length +
-                filters.colors.length
-                })`
-                : ""}
-            </Button>
-          </div>
-        </div>
-
-        <div className="flex gap-6 lg:gap-8">
-          {/* Desktop Sidebar */}
-          <aside className="hidden lg:block lg:w-72 shrink-0">
-            <div className="sticky top-24 bg-white rounded-lg p-6 border">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold">Filters</h2>
-                {isAnyFilterActive && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={clearAll}
-                    className="text-xs"
-                  >
-                    Clear all
-                  </Button>
-                )}
-              </div>
-
-              {/* Category: use API-driven items (label + stable id) */}
-              <div className="mb-6">
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-between mb-3"
-                  onClick={() => toggleSection("categories")}
-                  aria-expanded={expandedSections.categories}
-                >
-                  <h3 className="font-medium text-sm">Category</h3>
-                  {expandedSections.categories ? (
-                    <ChevronUp className="h-4 w-4 text-gray-400" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4 text-gray-400" />
-                  )}
-                </button>
-
-                {expandedSections.categories && (
-                  <div className="space-y-2">
-                    {categoryFilterItems.map((item, index) => {
-                      const id = item.id ?? String(item);
-                      const label = item.label ?? String(item);
-                      return (
-                        <div key={`desktop-${id}-${index}`} className="flex items-center gap-2">
-                          <Checkbox
-                            id={`categories-${id}`}
-                            checked={filters.categories.includes(id)}
-                            onCheckedChange={(checked) =>
-                              handleFilterChange(
-                                "categories",
-                                id,
-                                checked as boolean
-                              )
-                            }
-                            className="h-4 w-4"
-                          />
-                          <label
-                            htmlFor={`categories-${id}`}
-                            className="text-sm text-gray-700 cursor-pointer"
-                          >
-                            {label}
-                          </label>
-                        </div>
-                      );
-                    })}
-                    <button
-                      className="text-sm text-blue-600 hover:underline mt-2"
-                      type="button"
-                    >
-                      + More
-                    </button>
-                  </div>
-                )}
-              </div>
-              <FilterSection
-                title="Brands"
-                items={
-                  derivedFilters.brands.length
-                    ? derivedFilters.brands
-                    : filterOptions.brands
-                }
-                filterKey="brands"
-              />
-              <FilterSection
-                title="Price"
-                items={derivedFilters.priceRanges}
-                filterKey="priceRanges"
-              />
-              {/* Size Filter - Commented for future use */}
-              {/* <FilterSection
-                title="Size"
-                items={filterOptions.sizes}
-                filterKey="sizes"
-              /> */}
-              <FilterSection
-                title="Colors"
-                items={
-                  derivedFilters.colors.length
-                    ? derivedFilters.colors
-                    : filterOptions.colors
-                }
-                filterKey="colors"
-              />
+          {/* Title & Stats */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-baseline gap-3">
+              <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight font-sans">
+                Product Collection
+              </h1>
+              <span className="text-xs sm:text-sm font-bold text-gray-500">
+                ({totalItems} {totalItems === 1 ? "Product" : "Products"})
+              </span>
             </div>
-          </aside>
-
-          {/* Product Grid: 1 → 2 → 3 columns */}
-          <main className="flex-1">
-            {apiIsLoading ? (
-              <div className="bg-white border rounded-lg p-8 text-center">
-                Loading products...
-              </div>
-            ) : apiIsError ? (
-              <div className="bg-white border rounded-lg p-8 text-center">
-                Failed to load products.
-              </div>
-            ) : filteredProducts.length === 0 ? (
-              <div className="bg-white border rounded-lg p-8 text-center">
-                <p className="text-sm text-gray-600">
-                  {searchQuery ? `No products found for "${searchQuery}"` : "No products match your filters."}
-                </p>
-              </div>
-            ) : (
-              <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-                  {filteredProducts.map((product) => {
-                    const transformedProduct = {
-                      _id: String(product.id),
-                      name: product.name,
-                      image: product.image,
-                      price: product.price,
-                      mrp: product.originalPrice || product.price,
-                      label: product.brand,
-                    };
-                    return (
-                      <ProductCard key={product.id} product={transformedProduct} />
-                    );
-                  })}
-                </div>
-
-                {/* Load More Button */}
-                {hasNextPage && (
-                  <div className="flex justify-center mt-8">
-                    <Button
-                      onClick={handleLoadMore}
-                      disabled={isFetching}
-                      className="px-8 py-2 bg-[#795548] hover:bg-[#6d4c41] text-white"
-                    >
-                      {isFetching ? "Loading..." : "Load More Products"}
-                    </Button>
-                  </div>
-                )}
-              </>
-            )}
-          </main>
+          </div>
         </div>
       </div>
 
-      {/* Mobile Filter Drawer */}
-      {isMobileFilterOpen && (
-        <>
-          {/* Backdrop */}
-          <button
-            aria-label="Close filters"
-            className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-            onClick={() => setIsMobileFilterOpen(false)}
-          />
-          {/* Panel */}
-          <div
-            className="fixed inset-y-0 left-0 w-full max-w-xs bg-white z-50 p-6 border-r shadow-lg lg:hidden
-                       animate-in slide-in-from-left duration-200"
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold">Filters</h2>
-              <div className="flex items-center gap-2">
-                {isAnyFilterActive && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={clearAll}
-                    className="text-xs"
-                  >
-                    Clear
-                  </Button>
-                )}
-                <Button
-                  onClick={() => setIsMobileFilterOpen(false)}
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Close"
-                >
-                  <X className="h-5 w-5" />
-                </Button>
-              </div>
-            </div>
-
-            <div className="overflow-y-auto h-[calc(100vh-7.5rem)] pr-2">
-              {/* Mobile Category filter */}
-              <div className="mb-6">
+      {/* ═══════════════════════════════════════════════════════════════
+          MAIN LAYOUT: 2-COLUMN (Sidebar + Products Grid)
+      ═══════════════════════════════════════════════════════════════ */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* ── DESKTOP SIDEBAR (3 Columns) ── */}
+          <aside className="hidden lg:block lg:col-span-3 bg-white p-5 rounded-lg border border-gray-200/90 shadow-2xs sticky top-24">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
+              <span className="font-bold text-gray-900 text-sm flex items-center gap-2">
+                <SlidersHorizontal className="w-4 h-4 text-[#eb1c24]" />
+                Filters
+              </span>
+              {activeFiltersCount > 0 && (
                 <button
-                  type="button"
-                  className="flex w-full items-center justify-between mb-3"
-                  onClick={() => toggleSection("categories")}
-                  aria-expanded={expandedSections.categories}
+                  onClick={handleClearAllFilters}
+                  className="text-xs text-[#eb1c24] hover:underline font-semibold cursor-pointer"
                 >
-                  <h3 className="font-medium text-sm">Category</h3>
-                  {expandedSections.categories ? (
-                    <ChevronUp className="h-4 w-4 text-gray-400" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4 text-gray-400" />
+                  Clear All
+                </button>
+              )}
+            </div>
+            {FilterContent}
+          </aside>
+
+          {/* ── PRODUCTS MAIN AREA (9 Columns) ── */}
+          <main className="lg:col-span-9 space-y-4">
+            
+            {/* Top Toolbar: Filter summary + Sort + View switcher + Mobile filter toggle */}
+            <div className="bg-white p-3 sm:p-4 rounded-lg border border-gray-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+              
+              {/* Left: Mobile Filter Button + Product Counter */}
+              <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
+                <button
+                  onClick={() => setIsMobileFilterOpen(true)}
+                  className="lg:hidden flex items-center gap-2 px-3.5 py-2 bg-gray-900 text-white rounded text-xs font-bold hover:bg-[#eb1c24] transition-colors cursor-pointer"
+                >
+                  <Filter className="w-3.5 h-3.5" />
+                  <span>Filters</span>
+                  {activeFiltersCount > 0 && (
+                    <span className="bg-[#eb1c24] text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                      {activeFiltersCount}
+                    </span>
                   )}
                 </button>
 
-                {expandedSections.categories && (
-                  <div className="space-y-2">
-                    {categoryFilterItems.map((item, index) => {
-                      const id = item.id ?? String(item);
-                      const label = item.label ?? String(item);
-                      return (
-                        <div key={`mobile-${id}-${index}`} className="flex items-center gap-2">
-                          <Checkbox
-                            id={`categories-mobile-${id}`}
-                            checked={filters.categories.includes(id)}
-                            onCheckedChange={(checked) =>
-                              handleFilterChange(
-                                "categories",
-                                id,
-                                checked as boolean
-                              )
-                            }
-                            className="h-4 w-4"
-                          />
-                          <label
-                            htmlFor={`categories-mobile-${id}`}
-                            className="text-sm text-gray-700 cursor-pointer"
-                          >
-                            {label}
-                          </label>
-                        </div>
-                      );
-                    })}
-                    <button
-                      className="text-sm text-blue-600 hover:underline mt-2"
-                      type="button"
-                    >
-                      + More
-                    </button>
-                  </div>
-                )}
+                <p className="text-xs sm:text-sm text-gray-500 font-medium">
+                  Showing <span className="text-gray-900 font-bold">{totalItems > 0 ? startIndex + 1 : 0}</span> –{" "}
+                  <span className="text-gray-900 font-bold">{Math.min(startIndex + itemsPerPage, totalItems)}</span> of{" "}
+                  <span className="text-gray-900 font-bold">{totalItems}</span>
+                </p>
               </div>
-              <FilterSection
-                title="Brands"
-                items={
-                  derivedFilters.brands.length
-                    ? derivedFilters.brands
-                    : filterOptions.brands
-                }
-                filterKey="brands"
-              />
-              <FilterSection
-                title="Price"
-                items={derivedFilters.priceRanges}
-                filterKey="priceRanges"
-              />
-              {/* Size Filter - Commented for future use */}
-              {/* <FilterSection
-                title="Size"
-                items={filterOptions.sizes}
-                filterKey="sizes"
-              /> */}
-              <FilterSection
-                title="Colors"
-                items={
-                  derivedFilters.colors.length
-                    ? derivedFilters.colors
-                    : filterOptions.colors
-                }
-                filterKey="colors"
-              />
+
+              {/* Right: Sort By + View Mode Switcher */}
+              <div className="flex items-center gap-3 self-end sm:self-auto">
+                {/* Sort Dropdown */}
+                <div className="flex items-center gap-2 text-xs sm:text-sm">
+                  <span className="text-gray-500 font-medium hidden sm:inline">Sort:</span>
+                  <div className="relative">
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                      className="bg-gray-50 border border-gray-200 rounded px-2.5 py-1.5 pr-7 text-xs sm:text-sm font-semibold text-gray-800 focus:outline-none focus:border-[#eb1c24] appearance-none cursor-pointer"
+                    >
+                      {SORT_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-2 top-2.5 pointer-events-none" />
+                  </div>
+                </div>
+
+                {/* View Mode (Grid vs List) */}
+                <div className="hidden sm:flex items-center border border-gray-200 rounded overflow-hidden">
+                  <button
+                    onClick={() => setViewMode("grid")}
+                    className={`p-1.5 transition-colors cursor-pointer ${
+                      viewMode === "grid" ? "bg-gray-900 text-white" : "bg-white text-gray-600 hover:bg-gray-50"
+                    }`}
+                    title="Grid View"
+                  >
+                    <LayoutGrid className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => setViewMode("list")}
+                    className={`p-1.5 transition-colors cursor-pointer ${
+                      viewMode === "list" ? "bg-gray-900 text-white" : "bg-white text-gray-600 hover:bg-gray-50"
+                    }`}
+                    title="List View"
+                  >
+                    <List className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
             </div>
 
-            <div className="mt-4">
-              <Button
-                className="w-full"
+            {/* Active Filter Chips */}
+            {activeFiltersCount > 0 && (
+              <div className="flex flex-wrap items-center gap-2 pt-1 pb-2">
+                <span className="text-xs font-bold text-gray-500">Active Filters:</span>
+
+                {searchQuery && (
+                  <span className="inline-flex items-center gap-1 bg-red-50 text-[#eb1c24] border border-red-200 text-xs px-2.5 py-0.5 rounded-full font-medium">
+                    Search: &quot;{searchQuery}&quot;
+                    <button onClick={() => setSearchQuery("")} className="hover:text-black">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+
+                {selectedCategories.map((c) => (
+                  <span
+                    key={c}
+                    className="inline-flex items-center gap-1 bg-gray-100 text-gray-800 text-xs px-2.5 py-0.5 rounded-full font-medium capitalize"
+                  >
+                    {c}
+                    <button onClick={() => handleCategoryToggle(c)} className="hover:text-red-600">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+
+                {selectedBrands.map((b) => (
+                  <span
+                    key={b}
+                    className="inline-flex items-center gap-1 bg-gray-100 text-gray-800 text-xs px-2.5 py-0.5 rounded-full font-medium capitalize"
+                  >
+                    Brand: {b}
+                    <button onClick={() => handleBrandToggle(b)} className="hover:text-red-600">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+
+                {(priceRange.min > 0 || priceRange.max < 100000) && (
+                  <span className="inline-flex items-center gap-1 bg-gray-100 text-gray-800 text-xs px-2.5 py-0.5 rounded-full font-medium">
+                    ৳{priceRange.min} - ৳{priceRange.max}
+                    <button
+                      onClick={() => {
+                        setPriceRange({ min: 0, max: 100000 });
+                        setSelectedPreset(0);
+                      }}
+                      className="hover:text-red-600"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+
+                {onlyDiscount && (
+                  <span className="inline-flex items-center gap-1 bg-red-50 text-[#eb1c24] border border-red-200 text-xs px-2.5 py-0.5 rounded-full font-medium">
+                    Discounted Only
+                    <button onClick={() => setOnlyDiscount(false)} className="hover:text-black">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+
+                {inStockOnly && (
+                  <span className="inline-flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 text-xs px-2.5 py-0.5 rounded-full font-medium">
+                    In Stock
+                    <button onClick={() => setInStockOnly(false)} className="hover:text-black">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+
+                {minRating > 0 && (
+                  <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 text-xs px-2.5 py-0.5 rounded-full font-medium">
+                    ★ {minRating}+
+                    <button onClick={() => setMinRating(0)} className="hover:text-black">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+
+                <button
+                  onClick={handleClearAllFilters}
+                  className="text-xs text-[#eb1c24] hover:underline font-bold ml-1 cursor-pointer"
+                >
+                  Clear All
+                </button>
+              </div>
+            )}
+
+            {/* ── PRODUCTS GRID / LIST ── */}
+            {isProductsLoading ? (
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 animate-pulse">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i} className="bg-white rounded-lg p-3 border border-gray-100 h-72">
+                    <div className="w-full aspect-square bg-gray-100 rounded-md mb-3" />
+                    <div className="h-4 bg-gray-100 rounded w-3/4 mx-auto mb-2" />
+                    <div className="h-4 bg-gray-100 rounded w-1/2 mx-auto" />
+                  </div>
+                ))}
+              </div>
+            ) : paginatedProducts.length === 0 ? (
+              <div className="bg-white rounded-lg border border-gray-200 p-12 text-center flex flex-col items-center justify-center space-y-4 shadow-2xs">
+                <div className="w-16 h-16 rounded-full bg-red-50 text-[#eb1c24] flex items-center justify-center">
+                  <PackageX className="w-8 h-8" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-lg font-bold text-gray-900">No products match your criteria</h3>
+                  <p className="text-xs sm:text-sm text-gray-500 max-w-sm">
+                    Try adjusting your filters, searching for a different keyword, or resetting all filters.
+                  </p>
+                </div>
+                <button
+                  onClick={handleClearAllFilters}
+                  className="px-6 py-2.5 bg-[#eb1c24] hover:bg-[#d0171f] text-white text-xs sm:text-sm font-bold rounded-sm shadow-sm transition-colors cursor-pointer"
+                >
+                  Reset All Filters
+                </button>
+              </div>
+            ) : viewMode === "grid" ? (
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+                {paginatedProducts.map((p) => (
+                  <ProductCard key={p.id} product={p.raw} />
+                ))}
+              </div>
+            ) : (
+              /* List View Mode */
+              <div className="space-y-3">
+                {paginatedProducts.map((p) => (
+                  <div
+                    key={p.id}
+                    className="bg-white p-4 rounded-lg border border-gray-200/90 hover:border-red-200 hover:shadow-md transition-all flex flex-col sm:flex-row items-center gap-4 group"
+                  >
+                    <Link
+                      href={`/product-details?id=${encodeURIComponent(p.id)}`}
+                      className="relative w-32 h-32 bg-[#f8f9fa] rounded-md shrink-0 p-2 overflow-hidden flex items-center justify-center"
+                    >
+                      <Image
+                        src={p.image}
+                        alt={p.name}
+                        fill
+                        className="object-contain p-2 group-hover:scale-105 transition-transform duration-300"
+                        sizes="128px"
+                        unoptimized={p.image.startsWith("http")}
+                      />
+                      {p.discount > 0 && (
+                        <span className="absolute top-1 left-1 bg-[#eb1c24] text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+                          -{p.discount}%
+                        </span>
+                      )}
+                    </Link>
+
+                    <div className="flex-1 min-w-0 text-center sm:text-left space-y-1.5">
+                      {p.brand && (
+                        <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">
+                          {p.brand}
+                        </span>
+                      )}
+                      <Link
+                        href={`/product-details?id=${encodeURIComponent(p.id)}`}
+                        className="block text-sm sm:text-base font-bold text-gray-900 hover:text-[#eb1c24] transition-colors line-clamp-2"
+                      >
+                        {p.name}
+                      </Link>
+
+                      <div className="flex items-center justify-center sm:justify-start gap-2">
+                        <span className="text-[#eb1c24] font-black text-base sm:text-lg">
+                          ৳{Math.round(p.price).toLocaleString()}
+                        </span>
+                        {p.mrp > p.price && (
+                          <span className="text-gray-400 text-xs sm:text-sm line-through">
+                            ৳{Math.round(p.mrp).toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="sm:self-center shrink-0 w-full sm:w-auto">
+                      <Link
+                        href={`/product-details?id=${encodeURIComponent(p.id)}`}
+                        className="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 bg-gray-900 hover:bg-[#eb1c24] text-white text-xs font-bold rounded-sm shadow-xs transition-colors cursor-pointer"
+                      >
+                        View Details
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* ── PAGINATION ── */}
+            {totalPages > 1 && (
+              <div className="pt-6">
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={(page) => {
+                    setCurrentPage(page);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  isLoading={isProductsLoading}
+                />
+              </div>
+            )}
+
+          </main>
+
+        </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          MOBILE FILTER DRAWER (Slide-over Modal)
+      ═══════════════════════════════════════════════════════════════ */}
+      {isMobileFilterOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          {/* Backdrop Blur Overlay */}
+          <div
+            onClick={() => setIsMobileFilterOpen(false)}
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+          />
+
+          {/* Slide-over Container */}
+          <div className="fixed inset-y-0 left-0 w-full max-w-xs sm:max-w-sm bg-white z-50 p-6 flex flex-col justify-between shadow-2xl animate-in slide-in-from-left duration-300">
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+              <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                <SlidersHorizontal className="w-4 h-4 text-[#eb1c24]" />
+                Filter Products
+              </h2>
+              <button
                 onClick={() => setIsMobileFilterOpen(false)}
+                className="p-1 rounded text-gray-500 hover:text-black hover:bg-gray-100 cursor-pointer"
               >
-                Apply Filters
-              </Button>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Scrollable Filters Content */}
+            <div className="flex-1 overflow-y-auto py-4 pr-1 no-scrollbar">
+              {FilterContent}
+            </div>
+
+            {/* Drawer Footer Buttons */}
+            <div className="pt-4 border-t border-gray-100 flex items-center gap-3">
+              <button
+                onClick={handleClearAllFilters}
+                className="flex-1 py-2.5 border border-gray-300 text-gray-700 text-xs font-bold rounded-sm hover:bg-gray-50 transition-colors cursor-pointer"
+              >
+                Reset All
+              </button>
+              <button
+                onClick={() => setIsMobileFilterOpen(false)}
+                className="flex-1 py-2.5 bg-[#eb1c24] hover:bg-[#d0171f] text-white text-xs font-bold rounded-sm shadow-sm transition-colors cursor-pointer"
+              >
+                Apply Filters ({filteredProducts.length})
+              </button>
             </div>
           </div>
-        </>
+        </div>
       )}
-
-      <MobileBottomNav />
     </div>
+  );
+}
+
+export default function ProductListing() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-white flex items-center justify-center p-12">
+          <div className="space-y-4 text-center">
+            <div className="w-10 h-10 border-3 border-[#eb1c24] border-t-transparent rounded-full animate-spin mx-auto" />
+            <p className="text-sm font-semibold text-gray-600">Loading Product Collection...</p>
+          </div>
+        </div>
+      }
+    >
+      <ProductListingContent />
+    </Suspense>
   );
 }
