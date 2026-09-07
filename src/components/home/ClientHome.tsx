@@ -60,7 +60,7 @@ export default function ClientHome({
 
         {/* NEW ARRIVALS & BEST SELLER SECTION */}
         <section className="mt-8">
-          <NewArrivalsAndBestSeller />
+          <NewArrivalsAndBestSeller ssrProducts={allProducts} />
         </section>
 
         {/* FEATURED PRODUCTS */}
@@ -70,7 +70,7 @@ export default function ClientHome({
 
         {/* FLASH DEALS SECTION */}
         <section className="mt-8">
-          <FlashDeals />
+          <FlashDeals ssrProducts={allProducts} />
         </section>
 
         {/* OUR PRODUCTS */}

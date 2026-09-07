@@ -7,57 +7,18 @@ import ProductCard from "@/components/product/ProductCard";
 import { useGetAllProductsQuery } from "@/redux/featured/product/productApi";
 import type { IProduct } from "@/types/product";
 
-// ─── Realistic Fallback Products from Screenshot ─────────────────────────────
-const SAMPLE_FLASH_DEALS = [
-  {
-    _id: "flash-1",
-    name: "Microsoft Xbox One S Controller – Gears 5 Kait Diaz",
-    image: "https://images.unsplash.com/photo-1600080972464-8e5f35f63d08?w=500&q=80",
-    price: 10900,
-    mrp: 13900,
-    rating: 5,
-    sold: 8,
-  },
-  {
-    _id: "flash-2",
-    name: "Hair Remover Shaver with Extra Replacement Head (Blue)",
-    image: "https://images.unsplash.com/photo-1584990347449-399b662d51b3?w=500&q=80",
-    price: 1490,
-    mrp: 2900,
-    rating: 4.8,
-    sold: 4,
-  },
-  {
-    _id: "flash-3",
-    name: "Swiss Beauty Ultimate 9 Color Eyeshadow Palette",
-    image: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=500&q=80",
-    price: 1060,
-    mrp: 1400,
-    rating: 4.9,
-    sold: 2,
-  },
-  {
-    _id: "flash-4",
-    name: "Prestige Delight Electric Rice Cooker 1.8-2 (700 watts)",
-    image: "https://images.unsplash.com/photo-1544233726-9f1d2b27be8b?w=500&q=80",
-    price: 11700,
-    mrp: 15900,
-    rating: 4.7,
-    sold: 3,
-  },
-  {
-    _id: "flash-5",
-    name: "Skincare 101: The Only Products You Need To Get Good Skin",
-    image: "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=500&q=80",
-    price: 1060,
-    mrp: 1350,
-    rating: 5,
-    sold: 1,
-  },
-];
+export default function FlashDeals({
+  ssrProducts,
+}: {
+  ssrProducts?: any[];
+}) {
+  const { data: apiProducts, isLoading: isProductsLoading } =
+    useGetAllProductsQuery(undefined, {
+      skip: !!ssrProducts && ssrProducts.length > 0,
+    });
 
-export default function FlashDeals() {
-  const { data: apiProducts } = useGetAllProductsQuery();
+  const productsList =
+    ssrProducts && ssrProducts.length > 0 ? ssrProducts : apiProducts;
 
   // ─── Live Countdown Timer (e.g. 24h cycle) ──────────────────────────────────
   const [timeLeft, setTimeLeft] = useState({
@@ -99,29 +60,39 @@ export default function FlashDeals() {
     return () => clearInterval(interval);
   }, []);
 
-  // ─── Normalize Products from API or Fallback ───────────────────────────────
+  // ─── Normalize Products from API ───────────────────────────────
   const flashProducts = useMemo(() => {
-    if (Array.isArray(apiProducts) && apiProducts.length >= 5) {
+    if (Array.isArray(productsList)) {
       // Find discounted items first
-      const discounted = apiProducts.filter((p: any) => {
+      const discounted = productsList.filter((p: any) => {
         const sale = p.productInfo?.salePrice || p.price;
         const mrp = p.productInfo?.price || p.mrp;
         return mrp && sale && mrp > sale;
       });
 
-      const list = discounted.length >= 5 ? discounted : apiProducts;
+      const list = discounted.length > 0 ? discounted : productsList;
       return list.slice(0, 5).map((p: any) => ({
         _id: String(p._id || p.id || ""),
         name: p.description?.name || p.name || "Product",
-        image: p.featuredImg || (Array.isArray(p.gallery) && p.gallery[0]) || "/placeholder.png",
-        price: p.productInfo?.salePrice || p.productInfo?.price || p.price || 0,
+        image:
+          p.featuredImg ||
+          (Array.isArray(p.gallery) && p.gallery[0]) ||
+          "/placeholder.png",
+        price:
+          p.productInfo?.salePrice ||
+          p.productInfo?.price ||
+          p.price ||
+          0,
         mrp: p.productInfo?.price || p.mrp || 0,
         rating: p.rating || 5,
-        sold: p.sold || Math.floor(Math.random() * 8) + 1,
+        sold: p.sold || 0,
       }));
     }
-    return SAMPLE_FLASH_DEALS;
-  }, [apiProducts]);
+    return [];
+  }, [productsList]);
+
+  const isLoading =
+    isProductsLoading && (!productsList || productsList.length === 0);
 
   return (
     <section className="w-full my-6 sm:my-8 select-none">
@@ -172,13 +143,25 @@ export default function FlashDeals() {
       {/* ═══════════════════════════════════════════════════════════════
           5-COLUMN PRODUCT GRID (100% Mobile Responsive)
       ═══════════════════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-5">
-        {flashProducts.map((item) => (
-          <div key={item._id} className="h-full">
-            <ProductCard product={item} />
-          </div>
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-5 animate-pulse">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="bg-gray-100 rounded-md h-64" />
+          ))}
+        </div>
+      ) : flashProducts.length === 0 ? (
+        <div className="text-center py-10 text-gray-400 text-sm bg-gray-50 rounded-sm">
+          No flash deals available right now
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-5">
+          {flashProducts.map((item) => (
+            <div key={item._id} className="h-full">
+              <ProductCard product={item} />
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

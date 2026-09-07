@@ -10,112 +10,83 @@ import { addToCart } from "@/redux/featured/cart/cartSlice";
 import ProductCard from "@/components/product/ProductCard";
 import toast from "react-hot-toast";
 
-// ─── Fallback Sample Products if API products are empty ──────────────────────
-const SAMPLE_NEW_ARRIVALS = [
-  {
-    _id: "na-1",
-    name: "Microsoft Xbox One S Controller – Gears 5 Kait Edition",
-    image: "https://images.unsplash.com/photo-1605901309584-818e25960a8f?w=400&q=80",
-    price: 109,
-    mrp: 139,
-    rating: 4.5,
-    sold: 8,
-  },
-  {
-    _id: "na-2",
-    name: "Hair Remover Shaver with Extra Replacement Head",
-    image: "https://images.unsplash.com/photo-1584990347449-399b662d51b3?w=400&q=80",
-    price: 14.9,
-    mrp: 29.0,
-    rating: 4.8,
-    sold: 4,
-  },
-  {
-    _id: "na-3",
-    name: "Swiss Beauty Ultimate 9 Color Eyeshadow Palette",
-    image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&q=80",
-    price: 106,
-    mrp: 120,
-    rating: 5,
-    sold: 2,
-  },
-  {
-    _id: "na-4",
-    name: "Prestige Delight Electric Rice Cooker 1.8-2 Litre",
-    image: "https://images.unsplash.com/photo-1584990347449-399b662d51b3?w=400&q=80",
-    price: 117,
-    mrp: 159,
-    rating: 4.7,
-    sold: 3,
-  },
-];
+type ProductItem = {
+  _id: string;
+  name: string;
+  image: string;
+  price: number;
+  mrp: number;
+  rating: number;
+  sold: number;
+};
 
-const SAMPLE_BEST_SELLERS = [
-  {
-    _id: "bs-1",
-    name: "Swiss Beauty Ultimate 9 Color Eyeshadow Palette",
-    image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&q=80",
-    price: 106,
-    mrp: 125,
-    rating: 5,
-    sold: 2,
-  },
-  {
-    _id: "bs-2",
-    name: "Sleeve Linen Blend Caro Pane Shirt For Men",
-    image: "https://images.unsplash.com/photo-1584990347449-399b662d51b3?w=400&q=80",
-    price: 139,
-    mrp: 199,
-    rating: 3.5,
-    sold: 0,
-  },
-  {
-    _id: "bs-3",
-    name: "Samsung Gear 360: Samsung Gear 360 Pictures, Videos",
-    image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400&q=80",
-    price: 275,
-    mrp: 315,
-    rating: 4.2,
-    sold: 1,
-  },
-];
-
-export default function NewArrivalsAndBestSeller() {
-  const { data: apiProducts, isLoading } = useGetAllProductsQuery();
+export default function NewArrivalsAndBestSeller({
+  ssrProducts,
+}: {
+  ssrProducts?: any[];
+}) {
+  const { data: apiProducts, isLoading: isProductsLoading } =
+    useGetAllProductsQuery(undefined, {
+      skip: !!ssrProducts && ssrProducts.length > 0,
+    });
   const dispatch = useAppDispatch();
 
+  const productsList =
+    ssrProducts && ssrProducts.length > 0 ? ssrProducts : apiProducts;
+
   // Normalize Products from API
-  const newArrivals = useMemo(() => {
-    if (Array.isArray(apiProducts) && apiProducts.length >= 4) {
-      return apiProducts.slice(0, 4).map((p: any) => ({
+  const newArrivals = useMemo<ProductItem[]>(() => {
+    if (Array.isArray(productsList)) {
+      return productsList.slice(0, 4).map((p: any) => ({
         _id: String(p._id || p.id || ""),
         name: p.description?.name || p.name || "Product",
-        image: p.featuredImg || (Array.isArray(p.gallery) && p.gallery[0]) || "/placeholder.png",
-        price: p.productInfo?.salePrice || p.productInfo?.price || p.price || 0,
+        image:
+          p.featuredImg ||
+          (Array.isArray(p.gallery) && p.gallery[0]) ||
+          "/placeholder.png",
+        price:
+          p.productInfo?.salePrice ||
+          p.productInfo?.price ||
+          p.price ||
+          0,
         mrp: p.productInfo?.price || p.mrp || 0,
         rating: p.rating || 5,
-        sold: p.sold || Math.floor(Math.random() * 10) + 1,
+        sold: p.sold || 0,
       }));
     }
-    return SAMPLE_NEW_ARRIVALS;
-  }, [apiProducts]);
+    return [];
+  }, [productsList]);
 
-  const bestSellers = useMemo(() => {
-    if (Array.isArray(apiProducts) && apiProducts.length >= 7) {
-      return apiProducts.slice(4, 7).map((p: any) => ({
+  const bestSellers = useMemo<ProductItem[]>(() => {
+    if (Array.isArray(productsList)) {
+      const items = productsList.length > 4 ? productsList.slice(4, 7) : productsList.slice(0, 3);
+      return items.map((p: any) => ({
         _id: String(p._id || p.id || ""),
         name: p.description?.name || p.name || "Product",
-        image: p.featuredImg || (Array.isArray(p.gallery) && p.gallery[0]) || "/placeholder.png",
-        price: p.productInfo?.salePrice || p.productInfo?.price || p.price || 0,
+        image:
+          p.featuredImg ||
+          (Array.isArray(p.gallery) && p.gallery[0]) ||
+          "/placeholder.png",
+        price:
+          p.productInfo?.salePrice ||
+          p.productInfo?.price ||
+          p.price ||
+          0,
         mrp: p.productInfo?.price || p.mrp || 0,
-        rating: p.rating || 4,
-        sold: p.sold || Math.floor(Math.random() * 5),
+        rating: p.rating || 5,
+        sold: p.sold || 0,
       }));
     }
-    return SAMPLE_BEST_SELLERS;
-  }, [apiProducts]);
+    return [];
+  }, [productsList]);
 
-  const handleBestSellerAddToCart = (item: typeof SAMPLE_BEST_SELLERS[0], e: React.MouseEvent) => {
+  const isLoading =
+    isProductsLoading && (!productsList || productsList.length === 0);
+
+  const handleBestSellerAddToCart = (
+    item: ProductItem,
+    e: React.MouseEvent
+  ) => {
     e.preventDefault();
     e.stopPropagation();
 
@@ -192,20 +163,32 @@ export default function NewArrivalsAndBestSeller() {
           </div>
 
           {/* 4 Product Cards Grid (Using Custom ProductCard) */}
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-            {newArrivals.map((prod) => (
-              <ProductCard
-                key={prod._id}
-                product={{
-                  _id: prod._id,
-                  name: prod.name,
-                  image: prod.image,
-                  price: prod.price,
-                  mrp: prod.mrp,
-                }}
-              />
-            ))}
-          </div>
+          {isLoading ? (
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 animate-pulse">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="bg-gray-100 rounded-md h-64" />
+              ))}
+            </div>
+          ) : newArrivals.length === 0 ? (
+            <div className="text-center py-10 text-gray-400 text-sm bg-gray-50 rounded-sm">
+              No new arrivals found
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+              {newArrivals.map((prod) => (
+                <ProductCard
+                  key={prod._id}
+                  product={{
+                    _id: prod._id,
+                    name: prod.name,
+                    image: prod.image,
+                    price: prod.price,
+                    mrp: prod.mrp,
+                  }}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* ═══════════════════════════════════════════════════════════════
@@ -231,7 +214,16 @@ export default function NewArrivalsAndBestSeller() {
 
           {/* 3 Stacked Compact Product Rows */}
           <div className="flex flex-col gap-4 flex-1 justify-between">
-            {bestSellers.map((item) => {
+            {isLoading ? (
+              Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="h-28 bg-gray-100 rounded-lg animate-pulse" />
+              ))
+            ) : bestSellers.length === 0 ? (
+              <div className="text-center py-10 text-gray-400 text-sm bg-gray-50 rounded-sm">
+                No best sellers found
+              </div>
+            ) : (
+              bestSellers.map((item) => {
               const itemUrl = `/product-details?id=${encodeURIComponent(item._id)}`;
 
               return (
@@ -307,7 +299,7 @@ export default function NewArrivalsAndBestSeller() {
                   </div>
                 </div>
               );
-            })}
+            }))}
           </div>
         </div>
       </div>

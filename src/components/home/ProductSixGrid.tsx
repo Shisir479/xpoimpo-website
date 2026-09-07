@@ -58,50 +58,8 @@ type Props = {
   fallback?: RemoteProduct[];
 };
 
-export const FALLBACK: RemoteProduct[] = [
-  {
-    _id: "5f1",
-    name: "Portable Chair",
-    image: "/new-arrival-1.png",
-    mrp: 1800,
-    offerPrice: 1500,
-  },
-  {
-    _id: "6f2",
-    name: "Summer T-Shirt",
-    image: "/new-arrival-2.png",
-    mrp: 900,
-    offerPrice: 700,
-  },
-  {
-    _id: "7f3",
-    name: "Casual Pants",
-    image: "/new-arrival-3.png",
-    mrp: 1450,
-    offerPrice: 1200,
-  },
-  {
-    _id: "8f4",
-    name: "Analog Watch",
-    image: "/new-arrival-4.png",
-    mrp: 2200,
-    offerPrice: 1800,
-  },
-  {
-    _id: "9f5",
-    name: "Smart Watch",
-    image: "/man-model.png",
-    mrp: 2800,
-    offerPrice: 2400,
-  },
-  {
-    _id: "10f6",
-    name: "Sneakers",
-    image: "/mens.png",
-    mrp: 3200,
-    offerPrice: 2700,
-  },
-];
+export const FALLBACK: RemoteProduct[] = [];
+
 // Type guards to distinguish between IProduct and RemoteProduct
 const isIProduct = (p: RemoteProduct | IProduct): p is IProduct => {
   return "productInfo" in p && "description" in p;
@@ -291,6 +249,10 @@ export default function ProductSixGrid({
            <div className="text-center py-12">
           <p className="text-gray-500">Failed to load products</p>
         </div>
+        ) : items.length === 0 ? (
+          <div className="text-center py-10 text-gray-400 text-sm">
+            No products found
+          </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4">
             {items.map((p) => {

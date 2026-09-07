@@ -96,10 +96,10 @@ function mapFallbackFromData(list: IProduct[], limit: number): UIItem[] {
       toNum(p?.productInfo?.salePrice) ||
       toNum(p?.productInfo?.price) ||
       toNum(p?.price) ||
-      1200 + i * 60;
+      0;
     const mrp = toNum(p?.productInfo?.price) || toNum((p as any)?.mrp) || price;
     return {
-      id: p._id || (p as any).id || `tr-${i}`,
+      id: p._id || (p as any).id || `prod-${i}`,
       title: pickTitle(p),
       image: pickImage(p),
       price,
@@ -107,16 +107,6 @@ function mapFallbackFromData(list: IProduct[], limit: number): UIItem[] {
     };
   });
 }
-
-/** ---------- static fallback ---------- */
-const STATIC_FALLBACK: UIItem[] = [
-  { id: "r1", title: "Portable Chair", image: "/placeholder.png", price: 1500, mrp: 1800 },
-  { id: "r2", title: "Summer T-Shirt", image: "/placeholder.png", price: 900, mrp: 1100 },
-  { id: "r3", title: "Casual Pants", image: "/placeholder.png", price: 1450, mrp: 1700 },
-  { id: "r4", title: "Analog Watch", image: "/placeholder.png", price: 2200, mrp: 2500 },
-  { id: "r5", title: "Smart Watch", image: "/placeholder.png", price: 2800, mrp: 3200 },
-  { id: "r6", title: "Sneakers", image: "/placeholder.png", price: 3200, mrp: 3800 },
-];
 
 /** ---------- Component ---------- */
 type Props = {
@@ -143,8 +133,7 @@ function TopReviewedImpl({
       return mapFallbackFromData(data, limit);
     }
 
-    // 3) static fallback
-    return STATIC_FALLBACK.slice(0, limit);
+    return [];
   }, [data, limit]);
 
   return (
@@ -158,6 +147,10 @@ function TopReviewedImpl({
       ) : error ? (
         <div className="text-center py-12">
           <p className="text-gray-500">Failed to load products</p>
+        </div>
+      ) : items.length === 0 ? (
+        <div className="text-center py-10 text-gray-400 text-sm bg-gray-50 rounded-sm">
+          No top reviewed products found
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
