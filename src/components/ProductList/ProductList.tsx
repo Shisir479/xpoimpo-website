@@ -18,16 +18,18 @@ import {
   Tag,
   Star,
   Sparkles,
-  ArrowUpDown,
+  Flame,
+  Award,
+  BadgePercent,
   Home,
   ChevronRight,
   PackageX,
+  CheckCircle2,
 } from "lucide-react";
 import { useGetAllProductsQuery } from "@/redux/featured/product/productApi";
 import { useGetAllCategoryQuery } from "@/redux/featured/category/categoryApi";
 import { useGetAllBrandsQuery } from "@/redux/featured/brand/brandApi";
 import ProductCard from "@/components/product/ProductCard";
-import type { IProduct } from "@/types/product";
 import Pagination from "./Pagination";
 
 // ─── Price Quick Presets ──────────────────────────────────────────────────────
@@ -38,6 +40,15 @@ const PRICE_PRESETS = [
   { label: "৳1,500 – ৳3,000", min: 1500, max: 3000 },
   { label: "৳3,000 – ৳5,000", min: 3000, max: 5000 },
   { label: "Above ৳5,000", min: 5000, max: Infinity },
+];
+
+// ─── Discount Percentage Presets ──────────────────────────────────────────────
+const DISCOUNT_PRESETS = [
+  { label: "All Discounts", value: 0 },
+  { label: "10% Off or more", value: 10 },
+  { label: "20% Off or more", value: 20 },
+  { label: "30% Off or more", value: 30 },
+  { label: "50% Off or more (Mega Deal)", value: 50 },
 ];
 
 // ─── Sort Options ─────────────────────────────────────────────────────────────
@@ -59,33 +70,52 @@ function ProductListingContent() {
   const { data: rawCategories, isLoading: isCategoriesLoading } = useGetAllCategoryQuery();
   const { data: rawBrands, isLoading: isBrandsLoading } = useGetAllBrandsQuery();
 
-  // ─── State Management ───────────────────────────────────────────────────────
+  // ─── Filter State Management ────────────────────────────────────────────────
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const [categorySearch, setCategorySearch] = useState("");
+  const [brandSearch, setBrandSearch] = useState("");
+
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
     searchParams.get("category") ? [searchParams.get("category")!.toLowerCase()] : []
   );
   const [selectedBrands, setSelectedBrands] = useState<string[]>(
     searchParams.get("brand") ? [searchParams.get("brand")!.toLowerCase()] : []
   );
+  const [selectedTags, setSelectedTags] = useState<string[]>(
+    searchParams.get("tag") ? [searchParams.get("tag")!.toLowerCase()] : []
+  );
+
+  // Deal & Special Offer Filters
+  const [onlyDeals, setOnlyDeals] = useState(searchParams.get("deal") === "true");
+  const [onlyFeatured, setOnlyFeatured] = useState(searchParams.get("featured") === "true");
+  const [onlyTopProducts, setOnlyTopProducts] = useState(searchParams.get("top") === "true");
+  const [minDiscount, setMinDiscount] = useState<number>(
+    Number(searchParams.get("minDiscount")) || 0
+  );
+
+  // Price & Stock Filters
   const [priceRange, setPriceRange] = useState<{ min: number; max: number }>({
     min: Number(searchParams.get("minPrice")) || 0,
     max: Number(searchParams.get("maxPrice")) || 100000,
   });
   const [selectedPreset, setSelectedPreset] = useState<number>(0);
-  const [onlyDiscount, setOnlyDiscount] = useState(searchParams.get("discount") === "true");
   const [inStockOnly, setInStockOnly] = useState(false);
   const [minRating, setMinRating] = useState<number>(0);
+
+  // Sort & Display
   const [sortBy, setSortBy] = useState<string>(searchParams.get("sort") || "default");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(16);
+  const itemsPerPage = 16;
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
-  // Accordion Section States
+  // Accordion Sections State
   const [expandedSections, setExpandedSections] = useState({
+    deals: true,
     categories: true,
-    brands: true,
     price: true,
+    brands: true,
+    tags: false,
     rating: true,
   });
 
@@ -93,55 +123,37 @@ function ProductListingContent() {
     setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
-  // ─── Sync URL Query Params On Filter Change ─────────────────────────────────
+  // ─── Sync URL Query Params ──────────────────────────────────────────────────
   useEffect(() => {
     const params = new URLSearchParams();
     if (searchQuery) params.set("search", searchQuery);
     if (selectedCategories.length === 1) params.set("category", selectedCategories[0]);
     if (selectedBrands.length === 1) params.set("brand", selectedBrands[0]);
+    if (selectedTags.length === 1) params.set("tag", selectedTags[0]);
+    if (onlyDeals) params.set("deal", "true");
+    if (onlyFeatured) params.set("featured", "true");
+    if (onlyTopProducts) params.set("top", "true");
+    if (minDiscount > 0) params.set("minDiscount", minDiscount.toString());
     if (priceRange.min > 0) params.set("minPrice", priceRange.min.toString());
     if (priceRange.max < 100000) params.set("maxPrice", priceRange.max.toString());
-    if (onlyDiscount) params.set("discount", "true");
     if (sortBy !== "default") params.set("sort", sortBy);
 
     const queryString = params.toString();
     const newUrl = queryString ? `/product-listing?${queryString}` : `/product-listing`;
     router.replace(newUrl, { scroll: false });
-  }, [searchQuery, selectedCategories, selectedBrands, priceRange, onlyDiscount, sortBy, router]);
-
-  // ─── Process Categories from API ────────────────────────────────────────────
-  const categoriesList = useMemo(() => {
-    if (!Array.isArray(rawCategories)) return [];
-    return rawCategories.map((c: any) => {
-      const id = String(c._id || c.id || c.slug || "");
-      const name = String(c.name || c.label || "Category");
-      const slug = String(c.slug || name.toLowerCase().replace(/\s+/g, "-"));
-      return { id, name, slug };
-    });
-  }, [rawCategories]);
-
-  // ─── Process Brands from API / Products ─────────────────────────────────────
-  const brandsList = useMemo(() => {
-    if (Array.isArray(rawBrands) && rawBrands.length > 0) {
-      return rawBrands.map((b: any) => ({
-        id: String(b._id || b.id || b.slug || ""),
-        name: String(b.name || b.label || "Brand"),
-      }));
-    }
-    // Extract unique brands from products
-    if (Array.isArray(rawProducts)) {
-      const set = new Set<string>();
-      rawProducts.forEach((p: any) => {
-        const b = p.brandAndCategories?.brand;
-        const brandName = typeof b === "string" ? b : b?.name;
-        if (brandName && typeof brandName === "string" && brandName.trim()) {
-          set.add(brandName.trim());
-        }
-      });
-      return Array.from(set).map((name) => ({ id: name.toLowerCase(), name }));
-    }
-    return [];
-  }, [rawBrands, rawProducts]);
+  }, [
+    searchQuery,
+    selectedCategories,
+    selectedBrands,
+    selectedTags,
+    onlyDeals,
+    onlyFeatured,
+    onlyTopProducts,
+    minDiscount,
+    priceRange,
+    sortBy,
+    router,
+  ]);
 
   // ─── Normalize Products Helper ──────────────────────────────────────────────
   const normalizedProducts = useMemo(() => {
@@ -180,9 +192,25 @@ function ProductListingContent() {
         });
       }
 
+      // Collect Tags
+      const tags: string[] = [];
+      if (p.brandAndCategories?.tags && Array.isArray(p.brandAndCategories.tags)) {
+        p.brandAndCategories.tags.forEach((t: any) => {
+          const tName = typeof t === "string" ? t : t?.name;
+          if (tName && typeof tName === "string" && tName.trim()) {
+            tags.push(tName.trim().toLowerCase());
+          }
+        });
+      }
+
       // Brand token
       const brandRaw = p.brandAndCategories?.brand;
       const brandName = typeof brandRaw === "string" ? brandRaw : brandRaw?.name || "";
+
+      // Flags
+      const isFeatured = Boolean(p.isFeatured);
+      const isTopProduct = Boolean(p.isTopProduct);
+      const isDeal = Boolean(p.isDeal || p.isFlashDeal || discount > 0);
 
       return {
         raw: p,
@@ -194,12 +222,70 @@ function ProductListingContent() {
         discount,
         rating,
         brand: brandName,
+        tags,
         categoryTokens,
-        inStock: p.stock !== 0,
+        isFeatured,
+        isTopProduct,
+        isDeal,
+        inStock: p.productInfo?.quantity !== 0 && p.stock !== 0,
         createdAt: p.createdAt ? new Date(p.createdAt).getTime() : 0,
       };
     });
   }, [rawProducts]);
+
+  // ─── Process Categories from API + Counts ───────────────────────────────────
+  const categoriesList = useMemo(() => {
+    if (!Array.isArray(rawCategories)) return [];
+    return rawCategories.map((c: any) => {
+      const id = String(c._id || c.id || c.slug || "");
+      const name = String(c.name || c.label || "Category");
+      const slug = String(c.slug || name.toLowerCase().replace(/\s+/g, "-"));
+      const count = normalizedProducts.filter((p) =>
+        p.categoryTokens.includes(slug.toLowerCase()) ||
+        p.categoryTokens.includes(id.toLowerCase()) ||
+        p.categoryTokens.includes(name.toLowerCase())
+      ).length;
+      return { id, name, slug, count };
+    });
+  }, [rawCategories, normalizedProducts]);
+
+  // ─── Process Brands from API / Products + Counts ────────────────────────────
+  const brandsList = useMemo(() => {
+    const list: Array<{ id: string; name: string; count: number }> = [];
+
+    if (Array.isArray(rawBrands) && rawBrands.length > 0) {
+      rawBrands.forEach((b: any) => {
+        const id = String(b._id || b.id || b.slug || "");
+        const name = String(b.name || b.label || "Brand");
+        const count = normalizedProducts.filter(
+          (p) => p.brand.toLowerCase() === name.toLowerCase()
+        ).length;
+        list.push({ id, name, count });
+      });
+    } else {
+      const brandMap = new Map<string, number>();
+      normalizedProducts.forEach((p) => {
+        if (p.brand && p.brand.trim()) {
+          const b = p.brand.trim();
+          brandMap.set(b, (brandMap.get(b) || 0) + 1);
+        }
+      });
+      brandMap.forEach((count, name) => {
+        list.push({ id: name.toLowerCase(), name, count });
+      });
+    }
+
+    return list;
+  }, [rawBrands, normalizedProducts]);
+
+  // ─── Process Available Tags ─────────────────────────────────────────────────
+  const allTagsList = useMemo(() => {
+    const set = new Set<string>();
+    normalizedProducts.forEach((p) => {
+      p.tags.forEach((t) => set.add(t));
+    });
+    return Array.from(set);
+  }, [normalizedProducts]);
 
   // ─── Filter & Search Logic ──────────────────────────────────────────────────
   const filteredProducts = useMemo(() => {
@@ -212,11 +298,32 @@ function ProductListingContent() {
         (p) =>
           p.name.toLowerCase().includes(q) ||
           p.brand.toLowerCase().includes(q) ||
-          p.categoryTokens.some((tok) => tok.includes(q))
+          p.categoryTokens.some((tok) => tok.includes(q)) ||
+          p.tags.some((tok) => tok.includes(q))
       );
     }
 
-    // 2. Category Filter
+    // 2. Deals / Flash Deals
+    if (onlyDeals) {
+      result = result.filter((p) => p.isDeal);
+    }
+
+    // 3. Featured Only
+    if (onlyFeatured) {
+      result = result.filter((p) => p.isFeatured);
+    }
+
+    // 4. Top Best Sellers
+    if (onlyTopProducts) {
+      result = result.filter((p) => p.isTopProduct || p.rating >= 4.5);
+    }
+
+    // 5. Min Discount %
+    if (minDiscount > 0) {
+      result = result.filter((p) => p.discount >= minDiscount);
+    }
+
+    // 6. Category Filter
     if (selectedCategories.length > 0) {
       result = result.filter((p) =>
         selectedCategories.some((selectedCat) =>
@@ -225,7 +332,7 @@ function ProductListingContent() {
       );
     }
 
-    // 3. Brand Filter
+    // 7. Brand Filter
     if (selectedBrands.length > 0) {
       result = result.filter((p) =>
         selectedBrands.some(
@@ -234,27 +341,29 @@ function ProductListingContent() {
       );
     }
 
-    // 4. Price Range
+    // 8. Tag Filter
+    if (selectedTags.length > 0) {
+      result = result.filter((p) =>
+        selectedTags.some((t) => p.tags.includes(t.toLowerCase()))
+      );
+    }
+
+    // 9. Price Range
     result = result.filter(
       (p) => p.price >= priceRange.min && p.price <= priceRange.max
     );
 
-    // 5. Discount Only
-    if (onlyDiscount) {
-      result = result.filter((p) => p.discount > 0);
-    }
-
-    // 6. In Stock Only
+    // 10. In Stock Only
     if (inStockOnly) {
       result = result.filter((p) => p.inStock);
     }
 
-    // 7. Rating Filter
+    // 11. Rating Filter
     if (minRating > 0) {
       result = result.filter((p) => p.rating >= minRating);
     }
 
-    // 8. Sorting
+    // 12. Sorting
     switch (sortBy) {
       case "price_asc":
         result.sort((a, b) => a.price - b.price);
@@ -279,10 +388,14 @@ function ProductListingContent() {
   }, [
     normalizedProducts,
     searchQuery,
+    onlyDeals,
+    onlyFeatured,
+    onlyTopProducts,
+    minDiscount,
     selectedCategories,
     selectedBrands,
+    selectedTags,
     priceRange,
-    onlyDiscount,
     inStockOnly,
     minRating,
     sortBy,
@@ -293,10 +406,14 @@ function ProductListingContent() {
     setCurrentPage(1);
   }, [
     searchQuery,
+    onlyDeals,
+    onlyFeatured,
+    onlyTopProducts,
+    minDiscount,
     selectedCategories,
     selectedBrands,
+    selectedTags,
     priceRange,
-    onlyDiscount,
     inStockOnly,
     minRating,
     sortBy,
@@ -326,6 +443,13 @@ function ProductListingContent() {
     );
   };
 
+  const handleTagToggle = (tag: string) => {
+    const t = tag.toLowerCase();
+    setSelectedTags((prev) =>
+      prev.includes(t) ? prev.filter((item) => item !== t) : [...prev, t]
+    );
+  };
+
   const handlePresetSelect = (index: number) => {
     setSelectedPreset(index);
     const preset = PRICE_PRESETS[index];
@@ -336,9 +460,13 @@ function ProductListingContent() {
     setSearchQuery("");
     setSelectedCategories([]);
     setSelectedBrands([]);
+    setSelectedTags([]);
+    setOnlyDeals(false);
+    setOnlyFeatured(false);
+    setOnlyTopProducts(false);
+    setMinDiscount(0);
     setPriceRange({ min: 0, max: 100000 });
     setSelectedPreset(0);
-    setOnlyDiscount(false);
     setInStockOnly(false);
     setMinRating(0);
     setSortBy("default");
@@ -349,14 +477,33 @@ function ProductListingContent() {
     (searchQuery ? 1 : 0) +
     selectedCategories.length +
     selectedBrands.length +
+    selectedTags.length +
+    (onlyDeals ? 1 : 0) +
+    (onlyFeatured ? 1 : 0) +
+    (onlyTopProducts ? 1 : 0) +
+    (minDiscount > 0 ? 1 : 0) +
     (selectedPreset !== 0 || priceRange.min > 0 || priceRange.max < 100000 ? 1 : 0) +
-    (onlyDiscount ? 1 : 0) +
     (inStockOnly ? 1 : 0) +
     (minRating > 0 ? 1 : 0);
 
+  // Filtered lists by inner search
+  const visibleCategories = useMemo(() => {
+    if (!categorySearch.trim()) return categoriesList;
+    return categoriesList.filter((c) =>
+      c.name.toLowerCase().includes(categorySearch.toLowerCase())
+    );
+  }, [categoriesList, categorySearch]);
+
+  const visibleBrands = useMemo(() => {
+    if (!brandSearch.trim()) return brandsList;
+    return brandsList.filter((b) =>
+      b.name.toLowerCase().includes(brandSearch.toLowerCase())
+    );
+  }, [brandsList, brandSearch]);
+
   // ─── Sidebar Filter Component ───────────────────────────────────────────────
   const FilterContent = (
-    <div className="space-y-6">
+    <div className="space-y-6 select-none">
       {/* Search Filter input */}
       <div className="relative">
         <input
@@ -377,7 +524,123 @@ function ProductListingContent() {
         )}
       </div>
 
-      {/* ── 1. Categories Accordion ── */}
+      {/* ── 1. DEALS & SPECIAL OFFERS SECTION (NEW) ── */}
+      <div className="border-b border-gray-100 pb-5">
+        <button
+          onClick={() => toggleSection("deals")}
+          className="w-full flex items-center justify-between text-sm font-bold text-gray-900 mb-3 cursor-pointer"
+        >
+          <span className="flex items-center gap-2">
+            <Flame className="w-4 h-4 text-[#eb1c24]" />
+            Deals & Offers
+          </span>
+          {expandedSections.deals ? (
+            <ChevronUp className="w-4 h-4 text-gray-500" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-gray-500" />
+          )}
+        </button>
+
+        {expandedSections.deals && (
+          <div className="space-y-2.5">
+            {/* Flash Deals / Today's Deals */}
+            <label
+              onClick={() => setOnlyDeals((prev) => !prev)}
+              className={`flex items-center justify-between p-2.5 rounded-md border text-xs sm:text-sm cursor-pointer transition-all ${
+                onlyDeals
+                  ? "border-red-300 bg-red-50 text-[#eb1c24] font-bold shadow-xs"
+                  : "border-gray-200 text-gray-700 hover:bg-gray-50"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Flame className={`w-4 h-4 ${onlyDeals ? "text-[#eb1c24]" : "text-amber-500"}`} />
+                <span>Flash & Daily Deals</span>
+              </div>
+              <div
+                className={`w-4 h-4 rounded border flex items-center justify-center ${
+                  onlyDeals ? "bg-[#eb1c24] border-[#eb1c24] text-white" : "border-gray-300 bg-white"
+                }`}
+              >
+                {onlyDeals && <Check className="w-3 h-3 stroke-[3]" />}
+              </div>
+            </label>
+
+            {/* Featured Items */}
+            <label
+              onClick={() => setOnlyFeatured((prev) => !prev)}
+              className={`flex items-center justify-between p-2.5 rounded-md border text-xs sm:text-sm cursor-pointer transition-all ${
+                onlyFeatured
+                  ? "border-amber-300 bg-amber-50 text-amber-900 font-bold shadow-xs"
+                  : "border-gray-200 text-gray-700 hover:bg-gray-50"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Sparkles className={`w-4 h-4 ${onlyFeatured ? "text-amber-600" : "text-gray-400"}`} />
+                <span>Featured Products</span>
+              </div>
+              <div
+                className={`w-4 h-4 rounded border flex items-center justify-center ${
+                  onlyFeatured ? "bg-amber-600 border-amber-600 text-white" : "border-gray-300 bg-white"
+                }`}
+              >
+                {onlyFeatured && <Check className="w-3 h-3 stroke-[3]" />}
+              </div>
+            </label>
+
+            {/* Best Sellers */}
+            <label
+              onClick={() => setOnlyTopProducts((prev) => !prev)}
+              className={`flex items-center justify-between p-2.5 rounded-md border text-xs sm:text-sm cursor-pointer transition-all ${
+                onlyTopProducts
+                  ? "border-purple-300 bg-purple-50 text-purple-900 font-bold shadow-xs"
+                  : "border-gray-200 text-gray-700 hover:bg-gray-50"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Award className={`w-4 h-4 ${onlyTopProducts ? "text-purple-600" : "text-gray-400"}`} />
+                <span>Top Best Sellers</span>
+              </div>
+              <div
+                className={`w-4 h-4 rounded border flex items-center justify-center ${
+                  onlyTopProducts ? "bg-purple-600 border-purple-600 text-white" : "border-gray-300 bg-white"
+                }`}
+              >
+                {onlyTopProducts && <Check className="w-3 h-3 stroke-[3]" />}
+              </div>
+            </label>
+
+            {/* Minimum Discount % Dropdown / Presets */}
+            <div className="pt-2">
+              <span className="text-xs font-semibold text-gray-600 flex items-center gap-1.5 mb-1.5">
+                <BadgePercent className="w-3.5 h-3.5 text-[#eb1c24]" />
+                Discount Percentage
+              </span>
+              <div className="grid grid-cols-1 gap-1">
+                {DISCOUNT_PRESETS.map((disc) => {
+                  const isSelected = minDiscount === disc.value;
+                  return (
+                    <button
+                      key={disc.value}
+                      onClick={() => setMinDiscount(disc.value)}
+                      className={`w-full flex items-center justify-between py-1.5 px-2 rounded text-xs transition-colors cursor-pointer text-left ${
+                        isSelected
+                          ? "bg-red-50 text-[#eb1c24] font-bold"
+                          : "text-gray-700 hover:bg-gray-50"
+                      }`}
+                    >
+                      <span>{disc.label}</span>
+                      {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-[#eb1c24]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+          </div>
+        )}
+      </div>
+
+      {/* ── 2. CATEGORIES ACCORDION ── */}
       <div className="border-b border-gray-100 pb-5">
         <button
           onClick={() => toggleSection("categories")}
@@ -385,7 +648,7 @@ function ProductListingContent() {
         >
           <span className="flex items-center gap-2">
             <Tag className="w-4 h-4 text-[#eb1c24]" />
-            Categories
+            Categories ({categoriesList.length})
           </span>
           {expandedSections.categories ? (
             <ChevronUp className="w-4 h-4 text-gray-500" />
@@ -395,53 +658,70 @@ function ProductListingContent() {
         </button>
 
         {expandedSections.categories && (
-          <div className="space-y-1 max-h-56 overflow-y-auto no-scrollbar pr-1">
-            {isCategoriesLoading ? (
-              <div className="space-y-2 py-1">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="h-5 bg-gray-100 rounded animate-pulse" />
-                ))}
-              </div>
-            ) : categoriesList.length === 0 ? (
-              <p className="text-xs text-gray-400">No categories found</p>
-            ) : (
-              categoriesList.map((cat) => {
-                const isSelected =
-                  selectedCategories.includes(cat.slug.toLowerCase()) ||
-                  selectedCategories.includes(cat.id.toLowerCase()) ||
-                  selectedCategories.includes(cat.name.toLowerCase());
-
-                return (
-                  <label
-                    key={cat.id}
-                    onClick={() => handleCategoryToggle(cat.slug || cat.name)}
-                    className={`flex items-center justify-between py-1.5 px-2 rounded-md text-xs sm:text-sm cursor-pointer transition-colors ${
-                      isSelected
-                        ? "bg-red-50 text-[#eb1c24] font-semibold"
-                        : "text-gray-700 hover:bg-gray-50"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
-                          isSelected
-                            ? "bg-[#eb1c24] border-[#eb1c24] text-white"
-                            : "border-gray-300 bg-white"
-                        }`}
-                      >
-                        {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                      </div>
-                      <span className="capitalize">{cat.name}</span>
-                    </div>
-                  </label>
-                );
-              })
+          <div className="space-y-2">
+            {categoriesList.length > 5 && (
+              <input
+                type="text"
+                placeholder="Search category..."
+                value={categorySearch}
+                onChange={(e) => setCategorySearch(e.target.value)}
+                className="w-full px-2.5 py-1 text-xs bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#eb1c24]"
+              />
             )}
+
+            <div className="space-y-1 max-h-56 overflow-y-auto no-scrollbar pr-1">
+              {isCategoriesLoading ? (
+                <div className="space-y-2 py-1">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="h-5 bg-gray-100 rounded animate-pulse" />
+                  ))}
+                </div>
+              ) : visibleCategories.length === 0 ? (
+                <p className="text-xs text-gray-400 py-1">No categories match</p>
+              ) : (
+                visibleCategories.map((cat) => {
+                  const isSelected =
+                    selectedCategories.includes(cat.slug.toLowerCase()) ||
+                    selectedCategories.includes(cat.id.toLowerCase()) ||
+                    selectedCategories.includes(cat.name.toLowerCase());
+
+                  return (
+                    <label
+                      key={cat.id}
+                      onClick={() => handleCategoryToggle(cat.slug || cat.name)}
+                      className={`flex items-center justify-between py-1.5 px-2 rounded-md text-xs sm:text-sm cursor-pointer transition-colors ${
+                        isSelected
+                          ? "bg-red-50 text-[#eb1c24] font-semibold"
+                          : "text-gray-700 hover:bg-gray-50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className={`w-4 h-4 rounded border shrink-0 flex items-center justify-center transition-colors ${
+                            isSelected
+                              ? "bg-[#eb1c24] border-[#eb1c24] text-white"
+                              : "border-gray-300 bg-white"
+                          }`}
+                        >
+                          {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                        </div>
+                        <span className="capitalize truncate">{cat.name}</span>
+                      </div>
+                      {cat.count > 0 && (
+                        <span className="text-[11px] text-gray-400 font-medium ml-2 shrink-0">
+                          {cat.count}
+                        </span>
+                      )}
+                    </label>
+                  );
+                })
+              )}
+            </div>
           </div>
         )}
       </div>
 
-      {/* ── 2. Price Range Accordion ── */}
+      {/* ── 3. PRICE RANGE ACCORDION ── */}
       <div className="border-b border-gray-100 pb-5">
         <button
           onClick={() => toggleSection("price")}
@@ -512,14 +792,14 @@ function ProductListingContent() {
         )}
       </div>
 
-      {/* ── 3. Brands Accordion ── */}
+      {/* ── 4. BRANDS ACCORDION ── */}
       {brandsList.length > 0 && (
         <div className="border-b border-gray-100 pb-5">
           <button
             onClick={() => toggleSection("brands")}
             className="w-full flex items-center justify-between text-sm font-bold text-gray-900 mb-3 cursor-pointer"
           >
-            <span>Brands</span>
+            <span>Brands ({brandsList.length})</span>
             {expandedSections.brands ? (
               <ChevronUp className="w-4 h-4 text-gray-500" />
             ) : (
@@ -528,32 +808,87 @@ function ProductListingContent() {
           </button>
 
           {expandedSections.brands && (
-            <div className="space-y-1 max-h-48 overflow-y-auto no-scrollbar pr-1">
-              {brandsList.map((brand) => {
-                const isSelected = selectedBrands.includes(brand.name.toLowerCase());
+            <div className="space-y-2">
+              {brandsList.length > 5 && (
+                <input
+                  type="text"
+                  placeholder="Search brand..."
+                  value={brandSearch}
+                  onChange={(e) => setBrandSearch(e.target.value)}
+                  className="w-full px-2.5 py-1 text-xs bg-gray-50 border border-gray-200 rounded focus:outline-none focus:border-[#eb1c24]"
+                />
+              )}
+
+              <div className="space-y-1 max-h-48 overflow-y-auto no-scrollbar pr-1">
+                {visibleBrands.map((brand) => {
+                  const isSelected = selectedBrands.includes(brand.name.toLowerCase());
+                  return (
+                    <label
+                      key={brand.id}
+                      onClick={() => handleBrandToggle(brand.name)}
+                      className={`flex items-center justify-between py-1.5 px-2 rounded-md text-xs sm:text-sm cursor-pointer transition-colors ${
+                        isSelected
+                          ? "bg-red-50 text-[#eb1c24] font-semibold"
+                          : "text-gray-700 hover:bg-gray-50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className={`w-4 h-4 rounded border shrink-0 flex items-center justify-center transition-colors ${
+                            isSelected
+                              ? "bg-[#eb1c24] border-[#eb1c24] text-white"
+                              : "border-gray-300 bg-white"
+                          }`}
+                        >
+                          {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                        </div>
+                        <span className="truncate">{brand.name}</span>
+                      </div>
+                      {brand.count > 0 && (
+                        <span className="text-[11px] text-gray-400 font-medium ml-2 shrink-0">
+                          {brand.count}
+                        </span>
+                      )}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── 5. TAGS ACCORDION (If Available) ── */}
+      {allTagsList.length > 0 && (
+        <div className="border-b border-gray-100 pb-5">
+          <button
+            onClick={() => toggleSection("tags")}
+            className="w-full flex items-center justify-between text-sm font-bold text-gray-900 mb-3 cursor-pointer"
+          >
+            <span>Product Tags</span>
+            {expandedSections.tags ? (
+              <ChevronUp className="w-4 h-4 text-gray-500" />
+            ) : (
+              <ChevronDown className="w-4 h-4 text-gray-500" />
+            )}
+          </button>
+
+          {expandedSections.tags && (
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {allTagsList.map((tag) => {
+                const isSelected = selectedTags.includes(tag.toLowerCase());
                 return (
-                  <label
-                    key={brand.id}
-                    onClick={() => handleBrandToggle(brand.name)}
-                    className={`flex items-center justify-between py-1.5 px-2 rounded-md text-xs sm:text-sm cursor-pointer transition-colors ${
+                  <button
+                    key={tag}
+                    onClick={() => handleTagToggle(tag)}
+                    className={`text-xs px-2.5 py-1 rounded-full border transition-all cursor-pointer capitalize ${
                       isSelected
-                        ? "bg-red-50 text-[#eb1c24] font-semibold"
-                        : "text-gray-700 hover:bg-gray-50"
+                        ? "bg-[#eb1c24] text-white border-[#eb1c24] font-bold"
+                        : "bg-gray-50 text-gray-700 border-gray-200 hover:border-gray-300"
                     }`}
                   >
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
-                          isSelected
-                            ? "bg-[#eb1c24] border-[#eb1c24] text-white"
-                            : "border-gray-300 bg-white"
-                        }`}
-                      >
-                        {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                      </div>
-                      <span>{brand.name}</span>
-                    </div>
-                  </label>
+                    #{tag}
+                  </button>
                 );
               })}
             </div>
@@ -561,45 +896,21 @@ function ProductListingContent() {
         </div>
       )}
 
-      {/* ── 4. Special Offers & Stock ── */}
-      <div className="border-b border-gray-100 pb-5 space-y-2.5">
-        <span className="text-sm font-bold text-gray-900 block mb-2">Offer & Stock</span>
-
-        {/* Discount Only Toggle */}
-        <label
-          onClick={() => setOnlyDiscount((prev) => !prev)}
-          className={`flex items-center justify-between p-2 rounded-md border text-xs sm:text-sm cursor-pointer transition-all ${
-            onlyDiscount
-              ? "border-red-200 bg-red-50 text-[#eb1c24] font-semibold"
-              : "border-gray-200 text-gray-700 hover:bg-gray-50"
-          }`}
-        >
-          <span className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#eb1c24]" />
-            On Sale / Discounted
-          </span>
-          <div
-            className={`w-4 h-4 rounded border flex items-center justify-center ${
-              onlyDiscount ? "bg-[#eb1c24] border-[#eb1c24] text-white" : "border-gray-300"
-            }`}
-          >
-            {onlyDiscount && <Check className="w-3 h-3 stroke-[3]" />}
-          </div>
-        </label>
-
-        {/* In Stock Only Toggle */}
+      {/* ── 6. STOCK & AVAILABILITY ── */}
+      <div className="border-b border-gray-100 pb-5 space-y-2">
+        <span className="text-sm font-bold text-gray-900 block mb-1">Availability</span>
         <label
           onClick={() => setInStockOnly((prev) => !prev)}
           className={`flex items-center justify-between p-2 rounded-md border text-xs sm:text-sm cursor-pointer transition-all ${
             inStockOnly
-              ? "border-green-200 bg-green-50 text-green-700 font-semibold"
+              ? "border-green-300 bg-green-50 text-green-700 font-semibold"
               : "border-gray-200 text-gray-700 hover:bg-gray-50"
           }`}
         >
           <span>In Stock Only</span>
           <div
             className={`w-4 h-4 rounded border flex items-center justify-center ${
-              inStockOnly ? "bg-green-600 border-green-600 text-white" : "border-gray-300"
+              inStockOnly ? "bg-green-600 border-green-600 text-white" : "border-gray-300 bg-white"
             }`}
           >
             {inStockOnly && <Check className="w-3 h-3 stroke-[3]" />}
@@ -607,7 +918,7 @@ function ProductListingContent() {
         </label>
       </div>
 
-      {/* ── 5. Rating Filter ── */}
+      {/* ── 7. RATING FILTER ── */}
       <div>
         <button
           onClick={() => toggleSection("rating")}
@@ -685,7 +996,7 @@ function ProductListingContent() {
           </div>
 
           {/* Title & Stats */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-baseline gap-3">
               <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight font-sans">
                 Product Collection
@@ -693,6 +1004,81 @@ function ProductListingContent() {
               <span className="text-xs sm:text-sm font-bold text-gray-500">
                 ({totalItems} {totalItems === 1 ? "Product" : "Products"})
               </span>
+            </div>
+
+            {/* Quick Filter Pill Tabs (Top Bar) */}
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+              <button
+                onClick={() => {
+                  setOnlyDeals(false);
+                  setOnlyFeatured(false);
+                  setOnlyTopProducts(false);
+                  setMinDiscount(0);
+                }}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer ${
+                  !onlyDeals && !onlyFeatured && !onlyTopProducts && minDiscount === 0
+                    ? "bg-gray-900 text-white shadow-xs"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                All Products
+              </button>
+
+              <button
+                onClick={() => {
+                  setOnlyDeals((p) => !p);
+                }}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-1 cursor-pointer ${
+                  onlyDeals
+                    ? "bg-[#eb1c24] text-white shadow-xs"
+                    : "bg-red-50 text-[#eb1c24] hover:bg-red-100"
+                }`}
+              >
+                <Flame className="w-3.5 h-3.5" />
+                <span>Flash Deals</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setOnlyFeatured((p) => !p);
+                }}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-1 cursor-pointer ${
+                  onlyFeatured
+                    ? "bg-amber-600 text-white shadow-xs"
+                    : "bg-amber-50 text-amber-800 hover:bg-amber-100"
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Featured</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setMinDiscount(minDiscount === 20 ? 0 : 20);
+                }}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-1 cursor-pointer ${
+                  minDiscount >= 20
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                }`}
+              >
+                <BadgePercent className="w-3.5 h-3.5" />
+                <span>20%+ OFF</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setOnlyTopProducts((p) => !p);
+                }}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-1 cursor-pointer ${
+                  onlyTopProducts
+                    ? "bg-purple-600 text-white shadow-xs"
+                    : "bg-purple-50 text-purple-800 hover:bg-purple-100"
+                }`}
+              >
+                <Award className="w-3.5 h-3.5" />
+                <span>Best Sellers</span>
+              </button>
             </div>
           </div>
         </div>
@@ -705,11 +1091,11 @@ function ProductListingContent() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* ── DESKTOP SIDEBAR (3 Columns) ── */}
-          <aside className="hidden lg:block lg:col-span-3 bg-white p-5 rounded-lg border border-gray-200/90 shadow-2xs sticky top-24">
+          <aside className="hidden lg:block lg:col-span-3 bg-white p-5 rounded-lg border border-gray-200/90 shadow-2xs sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto no-scrollbar">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
               <span className="font-bold text-gray-900 text-sm flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-[#eb1c24]" />
-                Filters
+                Filters & Deals
               </span>
               {activeFiltersCount > 0 && (
                 <button
@@ -811,12 +1197,48 @@ function ProductListingContent() {
                   </span>
                 )}
 
+                {onlyDeals && (
+                  <span className="inline-flex items-center gap-1 bg-red-50 text-[#eb1c24] border border-red-200 text-xs px-2.5 py-0.5 rounded-full font-bold">
+                    <Flame className="w-3 h-3" /> Flash Deals
+                    <button onClick={() => setOnlyDeals(false)} className="hover:text-black">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+
+                {onlyFeatured && (
+                  <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 text-xs px-2.5 py-0.5 rounded-full font-bold">
+                    <Sparkles className="w-3 h-3" /> Featured
+                    <button onClick={() => setOnlyFeatured(false)} className="hover:text-black">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+
+                {onlyTopProducts && (
+                  <span className="inline-flex items-center gap-1 bg-purple-50 text-purple-800 border border-purple-200 text-xs px-2.5 py-0.5 rounded-full font-bold">
+                    <Award className="w-3 h-3" /> Best Sellers
+                    <button onClick={() => setOnlyTopProducts(false)} className="hover:text-black">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+
+                {minDiscount > 0 && (
+                  <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs px-2.5 py-0.5 rounded-full font-bold">
+                    {minDiscount}%+ Discount
+                    <button onClick={() => setMinDiscount(0)} className="hover:text-black">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+
                 {selectedCategories.map((c) => (
                   <span
                     key={c}
                     className="inline-flex items-center gap-1 bg-gray-100 text-gray-800 text-xs px-2.5 py-0.5 rounded-full font-medium capitalize"
                   >
-                    {c}
+                    Category: {c}
                     <button onClick={() => handleCategoryToggle(c)} className="hover:text-red-600">
                       <X className="w-3 h-3" />
                     </button>
@@ -835,6 +1257,18 @@ function ProductListingContent() {
                   </span>
                 ))}
 
+                {selectedTags.map((t) => (
+                  <span
+                    key={t}
+                    className="inline-flex items-center gap-1 bg-gray-100 text-gray-800 text-xs px-2.5 py-0.5 rounded-full font-medium capitalize"
+                  >
+                    #{t}
+                    <button onClick={() => handleTagToggle(t)} className="hover:text-red-600">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+
                 {(priceRange.min > 0 || priceRange.max < 100000) && (
                   <span className="inline-flex items-center gap-1 bg-gray-100 text-gray-800 text-xs px-2.5 py-0.5 rounded-full font-medium">
                     ৳{priceRange.min} - ৳{priceRange.max}
@@ -845,15 +1279,6 @@ function ProductListingContent() {
                       }}
                       className="hover:text-red-600"
                     >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
-                )}
-
-                {onlyDiscount && (
-                  <span className="inline-flex items-center gap-1 bg-red-50 text-[#eb1c24] border border-red-200 text-xs px-2.5 py-0.5 rounded-full font-medium">
-                    Discounted Only
-                    <button onClick={() => setOnlyDiscount(false)} className="hover:text-black">
                       <X className="w-3 h-3" />
                     </button>
                   </span>
@@ -905,7 +1330,7 @@ function ProductListingContent() {
                 <div className="space-y-1">
                   <h3 className="text-lg font-bold text-gray-900">No products match your criteria</h3>
                   <p className="text-xs sm:text-sm text-gray-500 max-w-sm">
-                    Try adjusting your filters, searching for a different keyword, or resetting all filters.
+                    Try adjusting your deals or price filters, searching for another keyword, or resetting all filters.
                   </p>
                 </div>
                 <button
