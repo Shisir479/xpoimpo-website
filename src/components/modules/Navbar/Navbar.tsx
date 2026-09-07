@@ -357,19 +357,19 @@ export default function Navbar() {
                       All Products
                     </Link>
                     <Link
-                      href="/deals"
+                      href="/product-listing"
                       className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
                     >
                       Flash Deals
                     </Link>
-                    <Link
+                    {/* <Link
                       href="/all-product-brand"
                       className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
                     >
                       Top Brands
-                    </Link>
+                    </Link> */}
                     <Link
-                      href="/shops"
+                      href="/product-listing"
                       className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
                     >
                       Verified Shops
@@ -455,12 +455,7 @@ export default function Navbar() {
               </Link>
 
               {/* Become A Vendor */}
-              <Link
-                href="/shops"
-                className="text-[15px] font-semibold text-gray-800 hover:text-[#eb1c24] transition-colors"
-              >
-                Become A Vendor
-              </Link>
+              
             </nav>
 
             {/* ── Right: Wishlist & Cart ── */}
@@ -694,13 +689,13 @@ export default function Navbar() {
             >
               Flash Deals & Blogs
             </Link>
-            <Link
+            {/* <Link
               href="/all-product-brand"
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
             >
               Brands
-            </Link>
+            </Link> */}
             <Link
               href="/about"
               onClick={() => setIsMobileMenuOpen(false)}

@@ -1,396 +1,608 @@
 "use client";
 
-import Image from "next/image";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { useGetTodaysDealsQuery } from "@/redux/featured/product/productApi";
-import { useGetAllCategoryQuery } from "@/redux/featured/category/categoryApi";
-import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { addToCart, selectCartItems } from "@/redux/featured/cart/cartSlice";
-import toast from 'react-hot-toast';
-import clsx from 'clsx';
-import { IProduct } from "@/types/product";
-import ProductCard from "@/components/product/ProductCard";
 import {
+  Flame,
   Search,
   SlidersHorizontal,
   ChevronDown,
-  FilterX,
-  ShoppingCart,
-  Star,
-  Flame,
+  X,
+  Clock,
+  Sparkles,
+  Zap,
+  Percent,
+  TrendingDown,
+  ShieldCheck,
+  Truck,
+  RotateCcw,
+  Award,
+  Home,
+  ChevronRight,
+  Filter,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useGetAllProductsQuery } from "@/redux/featured/product/productApi";
+import { useGetAllCategoryQuery } from "@/redux/featured/category/categoryApi";
+import ProductCard from "@/components/product/ProductCard";
+import type { IProduct } from "@/types/product";
 
-type DealCategory = string;
+type DealTab = "all" | "flash" | "mega" | "under300" | "under500";
+type SortOption = "discount" | "price_asc" | "price_desc" | "newest";
 
-type DealItem = {
-  id: string;
-  title: string;
-  category: DealCategory;
-  image: string;
-  price: number;
-  oldPrice: number;
-  createdAt: string;
-  rating?: number;
-  reviews?: number;
-  sold?: number;
-  badge?: "SALE" | "HOT" | "NEW";
-};
+export default function DealsPage() {
+  const { data: rawProducts, isLoading: isProductsLoading } =
+    useGetAllProductsQuery();
+  const { data: categories, isLoading: isCategoriesLoading } =
+    useGetAllCategoryQuery();
 
-const FALLBACK_DEALS: DealItem[] = [
-  {
-    id: "t1",
-    title: "Creamy Milk Tea",
-    category: "Beverages",
-    image: "/new-arrival-3.png",
-    price: 120,
-    oldPrice: 150,
-    createdAt: "2025-01-09T09:00:00Z",
-    rating: 4.6,
-    reviews: 120,
-    sold: 930,
-    badge: "SALE",
-  },
-  {
-    id: "t2",
-    title: "Cold Coffee Special",
-    category: "Beverages",
-    image: "/man-model.png",
-    price: 180,
-    oldPrice: 220,
-    createdAt: "2025-01-08T12:00:00Z",
-    rating: 4.5,
-    reviews: 96,
-    sold: 700,
-  },
-  {
-    id: "t3",
-    title: "Chocolate Waffle",
-    category: "Desserts",
-    image: "/new-arrival-1.png",
-    price: 250,
-    oldPrice: 300,
-    createdAt: "2025-01-09T03:00:00Z",
-    rating: 4.4,
-    reviews: 80,
-    sold: 450,
-    badge: "NEW",
-  },
-  {
-    id: "t4",
-    title: "Street Chicken Roll",
-    category: "Street Food",
-    image: "/mens.png",
-    price: 200,
-    oldPrice: 250,
-    createdAt: "2025-01-07T09:00:00Z",
-    rating: 4.3,
-    reviews: 61,
-    sold: 380,
-  },
-  {
-    id: "t5",
-    title: "Mixed Fruit Lassi",
-    category: "Beverages",
-    image: "/new-arrival-4.png",
-    price: 160,
-    oldPrice: 200,
-    createdAt: "2025-01-09T01:30:00Z",
-    rating: 4.5,
-    reviews: 140,
-    sold: 1020,
-    badge: "HOT",
-  },
-  {
-    id: "t6",
-    title: "Crispy Samosa",
-    category: "Snacks",
-    image: "/new-arrival-2.png",
-    price: 80,
-    oldPrice: 100,
-    createdAt: "2025-01-06T10:00:00Z",
-    rating: 4.6,
-    reviews: 75,
-    sold: 310,
-  },
-];
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [activeTab, setActiveTab] = useState<DealTab>("all");
+  const [minDiscount, setMinDiscount] = useState<number>(0);
+  const [sortBy, setSortBy] = useState<SortOption>("discount");
+  const [displayedCount, setDisplayedCount] = useState<number>(15);
 
-type Category = string;
+  // ─── Real-Time Countdown Timer (Resets each midnight) ─────────────────────
+  const [timeLeft, setTimeLeft] = useState({
+    hours: 12,
+    minutes: 30,
+    seconds: 45,
+  });
 
-function formatBDT(n: number) {
-  return `৳${Math.round(n)}`;
-}
-function discountPct(price: number, oldPrice: number) {
-  const pct = Math.round(((oldPrice - price) / oldPrice) * 100);
-  return Math.max(1, Math.min(90, pct));
-}
+  useEffect(() => {
+    const updateCountdown = () => {
+      const now = new Date();
+      const endOfDay = new Date();
+      endOfDay.setHours(23, 59, 59, 999);
+      const diff = Math.max(0, endOfDay.getTime() - now.getTime());
 
-// Helper functions
-const normalizeProduct = (p: IProduct, categoryName?: string): DealItem => {
-  const price = Number(p.productInfo?.salePrice || p.productInfo?.price || 0);
-  const oldPrice = Number(p.productInfo?.price || price * 1.3);
-  
-  return {
-    id: p._id,
-    title: p.description?.name || "Product",
-    category: categoryName || "General",
-    image: p.featuredImg || p.gallery?.[0] || "/mens.png",
-    price,
-    oldPrice,
-    createdAt: new Date().toISOString(),
-    rating: 4.5,
-    reviews: Math.floor(Math.random() * 100) + 20,
-    sold: Math.floor(Math.random() * 500) + 100,
-  };
-};
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
 
-export default function DealsMorePage() {
-  const dispatch = useAppDispatch();
-  const cartItems = useAppSelector(selectCartItems);
-  const [activeCat, setActiveCat] = useState<Category>("All");
-  const [sortBy, setSortBy] = useState<
-    "newest" | "discount" | "price_asc" | "price_desc"
-  >("newest");
-  const [q, setQ] = useState("");
-  const [minOff, setMinOff] = useState<0 | 10 | 20 | 30>(0);
+      setTimeLeft({ hours, minutes, seconds });
+    };
 
-  const [displayedItems, setDisplayedItems] = useState(10);
-  
-  const { data: todaysDeals, isLoading } = useGetTodaysDealsQuery();
-  const { data: categories } = useGetAllCategoryQuery();
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
-  const categoryMap = useMemo(() => {
-    if (!Array.isArray(categories)) return new Map();
-    const map = new Map();
-    categories.forEach((cat) => {
-      const id = cat._id || cat.id || cat.slug || 'unknown';
-      map.set(id, cat.name || cat.label || "Category");
-    });
-    return map;
-  }, [categories]);
-
-  const allCategories = useMemo(() => {
-    const cats = ["All"];
+  // ─── Extract & Normalize Category List ─────────────────────────────────────
+  const categoryList = useMemo(() => {
+    const list = ["All"];
     if (Array.isArray(categories)) {
-      cats.push(...categories.map((cat) => cat.name || cat.label || "Category"));
-    }
-    return cats;
-  }, [categories]);
-
-  const allDeals = useMemo(() => {
-    if (Array.isArray(todaysDeals) && todaysDeals.length > 0) {
-      return todaysDeals.map((p: IProduct) => {
-        const firstCategory = p.brandAndCategories?.categories?.[0];
-        const categoryName = firstCategory ? categoryMap.get(firstCategory.name) : undefined;
-        return normalizeProduct(p, categoryName);
+      categories.forEach((cat: any) => {
+        const name = cat?.name || cat?.label || cat?.title;
+        if (name && !list.includes(name)) {
+          list.push(name);
+        }
       });
     }
-    return FALLBACK_DEALS;
-  }, [todaysDeals, categoryMap]);
+    return list;
+  }, [categories]);
 
-  const totalItems = allDeals.length;
-  const hasNextPage = displayedItems < totalItems;
+  // ─── Normalize Products with Computed Deal Stats ───────────────────────────
+  const normalizedProducts = useMemo(() => {
+    if (!Array.isArray(rawProducts)) return [];
 
-  const filtered: DealItem[] = useMemo(() => {
-    let arr = allDeals.filter((p) =>
-      activeCat === "All" ? true : p.category === activeCat
-    );
+    return rawProducts.map((p: any) => {
+      const salePrice = Number(
+        p?.productInfo?.salePrice ||
+          p?.salePrice ||
+          p?.price ||
+          p?.productInfo?.price ||
+          0
+      );
+      const regularPrice = Number(
+        p?.productInfo?.price || p?.mrp || (salePrice > 0 ? salePrice * 1.25 : 0)
+      );
 
-    if (q.trim()) {
-      const t = q.toLowerCase();
-      arr = arr.filter((p) => p.title.toLowerCase().includes(t));
+      const hasDirectDiscount = regularPrice > salePrice && salePrice > 0;
+      const discountPct = hasDirectDiscount
+        ? Math.round(((regularPrice - salePrice) / regularPrice) * 100)
+        : 0;
+
+      const categoryName =
+        p?.brandAndCategories?.categories?.[0]?.name ||
+        p?.category?.name ||
+        p?.category ||
+        "General";
+
+      return {
+        ...p,
+        _computedSalePrice: salePrice,
+        _computedRegularPrice: regularPrice,
+        _computedDiscountPct: discountPct,
+        _computedCategoryName: String(categoryName),
+      };
+    });
+  }, [rawProducts]);
+
+  // ─── Filter & Sort Deals ───────────────────────────────────────────────────
+  const filteredDeals = useMemo(() => {
+    let list = [...normalizedProducts];
+
+    // 1. Search Query Filter
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter((p) => {
+        const name = (
+          p?.description?.name ||
+          p?.name ||
+          p?.title ||
+          ""
+        ).toLowerCase();
+        const cat = p._computedCategoryName.toLowerCase();
+        return name.includes(q) || cat.includes(q);
+      });
     }
 
-    if (minOff > 0) {
-      arr = arr.filter((p) => discountPct(p.price, p.oldPrice) >= minOff);
+    // 2. Category Filter
+    if (selectedCategory !== "All") {
+      list = list.filter((p) =>
+        p._computedCategoryName
+          .toLowerCase()
+          .includes(selectedCategory.toLowerCase())
+      );
     }
 
+    // 3. Deal Tab Filters
+    if (activeTab === "flash") {
+      list = list.filter(
+        (p) => p._computedDiscountPct >= 15 || p.isFlashDeal || p.flashDeal
+      );
+    } else if (activeTab === "mega") {
+      list = list.filter((p) => p._computedDiscountPct >= 20);
+    } else if (activeTab === "under300") {
+      list = list.filter((p) => p._computedSalePrice <= 300);
+    } else if (activeTab === "under500") {
+      list = list.filter((p) => p._computedSalePrice <= 500);
+    }
+
+    // 4. Minimum Discount Filter
+    if (minDiscount > 0) {
+      list = list.filter((p) => p._computedDiscountPct >= minDiscount);
+    }
+
+    // 5. Sorting
     switch (sortBy) {
+      case "discount":
+        list.sort((a, b) => b._computedDiscountPct - a._computedDiscountPct);
+        break;
       case "price_asc":
-        arr = arr.slice().sort((a, b) => a.price - b.price);
+        list.sort((a, b) => a._computedSalePrice - b._computedSalePrice);
         break;
       case "price_desc":
-        arr = arr.slice().sort((a, b) => b.price - a.price);
+        list.sort((a, b) => b._computedSalePrice - a._computedSalePrice);
         break;
-      case "discount":
-        arr = arr
-          .slice()
-          .sort(
-            (a, b) =>
-              discountPct(b.price, b.oldPrice) -
-              discountPct(a.price, a.oldPrice)
-          );
+      case "newest":
+        list.sort((a, b) => {
+          const tA = new Date(a.createdAt || 0).getTime();
+          const tB = new Date(b.createdAt || 0).getTime();
+          return tB - tA;
+        });
         break;
-      default: // newest
-        arr = arr
-          .slice()
-          .sort(
-            (a, b) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-          );
+      default:
+        break;
     }
 
-    return arr.slice(0, displayedItems);
-  }, [allDeals, activeCat, sortBy, q, minOff, displayedItems]);
+    return list;
+  }, [
+    normalizedProducts,
+    searchQuery,
+    selectedCategory,
+    activeTab,
+    minDiscount,
+    sortBy,
+  ]);
+
+  const displayedProducts = useMemo(() => {
+    return filteredDeals.slice(0, displayedCount);
+  }, [filteredDeals, displayedCount]);
+
+  const hasMore = displayedCount < filteredDeals.length;
+
+  const resetFilters = () => {
+    setSearchQuery("");
+    setSelectedCategory("All");
+    setActiveTab("all");
+    setMinDiscount(0);
+    setSortBy("discount");
+  };
+
+  const padZero = (n: number) => String(n).padStart(2, "0");
 
   return (
-    <main className="min-h-screen bg-white">
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#FFF3E9] via-white to-[#FFD7C4]" />
-        <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#1F2937] flex items-center gap-2">
-                <Flame className="w-7 h-7 text-[#795548]" />
-                More Deals
+    <div className="min-h-screen bg-slate-50/60 text-gray-900 pb-20 font-sans">
+      {/* ═══════════════════════════════════════════════════════════════
+          BREADCRUMB
+      ═══════════════════════════════════════════════════════════════ */}
+      <div className="bg-white border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+          <nav className="flex items-center gap-2 text-xs sm:text-sm text-gray-500 font-medium">
+            <Link
+              href="/"
+              className="flex items-center gap-1.5 hover:text-[#eb1c24] transition-colors"
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span>Home</span>
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+            <span className="text-gray-900 font-semibold">
+              Hot Deals & Special Offers
+            </span>
+          </nav>
+        </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          HERO BANNER WITH LIVE COUNTDOWN TIMER
+      ═══════════════════════════════════════════════════════════════ */}
+      <section className="relative bg-gradient-to-r from-red-600 via-[#eb1c24] to-red-700 text-white overflow-hidden py-10 sm:py-14">
+        {/* Glow ambient decorations */}
+        <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-black/15 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            {/* Left Header Title & Subtitle */}
+            <div className="max-w-xl space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold uppercase tracking-wider backdrop-blur-md">
+                <Flame className="w-4 h-4 text-amber-300 animate-pulse" />
+                <span>Limited Time Mega Savings</span>
+              </div>
+
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight drop-shadow-sm leading-tight">
+                Today&apos;s Hottest Deals
               </h1>
-              <p className="text-sm sm:text-base text-gray-600 mt-1">
-                Today’s fresh deals—sorted your way.
+
+              <p className="text-sm sm:text-base text-red-100 font-medium leading-relaxed">
+                Enjoy massive discounts, exclusive bundles, and super savings on your favorite teas, drinks, snacks, and daily groceries.
               </p>
             </div>
 
-            {/* Search */}
-            <div className="w-full md:w-[380px]">
-              <div className="flex items-center gap-2 rounded-xl border bg-white px-3 py-2 shadow-sm">
-                <Search className="w-5 h-5 text-gray-400" />
-                <input
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder="Search deals…"
-                  className="w-full bg-transparent outline-none text-sm"
-                />
-                {q && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setQ("")}
-                    className="text-gray-500"
-                  >
-                    <FilterX className="w-4 h-4" />
-                  </Button>
-                )}
+            {/* Right Live Deal Timer Card */}
+            <div className="bg-white/10 backdrop-blur-md p-5 sm:p-6 rounded-3xl border border-white/20 shadow-2xl flex flex-col sm:flex-row items-center gap-5">
+              <div className="text-center sm:text-left">
+                <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs font-bold uppercase tracking-wider text-red-200">
+                  <Clock className="w-4 h-4 text-amber-300" />
+                  <span>Daily Deals Expire In</span>
+                </div>
+                <div className="text-xs text-white/80 mt-0.5">
+                  Grab items before stock runs out!
+                </div>
               </div>
-            </div>
-          </div>
 
-          {/* Category chips */}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {allCategories.map((c) => (
-              <button
-                key={c}
-                onClick={() => setActiveCat(c)}
-                className={[
-                  "h-9 rounded-full border px-4 text-sm transition",
-                  activeCat === c
-                    ? "bg-[#795548] text-white border-[#795548]"
-                    : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50",
-                ].join(" ")}
-                aria-pressed={activeCat === c}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-
-          {/* Sort & Min Discount */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-gray-600 text-sm">
-              <SlidersHorizontal className="w-4 h-4" />
-              <span>
-                Showing <b>{Math.min(displayedItems, allDeals.length)}</b> of <b>{allDeals.length}</b> products
-              </span>
-
-              {/* Quick Min %OFF */}
-              <div className="ml-3 flex items-center gap-1">
-                {[0, 10, 20, 30].map((d) => (
-                  <button
-                    key={d}
-                    onClick={() => setMinOff(d as 0 | 10 | 20 | 30)}
-                    className={[
-                      "h-7 rounded-full border px-3 text-xs transition",
-                      minOff === d
-                        ? "bg-emerald-600 text-white border-emerald-600"
-                        : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50",
-                    ].join(" ")}
-                    aria-pressed={minOff === d}
-                  >
-                    {d === 0 ? "Any" : `≥ ${d}% OFF`}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-gray-600">Sort by:</span>
-              <div className="relative">
-                <select
-                  value={sortBy}
-                  onChange={(e) =>
-                    setSortBy(
-                      (e.target as HTMLSelectElement).value as
-                        | "newest"
-                        | "discount"
-                        | "price_asc"
-                        | "price_desc"
-                    )
-                  }
-                  className="appearance-none rounded-md border border-gray-200 bg-white pl-3 pr-8 py-2 text-sm"
-                >
-                  <option value="newest">Newest</option>
-                  <option value="discount">Biggest Discount</option>
-                  <option value="price_asc">Price: Low to High</option>
-                  <option value="price_desc">Price: High to Low</option>
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              {/* Countdown Numbers */}
+              <div className="flex items-center gap-2">
+                <div className="flex flex-col items-center bg-white text-gray-900 px-3 py-2 rounded-2xl min-w-[56px] shadow-md">
+                  <span className="text-xl sm:text-2xl font-black font-mono leading-none text-[#eb1c24]">
+                    {padZero(timeLeft.hours)}
+                  </span>
+                  <span className="text-[10px] uppercase font-bold text-gray-400 mt-1">
+                    Hours
+                  </span>
+                </div>
+                <span className="text-xl font-bold text-white">:</span>
+                <div className="flex flex-col items-center bg-white text-gray-900 px-3 py-2 rounded-2xl min-w-[56px] shadow-md">
+                  <span className="text-xl sm:text-2xl font-black font-mono leading-none text-[#eb1c24]">
+                    {padZero(timeLeft.minutes)}
+                  </span>
+                  <span className="text-[10px] uppercase font-bold text-gray-400 mt-1">
+                    Mins
+                  </span>
+                </div>
+                <span className="text-xl font-bold text-white">:</span>
+                <div className="flex flex-col items-center bg-white text-gray-900 px-3 py-2 rounded-2xl min-w-[56px] shadow-md">
+                  <span className="text-xl sm:text-2xl font-black font-mono leading-none text-[#eb1c24]">
+                    {padZero(timeLeft.seconds)}
+                  </span>
+                  <span className="text-[10px] uppercase font-bold text-gray-400 mt-1">
+                    Secs
+                  </span>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Grid */}
-      <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {isLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-            {Array.from({ length: 10 }).map((_, i) => (
-              <div key={i} className="rounded-xl border bg-white p-3 animate-pulse h-[320px]" />
-            ))}
+      {/* ═══════════════════════════════════════════════════════════════
+          INTERACTIVE FILTERS, TABS & CONTROLS BAR
+      ═══════════════════════════════════════════════════════════════ */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20">
+        <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-xl border border-gray-200/90 space-y-4">
+          {/* Top Row: Deal Type Tabs & Search */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            {/* Deal Tabs */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+              <button
+                onClick={() => setActiveTab("all")}
+                className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                  activeTab === "all"
+                    ? "bg-[#eb1c24] text-white shadow-md shadow-red-500/20"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>All Deals</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab("flash")}
+                className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                  activeTab === "flash"
+                    ? "bg-[#eb1c24] text-white shadow-md shadow-red-500/20"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                <span>Flash Deals</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab("mega")}
+                className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                  activeTab === "mega"
+                    ? "bg-[#eb1c24] text-white shadow-md shadow-red-500/20"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                <Percent className="w-3.5 h-3.5" />
+                <span>Mega Discounts (≥20%)</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab("under300")}
+                className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                  activeTab === "under300"
+                    ? "bg-[#eb1c24] text-white shadow-md shadow-red-500/20"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                <TrendingDown className="w-3.5 h-3.5" />
+                <span>Under ৳300</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab("under500")}
+                className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                  activeTab === "under500"
+                    ? "bg-[#eb1c24] text-white shadow-md shadow-red-500/20"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                }`}
+              >
+                <TrendingDown className="w-3.5 h-3.5" />
+                <span>Under ৳500</span>
+              </button>
+            </div>
+
+            {/* Keyword Search Input */}
+            <div className="relative w-full lg:w-72 shrink-0">
+              <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search deals & products..."
+                className="w-full bg-gray-50 text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 pl-10 pr-9 py-2.5 rounded-2xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#eb1c24]/20 focus:border-[#eb1c24]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
-        ) : filtered.length === 0 ? (
-          <div className="py-16 text-center text-gray-500">No deals found.</div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
-            {filtered.map((p: DealItem) => {
-              const transformedProduct = {
-                _id: p.id,
-                name: p.title,
-                image: p.image,
-                price: p.price,
-                mrp: p.oldPrice,
-                label: p.category,
-              };
+
+          {/* Middle Row: Category Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none border-t border-gray-100 pt-3">
+            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
+              <Filter className="w-3.5 h-3.5" />
+              Category:
+            </span>
+            {categoryList.map((cat) => {
+              const isSelected = selectedCategory === cat;
               return (
-                <ProductCard key={p.id} product={transformedProduct} />
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                    isSelected
+                      ? "bg-gray-900 text-white shadow-sm"
+                      : "bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200/80"
+                  }`}
+                >
+                  {cat}
+                </button>
               );
             })}
           </div>
-        )}
-        
-        {/* Load More Button */}
-        {hasNextPage && (
-          <div className="flex justify-center mt-8">
+
+          {/* Bottom Row: Min Discount Filter & Sorting */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-3 text-xs">
+            {/* Quick %OFF Pills */}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="font-semibold text-gray-500 mr-1">Discount:</span>
+              {[0, 10, 20, 30, 40].map((d) => (
+                <button
+                  key={d}
+                  onClick={() => setMinDiscount(d)}
+                  className={`px-3 py-1 rounded-lg font-bold transition-all ${
+                    minDiscount === d
+                      ? "bg-emerald-600 text-white shadow-sm"
+                      : "bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200/80"
+                  }`}
+                >
+                  {d === 0 ? "Any Discount" : `≥ ${d}% OFF`}
+                </button>
+              ))}
+            </div>
+
+            {/* Results Count & Sort Dropdown */}
+            <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+              <span className="text-gray-500 font-medium">
+                Showing <strong className="text-gray-900 font-bold">{displayedProducts.length}</strong> of{" "}
+                <strong className="text-gray-900 font-bold">{filteredDeals.length}</strong> deals
+              </span>
+
+              <div className="flex items-center gap-1.5">
+                <span className="text-gray-500 font-medium">Sort:</span>
+                <div className="relative">
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as SortOption)}
+                    className="appearance-none bg-gray-50 border border-gray-200 text-gray-900 text-xs font-semibold rounded-xl pl-3 pr-8 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#eb1c24]/20 cursor-pointer"
+                  >
+                    <option value="discount">Biggest Discount</option>
+                    <option value="price_asc">Price: Low to High</option>
+                    <option value="price_desc">Price: High to Low</option>
+                    <option value="newest">Newest First</option>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          MAIN PRODUCT DEALS GRID (100% Responsive, 2 cols on mobile)
+      ═══════════════════════════════════════════════════════════════ */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        {isProductsLoading || isCategoriesLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div
+                key={i}
+                className="bg-white rounded-2xl border border-gray-200/80 p-3 h-[280px] sm:h-[340px] animate-pulse"
+              />
+            ))}
+          </div>
+        ) : filteredDeals.length === 0 ? (
+          <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-300 p-8">
+            <div className="w-16 h-16 bg-red-50 text-[#eb1c24] rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <Flame className="w-8 h-8" />
+            </div>
+            <h3 className="text-lg sm:text-xl font-bold text-gray-900">
+              No matching deals found
+            </h3>
+            <p className="text-xs sm:text-sm text-gray-500 max-w-md mx-auto mt-1">
+              We couldn&apos;t find any promotional deals matching your selected criteria. Try resetting filters to explore all available offers.
+            </p>
             <Button
-              onClick={() => setDisplayedItems(prev => prev + 10)}
-              className="px-8 py-2 bg-[#795548] hover:bg-[#6d4c41] text-white"
+              onClick={resetFilters}
+              className="mt-5 bg-[#eb1c24] hover:bg-red-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-md"
             >
-              Load More Products
+              Reset All Filters
             </Button>
           </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5">
+              {displayedProducts.map((product) => (
+                <ProductCard key={product._id || product.id} product={product} />
+              ))}
+            </div>
+
+            {/* Load More Pagination Button */}
+            {hasMore && (
+              <div className="flex flex-col items-center justify-center mt-12 gap-2">
+                <Button
+                  onClick={() => setDisplayedCount((prev) => prev + 15)}
+                  className="bg-[#eb1c24] hover:bg-red-700 text-white font-bold text-xs sm:text-sm px-8 py-3 rounded-2xl shadow-lg transition-all"
+                >
+                  Load More Deals ({filteredDeals.length - displayedProducts.length} remaining)
+                </Button>
+                <span className="text-[11px] text-gray-400">
+                  Showing {displayedProducts.length} of {filteredDeals.length} deals
+                </span>
+              </div>
+            )}
+          </>
         )}
       </section>
-    </main>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          DEAL ASSURANCE TRUST PILLARS
+      ═══════════════════════════════════════════════════════════════ */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 sm:mt-24">
+        <div className="bg-white rounded-3xl border border-gray-200/90 p-6 sm:p-10 shadow-sm">
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <span className="text-xs font-bold text-[#eb1c24] uppercase tracking-widest">
+              MILKO ASSURANCE
+            </span>
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-gray-900 mt-1">
+              Why Shop Our Daily Deals?
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-red-50 text-[#eb1c24] flex items-center justify-center shrink-0">
+                <Percent className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-gray-900">
+                  Genuine Discounts
+                </h4>
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                  Real price drops and verified percentage savings on authentic products.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <Truck className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-gray-900">
+                  Fast Doorstep Delivery
+                </h4>
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                  Express 30-45 min local delivery to keep your orders fresh and crisp.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-gray-900">
+                  100% Quality Guaranteed
+                </h4>
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                  Carefully packed, hygienic ingredients with fresh expiration dates.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <RotateCcw className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-gray-900">
+                  7-Day Return Policy
+                </h4>
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                  Hassle-free replacement or refund for damaged or incorrect deliveries.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }
