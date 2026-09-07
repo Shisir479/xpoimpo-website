@@ -128,7 +128,7 @@ export default function FeaturedProductCards({
       {/* Header Row: Left Title & Right 'View all' + Slider Controls */}
       <div className="flex items-center justify-between mb-4 px-1">
         {/* Left Side: Title */}
-        <h2 className="font-bold text-xl sm:text-2xl text-red-500 tracking-tight">
+        <h2 className="font-bold text-xl sm:text-2xl  tracking-tight">
           Featured Products
         </h2>
 

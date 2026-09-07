@@ -7,6 +7,7 @@ import FlashDeals from "@/components/home/FlashDeals";
 import DualPromoBanner from "@/components/home/DualPromoBanner";
 import NewArrivalsAndBestSeller from "@/components/home/NewArrivalsAndBestSeller";
 import FeaturedProductCards from "@/components/home/FeaturedProductCards";
+import CurvedCollectionBanner from "@/components/home/CurvedCollectionBanner";
 import MobileBottomNav from "@/components/home/MobileBottomNav";
 import {
   useGetAllProductsLimitedQuery,
@@ -71,6 +72,11 @@ export default function ClientHome({
         {/* FLASH DEALS SECTION */}
         <section className="mt-8">
           <FlashDeals ssrProducts={allProducts} />
+        </section>
+
+        {/* CURVED COLLECTION DEAL OF THE WEEK BANNER */}
+        <section className="mt-8">
+          <CurvedCollectionBanner />
         </section>
 
         {/* OUR PRODUCTS */}
