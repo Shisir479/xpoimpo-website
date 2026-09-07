@@ -722,13 +722,13 @@ export default function Navbar() {
             >
               Contact
             </Link>
-            <Link
+            {/* <Link
               href="/shops"
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
             >
               Become A Vendor
-            </Link>
+            </Link> */}
           </div>
 
           {/* Categories */}
