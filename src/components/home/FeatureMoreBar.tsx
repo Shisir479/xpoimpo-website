@@ -27,7 +27,7 @@ export default function FeatureMoreBar({
         {left.href ? (
           <Link
             href={left.href}
-            className="font-bold text-xl sm:text-2xl text-gray-900 hover:text-[#a855f7] transition-colors"
+            className="font-bold text-xl sm:text-2xl text-gray-900 hover:text-text-red transition-colors"
           >
             {left.label}
           </Link>

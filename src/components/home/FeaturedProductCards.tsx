@@ -128,7 +128,7 @@ export default function FeaturedProductCards({
       {/* Header Row: Left Title & Right 'View all' + Slider Controls */}
       <div className="flex items-center justify-between mb-4 px-1">
         {/* Left Side: Title */}
-        <h2 className="font-bold text-xl sm:text-2xl text-[#1f2937] tracking-tight">
+        <h2 className="font-bold text-xl sm:text-2xl text-red-500 tracking-tight">
           Featured Products
         </h2>
 
@@ -136,7 +136,7 @@ export default function FeaturedProductCards({
         <div className="flex items-center gap-3">
           <Link
             href="/product-listing"
-            className="text-sm font-semibold text-gray-500 hover:text-[#a855f7] transition-colors"
+            className="text-sm font-semibold text-gray-500 hover:text-red-500 transition-colors"
           >
             View all
           </Link>
