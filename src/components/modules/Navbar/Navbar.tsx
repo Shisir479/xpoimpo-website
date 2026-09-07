@@ -432,14 +432,7 @@ export default function Navbar() {
               </div>
 
               {/* Blogs */}
-              <Link
-                href="/deals"
-                className={`text-[15px] font-semibold transition-colors ${
-                  pathname === "/deals" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
-                }`}
-              >
-                Blogs
-              </Link>
+              
 
               {/* About */}
               <Link
@@ -722,13 +715,7 @@ export default function Navbar() {
             >
               Contact
             </Link>
-            {/* <Link
-              href="/shops"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
-            >
-              Become A Vendor
-            </Link> */}
+            
           </div>
 
           {/* Categories */}
