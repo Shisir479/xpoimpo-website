@@ -1,10 +1,21 @@
 "use client";
 
-import type React from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import Link from "next/link";
+import {
+  FileText,
+  Home,
+  ChevronRight,
+  Send,
+  HelpCircle,
+  CheckCircle2,
+  ShieldCheck,
+  AlertCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState, useEffect } from "react";
 import { useGetAllTermsQuery } from "@/redux/featured/terms/termsApi";
+import toast from "react-hot-toast";
 
 type Section = {
   _id: string;
@@ -17,142 +28,218 @@ type Section = {
 
 export default function TermsAndConditions() {
   const { data: termsData, error, isLoading } = useGetAllTermsQuery();
-  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
 
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitMessage, setSubmitMessage] = useState("");
 
-  // ✅ console log data
+  const sections: Section[] = useMemo(() => {
+    if (Array.isArray(termsData)) return termsData;
+    return [];
+  }, [termsData]);
+
+  // Auto-select first section
   useEffect(() => {
-    if (termsData && Array.isArray(termsData) && termsData.length > 0 && !activeSection) {
-      setActiveSection(termsData[0]._id); // প্রথম section auto select
+    if (sections.length > 0 && !activeSectionId) {
+      setActiveSectionId(sections[0]._id);
     }
+  }, [sections, activeSectionId]);
 
-  }, [termsData, error, activeSection]);
-
-  const handleSectionClick = (id: string) => setActiveSection(id);
+  const activeSection = useMemo(() => {
+    if (!sections.length) return null;
+    return sections.find((sec) => sec._id === activeSectionId) || sections[0];
+  }, [sections, activeSectionId]);
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !email.includes("@")) {
-      setSubmitMessage("Please enter a valid email address");
+      toast.error("Please enter a valid email address");
       return;
     }
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 800));
     setIsSubmitting(false);
-    setSubmitMessage("Thank you! We'll get back to you soon.");
+    toast.success("Thank you! We'll get back to you soon.");
     setEmail("");
   };
 
-  useEffect(() => {
-    if (submitMessage) {
-      const timer = setTimeout(() => setSubmitMessage(""), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [submitMessage]);
-
-  if (isLoading) return <p className="text-center py-8">Loading terms...</p>;
-  if (error) return <p className="text-center text-red-600 py-8">Failed to load terms.</p>;
-
-  const sections: Section[] = Array.isArray(termsData) ? termsData : [];
-
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      <div className="flex-1 flex flex-col max-w-6xl mx-auto w-full">
-        {/* Header */}
-        <div className="text-center py-8 px-4 sm:px-6">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-gray-900 mb-2">
-            Terms and Conditions
-          </h1>
-          <p className="text-gray-600 text-sm sm:text-base">
-            By using our site, you agree to comply with and be bound by these Terms and Conditions.
-            <br className="hidden sm:block" />
-            If you do not agree, please do not use our website.
-          </p>
-        </div>
-
-        {/* Sidebar + Main Content */}
-        <div className="flex flex-1 flex-col lg:flex-row gap-6 lg:gap-12 px-4 sm:px-6">
-          {/* Sidebar */}
-          <div className="w-full lg:w-64 flex-shrink-0">
-            <nav className="flex lg:flex-col gap-3 overflow-x-auto lg:overflow-x-visible pb-1">
-              {sections.map((section) => {
-                const active = activeSection === section._id;
-                return (
-                  <button
-                    key={section._id}
-                    onClick={() => handleSectionClick(section._id)}
-                    title={section.name}
-                    aria-current={active ? "page" : undefined}
-                    className={[
-                      "block w-auto lg:w-full flex-shrink-0 text-left px-5 py-3 text-sm sm:text-base rounded-full transition-all duration-200 border truncate",
-                      active
-                        ? "font-medium text-white bg-black border-black shadow-sm"
-                        : "text-gray-700 bg-white/60 border-gray-200 hover:bg-black hover:text-white hover:border-black",
-                      "focus:outline-none focus:ring-2 focus:ring-black/30",
-                    ].join(" ")}
-                  >
-                    {section.name}
-                  </button>
-                );
-              })}
-            </nav>
+    <div className="min-h-screen bg-[#fdfdfd] pb-16">
+      {/* ═══════════════════════════════════════════════════════════════
+          BREADCRUMB & PAGE HEADER
+      ═══════════════════════════════════════════════════════════════ */}
+      <div className="bg-white border-b border-gray-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          {/* Breadcrumb */}
+          <div className="flex items-center gap-2 text-xs text-gray-500 mb-3">
+            <Link href="/" className="flex items-center gap-1 hover:text-[#eb1c24] transition-colors">
+              <Home className="w-3.5 h-3.5" />
+              <span>Home</span>
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+            <span className="font-semibold text-gray-800">Terms & Conditions</span>
           </div>
 
-          {/* Main Content */}
-          <div className="flex-1 flex flex-col min-h-[500px] lg:min-h-0">
-            <div className="flex-1 bg-white rounded-2xl sm:rounded-3xl border border-gray-200 p-6 sm:p-8 overflow-auto transition-all duration-300">
-              {activeSection ? (
-                <>
-                  <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-4 sm:mb-6">
-                    {sections.find((sec) => sec._id === activeSection)?.name}
-                  </h2>
-                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                    {sections.find((sec) => sec._id === activeSection)?.description}
-                  </p>
-                </>
-              ) : (
-                <p className="text-gray-600">Select a section to view details.</p>
-              )}
+          {/* Title & Subtitle */}
+          <div className="max-w-3xl">
+            <div className="flex items-center gap-2.5 mb-2">
+              <div className="p-2 bg-red-50 text-[#eb1c24] rounded-lg">
+                <FileText className="w-6 h-6" />
+              </div>
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-gray-900 tracking-tight font-sans">
+                Terms & Conditions
+              </h1>
             </div>
+            <p className="text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed">
+              Please review the terms that govern your use of Milko Mart. By accessing or using our website and services, you acknowledge and agree to these terms.
+            </p>
           </div>
         </div>
+      </div>
 
-        {/* Bottom Email Section */}
-        <div className="mt-12 sm:mt-16 mx-auto text-center flex flex-col items-center w-full max-w-[439px] h-[314.4px] gap-[15.4px] pt-12 pr-8 pb-8 pl-8 rounded-[16px] opacity-100 rotate-0 bg-white/70 border border-gray-200 backdrop-blur">
-          <h2 className="text-lg sm:text-xl font-medium text-gray-900">
-            Have any other questions?
-          </h2>
-          <p className="text-sm sm:text-base text-gray-600">
-            Feel free to reach out to us for any questions or concerns.
-          </p>
+      {/* ═══════════════════════════════════════════════════════════════
+          MAIN CONTENT AREA (Sidebar Navigation + Policy Reader)
+      ═══════════════════════════════════════════════════════════════ */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        {isLoading ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start animate-pulse">
+            <div className="lg:col-span-4 bg-white p-5 rounded-xl border border-gray-200 h-64" />
+            <div className="lg:col-span-8 bg-white p-8 rounded-xl border border-gray-200 h-96" />
+          </div>
+        ) : error ? (
+          <div className="bg-white rounded-xl border border-red-100 p-8 text-center max-w-lg mx-auto space-y-3">
+            <AlertCircle className="w-10 h-10 text-red-500 mx-auto" />
+            <h3 className="text-base font-bold text-gray-900">Failed to load Terms and Conditions</h3>
+            <p className="text-xs text-gray-500">Please check your internet connection and try again.</p>
+          </div>
+        ) : sections.length === 0 ? (
+          <div className="bg-white rounded-xl border border-gray-200 p-12 text-center max-w-lg mx-auto space-y-2">
+            <ShieldCheck className="w-10 h-10 text-gray-400 mx-auto" />
+            <h3 className="text-base font-bold text-gray-900">No Terms Available</h3>
+            <p className="text-xs text-gray-500">The terms and conditions will be updated shortly.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            {/* ── LEFT NAVIGATION SIDEBAR (4 Columns) ── */}
+            <aside className="lg:col-span-4 bg-white rounded-xl border border-gray-200/90 p-4 shadow-2xs sticky top-24">
+              <div className="border-b border-gray-100 pb-3 mb-3">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 px-2">
+                  Table of Contents
+                </h3>
+              </div>
 
-          {/* form */}
-          <form onSubmit={handleEmailSubmit} className="w-full mt-auto flex flex-col justify-center">
+              {/* Navigation Links */}
+              <nav className="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-x-visible pb-2 lg:pb-0 no-scrollbar">
+                {sections.map((sec, idx) => {
+                  const isActive = activeSection?._id === sec._id;
+
+                  return (
+                    <button
+                      key={sec._id}
+                      onClick={() => setActiveSectionId(sec._id)}
+                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left text-xs sm:text-sm font-semibold transition-all duration-200 shrink-0 lg:shrink cursor-pointer w-auto lg:w-full ${
+                        isActive
+                          ? "bg-[#eb1c24] text-white shadow-xs font-bold"
+                          : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+                      }`}
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                          isActive
+                            ? "bg-white/20 text-white"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                      <span className="truncate">{sec.name}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </aside>
+
+            {/* ── RIGHT POLICY DETAIL CONTENT (8 Columns) ── */}
+            <main className="lg:col-span-8 bg-white rounded-xl border border-gray-200/90 p-6 sm:p-8 lg:p-10 shadow-2xs">
+              {activeSection ? (
+                <div className="space-y-6">
+                  {/* Section Title & Tag */}
+                  <div className="border-b border-gray-100 pb-4">
+                    <span className="text-xs font-bold text-[#eb1c24] tracking-wide uppercase">
+                      Section {sections.findIndex((s) => s._id === activeSection._id) + 1} of {sections.length}
+                    </span>
+                    <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight mt-1 font-sans">
+                      {activeSection.name}
+                    </h2>
+                  </div>
+
+                  {/* Section Description / Body Text */}
+                  <div className="text-xs sm:text-sm md:text-base text-gray-700 leading-relaxed whitespace-pre-line space-y-4">
+                    {activeSection.description}
+                  </div>
+
+                  {/* Trust Footer inside card */}
+                  <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+                    <span className="flex items-center gap-1.5 font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Official Milko Mart Policy
+                    </span>
+                    <span>Last updated: {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">Select a section from the left to view details.</p>
+              )}
+            </main>
+
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════════════════════════════════
+            BOTTOM CONTACT & INQUIRY CARD
+        ═══════════════════════════════════════════════════════════════ */}
+        <div className="mt-12 bg-white rounded-2xl border border-gray-200/90 p-6 sm:p-8 md:p-10 max-w-2xl mx-auto text-center shadow-xs space-y-4">
+          <div className="w-12 h-12 rounded-full bg-red-50 text-[#eb1c24] flex items-center justify-center mx-auto">
+            <HelpCircle className="w-6 h-6" />
+          </div>
+
+          <div className="space-y-1">
+            <h3 className="text-lg sm:text-xl font-bold text-gray-900 font-sans">
+              Have any other questions or concerns?
+            </h3>
+            <p className="text-xs sm:text-sm text-gray-600 max-w-md mx-auto">
+              Feel free to reach out to our legal and support team. We&apos;ll get back to you promptly.
+            </p>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleEmailSubmit} className="flex flex-col sm:flex-row items-center gap-2.5 max-w-md mx-auto pt-2">
             <Input
               type="email"
-              placeholder="Enter your Email"
+              placeholder="Enter your email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="flex-1 bg-gray-100 border-gray-200 text-sm sm:text-base transition-all duration-200 focus:bg-white rounded-full focus:border-black focus:ring-2 focus:ring-black/15 mb-3"
+              className="flex-1 bg-gray-50 border-gray-300 text-xs sm:text-sm h-11 rounded-lg focus:border-[#eb1c24] focus:ring-[#eb1c24]"
+              required
             />
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-full bg-black hover:bg-black text-white px-6 py-3 text-sm sm:text-base font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus:ring-2 focus:ring-black/30 mb-2"
+              className="w-full sm:w-auto h-11 px-6 bg-[#eb1c24] hover:bg-[#d0171f] text-white text-xs sm:text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm"
             >
-              {isSubmitting ? "SENDING..." : "SEND"}
+              {isSubmitting ? (
+                "Sending..."
+              ) : (
+                <>
+                  <span>Send</span>
+                  <Send className="w-3.5 h-3.5" />
+                </>
+              )}
             </Button>
           </form>
-
-          {submitMessage && (
-            <p className={`text-sm sm:text-base transition-all duration-300 ${submitMessage.includes("Thank you") ? "text-green-600" : "text-red-600"}`}>
-              {submitMessage}
-            </p>
-          )}
         </div>
+
       </div>
     </div>
   );
