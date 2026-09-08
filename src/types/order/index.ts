@@ -1,12 +1,14 @@
-// src/types/order.ts
+// src/types/order/index.ts
 
 export type OrderStatus =
   | "pending"
   | "processing"
+  | "shipped"
   | "at-local-facility"
   | "out-for-delivery"
-  | "cancelled"
-  | "completed";
+  | "completed"
+  | "delivered"
+  | "cancelled";
 
 export type ShippingType = "amount" | "percentage" | "free";
 
@@ -23,19 +25,53 @@ export interface LineTotals {
   total: number;
 }
 
-export interface OrderLine {
-  orderBy: string; // user id
-  shopInfo: string; // shop id
-  productInfo: string; // product id
-  trackingNumber: string; // required
-  status: OrderStatus;
-  isCancelled: boolean;
-  quantity: number;
-  totalAmount: LineTotals;
-  streetAddress?: string;
+export interface SubProduct {
+  product?: string | {
+    _id?: string;
+    featuredImg?: string;
+    gallery?: string[];
+    name?: string;
+    description?: { name?: string; description?: string };
+    productInfo?: { price?: number; salePrice?: number };
+  };
+  shop?: string;
+  name?: string;
+  sku?: string;
+  price?: number;
+  salePrice?: number;
+  retailPrice?: number;
+  wholeSalePrice?: number;
+  quantity?: number;
+  variant?: string;
+  subtotal?: number;
 }
 
-// NOTE: API থেকে কখনও object, কখনও array আসতে পারে
+export interface PopulatedProductInfo {
+  _id?: string;
+  featuredImg?: string;
+  gallery?: string[];
+  name?: string;
+  description?: { name?: string; description?: string };
+  productInfo?: { price?: number; salePrice?: number };
+}
+
+export interface OrderLine {
+  _id?: string;
+  orderBy?: string; // user id
+  shopInfo?: string; // shop id
+  productInfo?: string | PopulatedProductInfo; // product id or object
+  trackingNumber?: string;
+  status?: OrderStatus | string;
+  isCancelled?: boolean;
+  quantity?: number;
+  selectedPrice?: number;
+  totalAmount?: LineTotals;
+  streetAddress?: string;
+  products?: SubProduct[];
+  commission?: any;
+}
+
+// NOTE: API may return single object or array
 export type OrderInfo = OrderLine | OrderLine[];
 
 export interface CustomerInfo {
@@ -51,7 +87,6 @@ export interface CustomerInfo {
 
 export type CashOn = "cash-on";
 
-// optional structure for card payments
 export interface PaymentInfo {
   method?: string;
   cardNumber?: string;
@@ -62,11 +97,24 @@ export interface PaymentInfo {
 
 export interface IOrder {
   _id: string;
+  trackingNumber?: string;
+  status?: OrderStatus | string;
+  orderBy?: string | {
+    _id: string;
+    name?: string;
+    email?: string;
+    phone?: string;
+    avatar?: string;
+  };
+  userRole?: string;
+  isCancelled?: boolean;
+  totalQuantity?: number;
   orderInfo: OrderInfo;
-  customerInfo?: CustomerInfo | string; // কখনও string হতে পারে
-  paymentInfo?: PaymentInfo | CashOn;
-  // কখনও number (top-level total), কখনও full object আসে
+  customerInfo?: CustomerInfo | string;
+  paymentInfo?: PaymentInfo | CashOn | string;
+  paymentStatus?: string;
   totalAmount: number | LineTotals;
+  orderNote?: string;
   createdAt: string;
   updatedAt?: string;
 }
@@ -78,8 +126,9 @@ export interface IOrdersState {
 
 /** ---------- Client → create payload ---------- */
 export interface CreateOrderInput {
-  orderInfo: OrderLine[]; // client সবসময় array পাঠাবে
-  customerInfo: CustomerInfo; // create করার সময় object দিন, string নয়
-  paymentInfo?: PaymentInfo | CashOn; // "cash-on" বা কার্ড অবজেক্ট
-  totalAmount: number; // client থেকে top-level number
+  orderInfo: OrderLine[];
+  customerInfo: CustomerInfo;
+  paymentInfo?: PaymentInfo | CashOn | string;
+  totalAmount: number;
 }
+

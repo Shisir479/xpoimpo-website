@@ -208,7 +208,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard/order" className="text-gray-400 hover:text-[#eb1c24] hover:translate-x-1 transition-all inline-block">
+                <Link href="/track-order" className="text-gray-400 hover:text-[#eb1c24] hover:translate-x-1 transition-all inline-block">
                   Order Tracking
                 </Link>
               </li>

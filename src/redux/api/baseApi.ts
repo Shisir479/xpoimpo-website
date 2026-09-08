@@ -7,13 +7,15 @@ export const baseApi = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: baseURL,
     credentials: "include",
-    prepareHeaders: (headers) => {
-      if (typeof window !== "undefined") {
-        const token =
+    prepareHeaders: (headers, { getState }) => {
+      const state = getState() as any;
+      let token = state?.auth?.token;
+      if (!token && typeof window !== "undefined") {
+        token =
           localStorage.getItem("token") || sessionStorage.getItem("token");
-        if (token) {
-          headers.set("authorization", `Bearer ${token}`);
-        }
+      }
+      if (token) {
+        headers.set("authorization", `Bearer ${token}`);
       }
       return headers;
     },

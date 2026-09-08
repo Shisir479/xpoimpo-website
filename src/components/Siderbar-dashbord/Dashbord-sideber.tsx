@@ -12,6 +12,7 @@ import {
   CreditCard,
   MapPin,
   Lock,
+  Truck,
   LucideIcon,
 } from "lucide-react";
 
@@ -28,6 +29,7 @@ interface SidebarItem {
 const sidebarItems: SidebarItem[] = [
   { icon: User, label: "Profile", path: "/dashboard/profile" },
   { icon: Package, label: "Orders", path: "/dashboard/orders" },
+  { icon: Truck, label: "Track Order", path: "/track-order" },
   { icon: BarChart3, label: "Dashboard", path: "/dashboard/user-dashboard" },
   { icon: Heart, label: "Wishlist", path: "/dashboard/wishlistItems" },
   {

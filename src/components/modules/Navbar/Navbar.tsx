@@ -17,6 +17,7 @@ import {
   Tag,
   Package,
   LayoutDashboard,
+  Truck,
 } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
 
@@ -267,8 +268,16 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Right: Fresh Guarantee */}
-            <div className="flex items-center gap-2 text-[10px] sm:text-xs text-gray-500 shrink-0">
+            {/* Right: Track Order & Fresh Guarantee */}
+            <div className="flex items-center gap-3 text-[10px] sm:text-xs text-gray-500 shrink-0">
+              <Link
+                href="/track-order"
+                className="flex items-center gap-1 text-gray-600 hover:text-[#eb1c24] font-medium transition-colors"
+              >
+                <Truck className="w-3.5 h-3.5 text-[#eb1c24]" />
+                <span>Track Order</span>
+              </Link>
+              <span className="hidden sm:inline text-gray-300">|</span>
               <span className="bg-red-50 text-[#eb1c24] px-2 py-0.5 rounded-full font-semibold sm:bg-transparent sm:text-gray-500 sm:font-normal sm:p-0">
                 Fresh & Quality Guaranteed
               </span>
@@ -535,6 +544,14 @@ export default function Navbar() {
                           My Orders
                         </Link>
                         <Link
+                          href="/track-order"
+                          onClick={() => setIsTier2UserDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                        >
+                          <Truck className="w-3.5 h-3.5 text-gray-500" />
+                          Track Order
+                        </Link>
+                        <Link
                           href="/dashboard/wishlistItems"
                           onClick={() => setIsTier2UserDropdownOpen(false)}
                           className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
@@ -786,6 +803,13 @@ export default function Navbar() {
             >
               Brands
             </Link> */}
+            <Link
+              href="/track-order"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
+            >
+              Track Order
+            </Link>
             <Link
               href="/about"
               onClick={() => setIsMobileMenuOpen(false)}

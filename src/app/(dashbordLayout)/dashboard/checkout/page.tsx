@@ -31,6 +31,7 @@ import {
   Check,
   X,
   Lock,
+  Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,6 +55,9 @@ import {
   trackRemoveFromCart,
 } from "@/utils/gtm";
 
+import { useSession } from "next-auth/react";
+import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
+
 type Coupon = TCoupon;
 
 const num = (v: unknown, d = 0): number => {
@@ -70,6 +74,8 @@ const makeTracking = (): string => {
 };
 
 export default function CheckoutPage() {
+  const { data: session } = useSession();
+  const currentUser = useAppSelector(selectCurrentUser);
   const cartItems = useAppSelector(selectCartItems);
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -96,6 +102,17 @@ export default function CheckoutPage() {
     orderNote: "",
     country: "Bangladesh",
   });
+
+  useEffect(() => {
+    const u = session?.user || currentUser;
+    if (u) {
+      setFormData((prev) => ({
+        ...prev,
+        fullName: prev.fullName || u.name || "",
+        email: prev.email || u.email || "",
+      }));
+    }
+  }, [session, currentUser]);
 
   // ─── Financial Calculations ────────────────────────────────────────────────
   const subTotal = useMemo(() => {
@@ -266,6 +283,13 @@ export default function CheckoutPage() {
     if (!formData.fullName.trim()) errors.fullName = "আপনার নাম লিখুন";
     if (!formData.address.trim()) errors.address = "সম্পূর্ণ ডেলিভারি ঠিকানা দিন";
 
+    if (formData.email.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(formData.email.trim())) {
+        errors.email = "সঠিক ইমেইল এড্রেস লিখুন";
+      }
+    }
+
     if (!formData.phone.trim()) {
       errors.phone = "ফোন নম্বর দিন";
     } else {
@@ -402,9 +426,15 @@ export default function CheckoutPage() {
     const nameParts = formData.fullName.trim().split(" ");
     const firstName = nameParts[0] || formData.fullName.trim();
     const lastName = nameParts.slice(1).join(" ") || firstName;
+    const effectiveUserId =
+      (session?.user as any)?._id ||
+      (session?.user as any)?.id ||
+      currentUser?._id ||
+      currentUser?.id ||
+      "507f1f77bcf86cd799439011";
 
     return {
-      orderBy: "507f1f77bcf86cd799439011",
+      orderBy: effectiveUserId,
       userRole: "customer" as const,
       status: "pending" as const,
       isCancelled: false,
@@ -413,6 +443,7 @@ export default function CheckoutPage() {
       customerInfo: {
         firstName,
         lastName,
+        email: formData.email || session?.user?.email || currentUser?.email || undefined,
         phone: formData.phone,
         address: formData.address,
         country: formData.country,
@@ -641,33 +672,76 @@ export default function CheckoutPage() {
                   </div>
 
                   <div className="space-y-4">
-                    {/* Full Name */}
-                    <div>
-                      <Label
-                        htmlFor="fullName"
-                        className="text-xs font-bold text-gray-800 flex items-center gap-1.5 mb-1.5"
-                      >
-                        <User className="w-3.5 h-3.5 text-gray-400" />
-                        <span>আপনার নাম (Full Name) *</span>
-                      </Label>
-                      <Input
-                        required
-                        id="fullName"
-                        placeholder="যেমন: মোঃ সাকিব হোসেন"
-                        value={formData.fullName}
-                        onChange={handleInputChange}
-                        className={`rounded-xl text-xs sm:text-sm h-11 bg-slate-50/50 ${
-                          formErrors.fullName
-                            ? "border-red-500 ring-2 ring-red-100"
-                            : "border-gray-200 focus-visible:ring-[#eb1c24]"
-                        }`}
-                      />
-                      {formErrors.fullName && (
-                        <p className="mt-1 text-xs font-semibold text-red-500 flex items-center gap-1">
-                          <AlertCircle className="w-3.5 h-3.5" />
-                          {formErrors.fullName}
-                        </p>
-                      )}
+                    {/* Name and Email Grid */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {/* Full Name */}
+                      <div>
+                        <Label
+                          htmlFor="fullName"
+                          className="text-xs font-bold text-gray-800 flex items-center gap-1.5 mb-1.5"
+                        >
+                          <User className="w-3.5 h-3.5 text-gray-400" />
+                          <span>আপনার নাম (Full Name) *</span>
+                        </Label>
+                        <Input
+                          required
+                          id="fullName"
+                          placeholder="যেমন: মোঃ সাকিব হোসেন"
+                          value={formData.fullName}
+                          onChange={handleInputChange}
+                          className={`rounded-xl text-xs sm:text-sm h-11 bg-slate-50/50 ${
+                            formErrors.fullName
+                              ? "border-red-500 ring-2 ring-red-100"
+                              : "border-gray-200 focus-visible:ring-[#eb1c24]"
+                          }`}
+                        />
+                        {formErrors.fullName && (
+                          <p className="mt-1 text-xs font-semibold text-red-500 flex items-center gap-1">
+                            <AlertCircle className="w-3.5 h-3.5" />
+                            {formErrors.fullName}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Email Address */}
+                      <div>
+                        <Label
+                          htmlFor="email"
+                          className="text-xs font-bold text-gray-800 flex items-center justify-between gap-1.5 mb-1.5"
+                        >
+                          <div className="flex items-center gap-1.5">
+                            <Mail className="w-3.5 h-3.5 text-gray-400" />
+                            <span>ইমেইল এড্রেস (Email Address)</span>
+                          </div>
+                          {session?.user || currentUser ? (
+                            <span className="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-semibold border border-emerald-200">
+                              Logged in
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-gray-400 font-normal">
+                              Guest
+                            </span>
+                          )}
+                        </Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          placeholder="যেমন: yourname@gmail.com"
+                          value={formData.email}
+                          onChange={handleInputChange}
+                          className={`rounded-xl text-xs sm:text-sm h-11 bg-slate-50/50 ${
+                            formErrors.email
+                              ? "border-red-500 ring-2 ring-red-100"
+                              : "border-gray-200 focus-visible:ring-[#eb1c24]"
+                          }`}
+                        />
+                        {formErrors.email && (
+                          <p className="mt-1 text-xs font-semibold text-red-500 flex items-center gap-1">
+                            <AlertCircle className="w-3.5 h-3.5" />
+                            {formErrors.email}
+                          </p>
+                        )}
+                      </div>
                     </div>
 
                     {/* Phone Number */}
