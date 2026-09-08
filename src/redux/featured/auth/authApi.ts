@@ -37,7 +37,21 @@ export const authApi = baseApi.injectEndpoints({
         credentials: "include", 
       }),
     }),
+    changePassword: builder.mutation<any, { oldPassword?: string; currentPassword?: string; newPassword: string; confirmPassword?: string }>({
+      query: (data) => ({
+        url: "/auth/change-password",
+        method: "POST",
+        body: data,
+      }),
+    }),
   }),
 });
 
-export const { useLoginUserMutation, useRegisterUserMutation, useVerifyEmailMutation, useResendOtpMutation, useLogoutMutation } = authApi;
+export const {
+  useLoginUserMutation,
+  useRegisterUserMutation,
+  useVerifyEmailMutation,
+  useResendOtpMutation,
+  useLogoutMutation,
+  useChangePasswordMutation,
+} = authApi;
