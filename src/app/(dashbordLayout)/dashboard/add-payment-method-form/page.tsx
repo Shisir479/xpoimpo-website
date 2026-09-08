@@ -35,7 +35,7 @@ export default function PaymentMethods() {
   return (
     <>
       {/* Main content */}
-      <div className="space-y-6 ml-6 bg-[#FFFFFF] border min-h-screen rounded shadow-sm p-4  w-full px-4">
+      <div className="space-y-6 bg-white border border-gray-200/80 rounded-2xl shadow-xs p-4 sm:p-6 w-full">
         {/* Header with top-right action */}
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-lg sm:text-xl font-semibold text-foreground">

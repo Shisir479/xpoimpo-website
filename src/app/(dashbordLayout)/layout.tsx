@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import { useState, useEffect } from "react";
@@ -6,7 +5,6 @@ import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePathname } from "next/navigation";
 import Footer from "@/components/footer/footer";
-import NavBer from "@/components/navBer/navBer";
 import DashboardSideber from "@/components/Siderbar-dashbord/Dashbord-sideber";
 import SmallNavbar from "@/components/SmallNavbar/SmallNavbar";
 import Navbar from "@/components/modules/Navbar/Navbar";
@@ -27,83 +25,76 @@ export default function AccountLayout({ children }: AccountLayoutProps) {
     return () => document.body.classList.remove("overflow-hidden");
   }, [sidebarOpen]);
 
+  // Automatically close mobile sidebar on navigation
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [pathname]);
+
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-[#f8fafc]">
       {/* === Header/Navbar === */}
-      {showSidebar ? (
-        <header className="sticky top-0 z-40 bg-white border-b">
-          <div className="w-full px-4 py-3 flex items-center justify-between">
-            <div className="lg:hidden">
+      <Navbar />
+
+      {/* === Main Content Area === */}
+      <div className="flex-1 w-full py-4 sm:py-6 lg:py-8">
+        {showSidebar ? (
+          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+            {/* Mobile Toggle Button */}
+            <div className="lg:hidden mb-4 flex items-center justify-between bg-white p-3.5 rounded-xl border border-gray-200/80 shadow-xs">
+              <span className="text-sm font-semibold text-gray-700">Account Menu</span>
               <Button
-                variant="ghost"
-                size="icon"
+                variant="outline"
+                size="sm"
                 onClick={() => setSidebarOpen(true)}
-                aria-label="Open menu"
+                className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-4 w-4" />
+                <span>Navigation</span>
               </Button>
             </div>
-            <div className="w-full">
-              <Navbar />
+
+            <div className="flex flex-col lg:flex-row gap-6 items-start">
+              {/* Desktop Sticky Sidebar */}
+              <aside className="hidden lg:block w-64 shrink-0 sticky top-24 z-10">
+                <DashboardSideber />
+              </aside>
+
+              {/* Main Content */}
+              <main className="flex-1 min-w-0 w-full">
+                {children}
+              </main>
             </div>
           </div>
-        </header>
-      ) : (
-        <Navbar />
-      )}
-
-      {/* === Desktop Fixed Sidebar (lg+) === */}
-      {showSidebar && (
-        <aside
-          className="
-            hidden lg:flex
-            fixed left-0 top-[64px]
-            h-[calc(100vh-64px)] w-64
-            border-r bg-white z-30
-          "
-          aria-label="Dashboard sidebar"
-        >
-          <div className="w-full h-full overflow-y-auto">
-            <DashboardSideber />
-          </div>
-        </aside>
-      )}
-
-      {/* === Main Content Wrapper === */}
-      <div
-        className={`flex-1 w-full ${
-          showSidebar ? "lg:pl-64" : ""
-        }`}
-      >
-        <main className="flex-1 w-full overflow-x-hidden">
-          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        ) : (
+          <main className="w-full">
             {children}
-          </div>
-        </main>
+          </main>
+        )}
       </div>
 
-      {/* === Mobile Sidebar Overlay === */}
+      {/* === Mobile Sidebar Drawer Overlay === */}
       {showSidebar && sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
           <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
             onClick={() => setSidebarOpen(false)}
             aria-hidden="true"
           />
-          <div className="relative flex flex-col w-72 max-w-[80vw] h-full bg-white border-r">
+          <div className="relative flex flex-col w-72 max-w-[80vw] h-full bg-white shadow-2xl z-10 animate-in slide-in-from-left duration-200">
             <div className="flex items-center justify-between p-4 border-b">
-              <h2 className="text-lg font-semibold">Menu</h2>
+              <h2 className="text-base font-bold text-gray-900">Dashboard Menu</h2>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setSidebarOpen(false)}
                 aria-label="Close menu"
+                className="rounded-full cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </Button>
             </div>
-            <div className="flex-1 overflow-y-auto">
-              <DashboardSideber />
+            <div className="flex-1 overflow-y-auto p-2">
+              <DashboardSideber onClose={() => setSidebarOpen(false)} />
             </div>
           </div>
         </div>
@@ -115,11 +106,7 @@ export default function AccountLayout({ children }: AccountLayoutProps) {
       </div>
 
       {/* === Footer === */}
-      <footer className={`bg-white mt-14 w-full ${showSidebar ? "lg:pl-64" : ""}`}>
-        <div className="w-full">
-          <Footer />
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

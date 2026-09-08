@@ -19,7 +19,7 @@ export default function Dashboard() {
   if (isError) return <p className="p-6 text-sm text-red-600">Error: {JSON.stringify(error)}</p>;
 
   return (
-    <div className="min-h-screen p-4 md:p-6 lg:p-8">
+    <div className="w-full space-y-6">
       <div className="w-full">
         {/* Header */}
         <h1 className="text-2xl text-gray-900 mb-8">Dashboard</h1>

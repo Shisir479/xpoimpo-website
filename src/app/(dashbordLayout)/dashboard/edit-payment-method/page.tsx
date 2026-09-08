@@ -25,7 +25,7 @@ export default function EditPaymentMethod() {
   const [saveCard, setSaveCard] = useState(true);
 
   return (
-    <div className="min-h-screen w-full rounded-xl  bg-[#FFFFFF] shadow-sm p-4 ml-4  p-6">
+    <div className="w-full bg-white border border-gray-200/80 rounded-2xl shadow-xs p-4 sm:p-6">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <Link href={`/dashboard/add-payment-method-form`}>

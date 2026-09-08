@@ -21,7 +21,7 @@ export default function ChangePasswordForm() {
   }
 
   return (
-    <div className="w-full min-h-screen p-3 sm:p-6 ">
+    <div className="w-full">
       <Card className="w-full rounded-2xl bg-white">
         <CardHeader className="pb-0">
           <CardTitle className="text-lg sm:text-xl font-semibold">
