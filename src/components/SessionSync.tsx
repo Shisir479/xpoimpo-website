@@ -11,8 +11,14 @@ export default function SessionSync() {
   const currentUser = useAppSelector(selectCurrentUser);
 
   useEffect(() => {
-    if (session?.user && !currentUser) {
-      dispatch(setUser(session.user));
+    if (session?.user) {
+      if (!currentUser) {
+        dispatch(setUser(session.user));
+      }
+      const token = (session as any)?.accessToken;
+      if (token && typeof window !== "undefined" && !localStorage.getItem("token")) {
+        localStorage.setItem("token", token);
+      }
     }
   }, [session, currentUser, dispatch]);
 

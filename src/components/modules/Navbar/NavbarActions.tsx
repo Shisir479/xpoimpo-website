@@ -39,6 +39,9 @@ const NavbarActions = () => {
         await logout(currentUser._id).unwrap();
       } catch {}
     }
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("token");
+    }
     dispatch(logoutUser());
     await signOut({ callbackUrl: "/auth/login" });
   };

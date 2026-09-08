@@ -4,11 +4,11 @@ import GoogleProvider from "next-auth/providers/google";
 import type { NextAuthOptions } from "next-auth";
 
 function normalizeRole(role: unknown) {
-  if (typeof role !== "string") return "sr";
+  if (typeof role !== "string") return "customer";
   const r = role.toLowerCase();
-  return (["admin", "sr", "customer", "vendor"] as const).includes(r as any)
+  return (["admin", "sr", "customer", "vendor", "super-admin", "vendor-staff", "admin-staff"] as const).includes(r as any)
     ? r
-    : "sr";
+    : "customer";
 }
 
 export const authOptions: NextAuthOptions = {
@@ -40,24 +40,29 @@ export const authOptions: NextAuthOptions = {
           );
 
           if (!res.ok) {
-            // ডিবাগের জন্য—কি ফিরছে দেখে নাও
             return null;
           }
 
           const json: any = await res.json();
 
-          // বিভিন্ন শেপ সাপোর্ট করো: data | user | result
-          const u = json?.data ?? json?.user ?? json?.result ?? json;
+          // বিভিন্ন শেপ সাপোর্ট করো: data.user | data | user | result
+          const u = json?.data?.user ?? json?.data ?? json?.user ?? json?.result ?? json;
 
           if (!u?._id && !u?.id) {
             return null;
           }
 
-          // access token থাকলে টোকেনে রাখবো (পরের কল গুলায় কাজে লাগবে)
-          const accessToken = json?.token ?? json?.accessToken ?? null;
+          // access token থাকলে টোকেনে রাখবো
+          const accessToken =
+            json?.data?.accessToken ??
+            json?.token ??
+            json?.accessToken ??
+            json?.data?.token ??
+            null;
 
           return {
-            id: u._id ?? u.id,
+            id: (u._id ?? u.id)?.toString(),
+            _id: (u._id ?? u.id)?.toString(),
             name: u.name ?? "",
             email: u.email ?? "",
             role: normalizeRole(u.role),
@@ -98,12 +103,14 @@ export const authOptions: NextAuthOptions = {
           }
           
           const json = await res.json();
-          if (json?.data) {
-            user.id = json.data._id;
-            user.role = normalizeRole(json.data.role);
-            user.gender = json.data.gender ?? null;
-            user.walletPoint = json.data.walletPoint ?? 0;
-            user.accessToken = json?.token ?? null;
+          const u = json?.data?.user ?? json?.data;
+          if (u) {
+            user.id = (u._id ?? u.id)?.toString();
+            user._id = (u._id ?? u.id)?.toString();
+            user.role = normalizeRole(u.role);
+            user.gender = u.gender ?? null;
+            user.walletPoint = u.walletPoint ?? 0;
+            user.accessToken = json?.data?.accessToken ?? json?.token ?? null;
             return true;
           }
           
@@ -118,7 +125,8 @@ export const authOptions: NextAuthOptions = {
     },
     async jwt({ token, user }: any) {
       if (user) {
-        token.id = user.id;
+        token.id = user.id || user._id;
+        token._id = user._id || user.id;
         token.name = user.name;
         token.email = user.email;
         token.role = user.role;
@@ -131,6 +139,7 @@ export const authOptions: NextAuthOptions = {
     async session({ session, token }: any) {
       if (session.user) {
         session.user.id = token.id as string;
+        session.user._id = (token._id || token.id) as string;
         session.user.name = token.name as string;
         session.user.email = token.email as string;
         session.user.role = token.role as string;

@@ -42,6 +42,10 @@ export function useAuthHandlers() {
     const session = await getSession();
     if (session?.user) {
       dispatch(setUser(session.user));
+      const token = (session as any)?.accessToken;
+      if (token && typeof window !== "undefined") {
+        localStorage.setItem("token", token);
+      }
       toast.success("Login successful");
     } else {
       toast.error("Login failed — no session found");
