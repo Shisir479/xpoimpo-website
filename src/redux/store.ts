@@ -34,12 +34,12 @@ import cartReducer from "./featured/cart/cartSlice";
 import settingsReducer from "./featured/settings/settingsSlice";
 import wishlistReducer from "./featured/wishlist/wishlistSlice";
 
-// Persist configuration (persist cart and wishlist)
+// Persist configuration (persist cart, wishlist, and auth)
 const persistConfig = {
   key: "root",
   version: 1,
   storage,
-  whitelist: ["cart", "wishlist"],
+  whitelist: ["cart", "wishlist", "auth"],
 };
 
 // Combine all reducers

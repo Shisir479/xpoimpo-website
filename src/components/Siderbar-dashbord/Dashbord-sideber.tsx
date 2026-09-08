@@ -43,6 +43,8 @@ const sidebarItems: SidebarItem[] = [
   },
 ];
 
+import { useSession } from "next-auth/react";
+
 interface UserApiResponse {
   success: boolean;
   message: string;
@@ -61,16 +63,27 @@ interface DashboardSidebarProps {
 export default function DashboardSidebar({ onClose }: DashboardSidebarProps) {
   const pathname = usePathname();
   const currentUser = useAppSelector(selectCurrentUser);
+  const { data: session } = useSession();
 
-  const { data: userData } = useGetSingleUserQuery(currentUser?._id as string, {
-    skip: !currentUser?._id,
+  const userId = currentUser?._id || currentUser?.id || session?.user?.id || (session?.user as any)?._id;
+
+  const { data: userData } = useGetSingleUserQuery(userId as string, {
+    skip: !userId,
   }) as { data?: UserApiResponse };
 
-  const userName = currentUser?.name || "John Doe";
-  const userEmail = currentUser?.email || "john.doe@example.com";
+  const userName = currentUser?.name || session?.user?.name || "User";
+  const userEmail = currentUser?.email || session?.user?.email || "";
   const userImage =
-    userData?.data?.image || "/default-profile.png";
+    userData?.data?.image || (session?.user as any)?.image || "/default-profile.png";
 
+  const userInitials = (userName || "U")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "U";
 
   return (
     <Card className="w-full lg:w-64 bg-white shadow-sm border border-gray-100 rounded-2xl overflow-hidden">
@@ -81,11 +94,7 @@ export default function DashboardSidebar({ onClose }: DashboardSidebarProps) {
             <Avatar className="w-12 h-12 border-2 border-[#85e449]">
               <AvatarImage src={userImage} />
               <AvatarFallback className="bg-[#85e449] text-[#1b263b] font-bold p-1 rounded-full">
-                {userName
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")
-                  .toUpperCase()}
+                {userInitials}
               </AvatarFallback>
             </Avatar>
             <div className="space-y-0.5 min-w-0">
