@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Home, Layers, ShoppingCart, Menu, X } from "lucide-react";
+import { Home, Layers, ShoppingCart, User, X, Heart } from "lucide-react";
 import { ReactNode } from "react";
+import { useSession } from "next-auth/react";
+import { useAppSelector } from "@/redux/hooks";
+import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
 
-type NavKey = "home" | "categories" | "cart" | "menu";
+type NavKey = "home" | "categories" | "wishlist" | "cart" | "account";
 
 type NavItem = {
   key: NavKey;
@@ -17,6 +20,18 @@ type NavItem = {
 
 export default function MobileBottomNav() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { data: session } = useSession();
+  const currentUser = useAppSelector(selectCurrentUser);
+
+  const isLoggedIn = Boolean(
+    currentUser?.id ||
+    currentUser?._id ||
+    session?.user?.id ||
+    (session?.user as any)?._id ||
+    session?.user?.email
+  );
+
+  const accountHref = isLoggedIn ? "/dashboard/user-dashboard" : "/auth/login";
 
   const items: NavItem[] = useMemo(
     () => [
@@ -27,15 +42,16 @@ export default function MobileBottomNav() {
         icon: <Layers size={18} />, 
         onClick: () => setDrawerOpen(true) 
       },
+      { key: "wishlist", label: "Wishlist", icon: <Heart size={18} />, href: "/wishlist" },
       { key: "cart", label: "Cart", icon: <ShoppingCart size={18} />, href: "/dashboard/checkout" },
       { 
-        key: "menu", 
-        label: "Menu", 
-        icon: <Menu size={18} />, 
-        onClick: () => setDrawerOpen(true) 
+        key: "account", 
+        label: isLoggedIn ? "Account" : "Login", 
+        icon: <User size={18} />, 
+        href: accountHref
       },
     ],
-    []
+    [isLoggedIn, accountHref]
   );
 
   const closeDrawer = () => setDrawerOpen(false);
@@ -43,7 +59,7 @@ export default function MobileBottomNav() {
   return (
     <>
       <nav className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-100 shadow-lg lg:hidden">
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-5">
           {items.map((it) =>
             it.href ? (
               <li key={it.key}>
