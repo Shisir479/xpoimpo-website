@@ -73,10 +73,15 @@ export default function DashboardSidebar({ onClose }: DashboardSidebarProps) {
     skip: !userId,
   }) as { data?: UserApiResponse };
 
-  const userName = currentUser?.name || session?.user?.name || "User";
-  const userEmail = currentUser?.email || session?.user?.email || "";
+  const activeUser = (userData as any)?.data || userData || currentUser || session?.user;
+  const userName = (activeUser as any)?.name || currentUser?.name || session?.user?.name || "User";
+  const userEmail = (activeUser as any)?.email || currentUser?.email || session?.user?.email || "";
   const userImage =
-    userData?.data?.image || (session?.user as any)?.image || "/default-profile.png";
+    (activeUser as any)?.image ||
+    (activeUser as any)?.data?.image ||
+    currentUser?.image ||
+    (session?.user as any)?.image ||
+    "/default-profile.png";
 
   const userInitials = (userName || "U")
     .trim()
