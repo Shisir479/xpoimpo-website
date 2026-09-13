@@ -228,7 +228,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
           <Link
             href={productUrl}
             onClick={handleProductClick}
-            className="relative w-full h-full block p-4 group-hover:scale-105 transition-transform duration-300"
+            className="relative w-full h-full block p-4 pb-8 md:pb-4 group-hover:scale-105 transition-transform duration-300"
           >
             <SmartImage
               src={imgSrc}
@@ -244,7 +244,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
           {/* "Add to cart" Bar at Bottom of Image - Initially Hidden, Shows on Hover with Red Background */}
           <button
             onClick={handleAddToCart}
-            className="absolute bottom-0 inset-x-0 z-20 bg-[#eb1c24] hover:bg-[#d0171f] text-white font-semibold text-xs sm:text-sm py-2.5 px-3 flex items-center justify-center gap-1.5 shadow-md cursor-pointer transition-all duration-300 transform translate-y-full opacity-0 pointer-events-none group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100"
+            className="absolute bottom-0 inset-x-0 z-20 bg-[#eb1c24] hover:bg-[#d0171f] text-white font-semibold text-[11px] sm:text-xs md:text-sm py-1.5 md:py-2.5 px-2 md:px-3 flex items-center justify-center gap-1 shadow-md cursor-pointer transition-all duration-300 transform translate-y-0 opacity-100 pointer-events-auto md:translate-y-full md:opacity-0 md:pointer-events-none md:group-hover:pointer-events-auto md:group-hover:translate-y-0 md:group-hover:opacity-100"
             aria-label="Add to cart"
           >
             {isAdding ? (
