@@ -244,7 +244,7 @@ export default function Navbar() {
             <div className="flex items-center gap-3 sm:gap-6 min-w-0">
               {phone && (
                 <div className="flex items-center gap-1 text-gray-600 shrink-0">
-                  <Phone className="w-3 h-3 text-[#eb1c24] shrink-0 sm:hidden" />
+                  
                   <span className="hidden sm:inline">Call Us:</span>
                   <a
                     href={`tel:${phone.replace(/\s+/g, "")}`}
@@ -256,7 +256,7 @@ export default function Navbar() {
               )}
               {email && (
                 <div className="flex items-center gap-1 text-gray-600 min-w-0">
-                  <Mail className="w-3 h-3 text-[#eb1c24] shrink-0 sm:hidden" />
+                  
                   <span className="hidden sm:inline">Email:</span>
                   <a
                     href={`mailto:${email}`}
@@ -274,7 +274,7 @@ export default function Navbar() {
                 href="/track-order"
                 className="flex items-center gap-1 text-gray-600 hover:text-[#eb1c24] font-medium transition-colors"
               >
-                <Truck className="w-3.5 h-3.5 text-[#eb1c24]" />
+                <Truck className="w-3.5 h-3.5 text-[#eb1c24] hidden md:flex" />
                 <span>Track Order</span>
               </Link>
               <span className="hidden sm:inline text-gray-300">|</span>

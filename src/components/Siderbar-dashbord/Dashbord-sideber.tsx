@@ -87,7 +87,7 @@ export default function DashboardSidebar({ onClose }: DashboardSidebarProps) {
     .trim()
     .split(/\s+/)
     .filter(Boolean)
-    .map((n) => n[0])
+    .map((n: string) => n[0])
     .slice(0, 2)
     .join("")
     .toUpperCase() || "U";
