@@ -25,14 +25,14 @@ const notoSansBengali = Noto_Sans_Bengali({
 });
 
 export const metadata: Metadata = {
-  title: "Milko Mart",
-  description: "Milko Mart Online Shopping",
+  title: "Rong Maya",
+  description: "Rong Maya Online Shopping",
 
   openGraph: {
-    title: "Milko Mart",
-    description: "Milko Mart Online Shopping",
+    title: "Rong Maya",
+    description: "Rong Maya Online Shopping",
     url: "https://milkomart.com",
-    siteName: "Milko Mart",
+    siteName: "Rong Maya",
     type: "website",
   },
 };

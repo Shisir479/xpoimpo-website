@@ -83,7 +83,7 @@ const FALLBACK_FAQS = [
   {
     question: "Do you offer wholesale or partnership opportunities?",
     answer:
-      "Yes! Milko Mart welcomes enthusiastic franchise partners, retail sellers, and food cart distributors. You can register via our Partner Portal or contact our partnership desk directly.",
+      "Yes! Rong Maya welcomes enthusiastic franchise partners, retail sellers, and food cart distributors. You can register via our Partner Portal or contact our partnership desk directly.",
   },
 ];
 
@@ -141,7 +141,7 @@ export default function AboutPage() {
               {/* Pill Badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200/80 text-[#eb1c24] text-xs font-bold shadow-2xs">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>ABOUT MILKO MART</span>
+                <span>ABOUT Rong Maya</span>
               </div>
 
               {/* Main Headline */}
@@ -152,7 +152,7 @@ export default function AboutPage() {
 
               {/* Subtitle */}
               <p className="text-sm sm:text-base md:text-lg text-gray-600 max-w-2xl leading-relaxed font-normal mx-auto lg:mx-0">
-                Milko brings you the finest selection of beverages, drink powders, snacks, and street food favorites across Bangladesh. Every recipe is crafted with pure ingredients, hygiene, and authentic passion.
+               Rong Maya brings you the finest selection of beverages, drink powders, snacks, and street food favorites across Bangladesh. Every recipe is crafted with pure ingredients, hygiene, and authentic passion.
               </p>
 
               {/* CTAs */}
@@ -200,7 +200,7 @@ export default function AboutPage() {
               <div className="relative w-full max-w-[480px] aspect-square rounded-3xl overflow-hidden border border-gray-200 shadow-xl bg-amber-50/20 p-2 group">
                 <Image
                   src="/about1.jpg"
-                  alt="Milko Mart refreshing drinks and treats"
+                  alt="Rong Maya refreshing drinks and treats"
                   fill
                   className="object-contain rounded-2xl group-hover:scale-105 transition-transform duration-700 ease-out"
                   sizes="(max-width: 1024px) 100vw, 500px"
@@ -304,7 +304,7 @@ export default function AboutPage() {
             <div className="relative w-full max-w-[500px] aspect-square rounded-3xl overflow-hidden border border-gray-200 shadow-xl bg-gray-50 group">
               <Image
                 src="/about2.jpg"
-                alt="Milko kitchen and preparation craftsmanship"
+                alt="Rong Maya kitchen and preparation craftsmanship"
                 fill
                 className="object-contain rounded-3xl group-hover:scale-105 transition-transform duration-700 ease-out"
                 sizes="(max-width: 1024px) 100vw, 600px"
@@ -332,11 +332,11 @@ export default function AboutPage() {
             </div>
 
             <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
-              Milko began with a clear and honest vision: <strong className="text-gray-950 font-bold">everyone deserves authentic, high-quality, fresh refreshments without compromise</strong>. What started with local street carts serving crafted milk tea and signature drinks has today evolved into an expansive platform serving thousands of households daily.
+              Rong Maya began with a clear and honest vision: <strong className="text-gray-950 font-bold">everyone deserves authentic, high-quality, fresh refreshments without compromise</strong>. What started with local street carts serving crafted milk tea and signature drinks has today evolved into an expansive platform serving thousands of households daily.
             </p>
 
             <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-              Today, Milko Mart delivers an extensive range of goods: from instant flavored drink powders and tea blends to mouth-watering crispy snacks, waffles, and household essentials. We source ingredients directly from ethical growers, maintain stringent kitchen cleanliness, and prioritize swift delivery.
+              Today, Rong Maya delivers an extensive range of goods: from instant flavored drink powders and tea blends to mouth-watering crispy snacks, waffles, and household essentials. We source ingredients directly from ethical growers, maintain stringent kitchen cleanliness, and prioritize swift delivery.
             </p>
 
             {/* 3 Value bullets */}
@@ -482,7 +482,7 @@ export default function AboutPage() {
                 Experience fresh beverages and treats today.
               </h3>
               <p className="text-xs sm:text-sm md:text-base text-gray-300 max-w-lg leading-relaxed">
-                Order online for quick doorstep delivery or visit our nearest Milko outlet. Quality and taste guaranteed in every sip.
+                Order online for quick doorstep delivery or visit our nearest Rong Maya outlet. Quality and taste guaranteed in every sip.
               </p>
 
               {/* Contact Icons Bar */}

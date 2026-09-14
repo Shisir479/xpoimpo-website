@@ -219,7 +219,7 @@ export const extractOrderItems = (order: IOrder): ExtractedOrderItem[] => {
           prodObj?.name ||
           pop?.description?.name ||
           pop?.name ||
-          "Milko Product";
+          "Rong Maya Product";
 
         const image =
           prodObj?.featuredImg ||
@@ -253,7 +253,7 @@ export const extractOrderItems = (order: IOrder): ExtractedOrderItem[] => {
         });
       });
     } else {
-      const title = pop?.description?.name || pop?.name || (typeof line.productInfo === "string" && line.productInfo.length < 30 ? line.productInfo : "Milko Product");
+      const title = pop?.description?.name || pop?.name || (typeof line.productInfo === "string" && line.productInfo.length < 30 ? line.productInfo : "Rong Maya Product");
       const image = pop?.featuredImg || (Array.isArray(pop?.gallery) && pop.gallery[0]) || "/default_product.jpg";
       const price = line.selectedPrice ?? pop?.productInfo?.salePrice ?? pop?.productInfo?.price ?? (line.totalAmount?.subTotal ? line.totalAmount.subTotal / (line.quantity || 1) : 0);
       const quantity = line.quantity ?? 1;

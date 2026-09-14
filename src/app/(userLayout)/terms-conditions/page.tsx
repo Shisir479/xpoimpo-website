@@ -91,7 +91,7 @@ export default function TermsAndConditions() {
               </h1>
             </div>
             <p className="text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed">
-              Please review the terms that govern your use of Milko Mart. By accessing or using our website and services, you acknowledge and agree to these terms.
+              Please review the terms that govern your use of Rong Maya. By accessing or using our website and services, you acknowledge and agree to these terms.
             </p>
           </div>
         </div>
@@ -183,7 +183,7 @@ export default function TermsAndConditions() {
                   <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
                     <span className="flex items-center gap-1.5 font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      Official Milko Mart Policy
+                      Official Rong Maya Policy
                     </span>
                     <span>Last updated: {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
                   </div>

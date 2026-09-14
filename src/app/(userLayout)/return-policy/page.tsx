@@ -29,7 +29,7 @@ export default function ReturnPolicyPage() {
     settings?.returnPolicy?.title || "Return & Refund Policy";
   const description =
     settings?.returnPolicy?.description ||
-    "At Milko Mart, your satisfaction and safety are our top priorities. If you receive any damaged, spoiled, or incorrect items, we provide a smooth, fast, and transparent return and refund process.";
+    "At Rong Maya, your satisfaction and safety are our top priorities. If you receive any damaged, spoiled, or incorrect items, we provide a smooth, fast, and transparent return and refund process.";
 
   const phoneNumber = settings?.contactAndSocial?.phone || "+880 1886-068412";
   const emailAddress =
@@ -73,7 +73,7 @@ export default function ReturnPolicyPage() {
                 {title}
               </h1>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Simple, fair, and transparent guidelines for product returns, replacements, and refunds on Milko Mart.
+                Simple, fair, and transparent guidelines for product returns, replacements, and refunds on Rong Maya.
               </p>
             </div>
 

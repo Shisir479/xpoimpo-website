@@ -11,7 +11,7 @@ const AppPromo = () => {
       {/* Left Content */}
       <div className="max-w-lg">
         <p className="text-[10px] md:text-lg lg:text-xl opacity-90">
-          The Milko App
+          The Rong Maya App
         </p>
         <h2 className="text-sm md:text-2xl lg:text-3xl font-semibold md:mt-2">
           Share your ideas & shop <br /> endless Inspiration

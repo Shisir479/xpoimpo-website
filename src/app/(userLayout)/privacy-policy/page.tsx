@@ -28,7 +28,7 @@ export default function PrivacyPolicyPage() {
     settings?.privacyPolicy?.title || "Privacy & Data Protection Policy";
   const description =
     settings?.privacyPolicy?.description ||
-    "At Milko Mart, we prioritize the protection and confidentiality of your personal information. This Privacy Policy details how we collect, use, and safeguard your data when you visit our website, mobile platform, or purchase our products.";
+    "At Rong Maya, we prioritize the protection and confidentiality of your personal information. This Privacy Policy details how we collect, use, and safeguard your data when you visit our website, mobile platform, or purchase our products.";
 
   const phoneNumber =
     settings?.contactAndSocial?.phone || "+880 1886-068412";
@@ -71,7 +71,7 @@ export default function PrivacyPolicyPage() {
                 {title}
               </h1>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Clear and transparent information regarding your personal data rights, encryption standards, and browsing safety on Milko Mart.
+                Clear and transparent information regarding your personal data rights, encryption standards, and browsing safety on Rong Maya.
               </p>
             </div>
 

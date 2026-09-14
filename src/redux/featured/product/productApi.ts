@@ -129,7 +129,9 @@ interface BackendPaginatedResponse<T> {
 export const productApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getAllProducts: builder.query<IProduct[], void>({
-      query: () => ({ url: "/product", method: "GET" }),
+      // The catalogue applies filtering and pagination in the browser, so it
+      // needs the full result set rather than the API's default 10 records.
+      query: () => ({ url: "/product?limit=1000&sort=sortOrder", method: "GET" }),
       transformResponse: (res: ApiResponse<IProduct[]>) => res.data,
       providesTags: (result) =>
         result

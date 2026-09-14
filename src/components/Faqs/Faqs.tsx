@@ -65,7 +65,7 @@ const DEFAULT_FAQS: FaqItem[] = [
     category: "Payments & Refunds",
   },
   {
-    question: "Is online payment secure on Milko Mart?",
+    question: "Is online payment secure on Rong Maya?",
     answer:
       "Yes, 100% secure. All transactions are protected with bank-grade 256-bit SSL encryption and processed through certified PCI-DSS compliant payment gateways. We never store your card numbers or PINs.",
     category: "Payments & Refunds",

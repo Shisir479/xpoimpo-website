@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useEffect, Suspense } from "react";
+import { useMemo, useState, useEffect, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -64,6 +64,8 @@ const SORT_OPTIONS = [
 function ProductListingContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const categoryFromUrl = searchParams.get("category")?.toLowerCase() || "";
+  const isApplyingCategoryFromUrl = useRef(false);
 
   // ─── Data Fetching ──────────────────────────────────────────────────────────
   const { data: rawProducts, isLoading: isProductsLoading } = useGetAllProductsQuery();
@@ -119,12 +121,24 @@ function ProductListingContent() {
     rating: true,
   });
 
+  // A category may be chosen from the header while this page is already open.
+  // Keep the filter state aligned with the new URL in that case.
+  useEffect(() => {
+    isApplyingCategoryFromUrl.current = true;
+    setSelectedCategories(categoryFromUrl ? [categoryFromUrl] : []);
+  }, [categoryFromUrl]);
+
   const toggleSection = (section: keyof typeof expandedSections) => {
     setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
   // ─── Sync URL Query Params ──────────────────────────────────────────────────
   useEffect(() => {
+    if (isApplyingCategoryFromUrl.current) {
+      isApplyingCategoryFromUrl.current = false;
+      return;
+    }
+
     const params = new URLSearchParams();
     if (searchQuery) params.set("search", searchQuery);
     if (selectedCategories.length === 1) params.set("category", selectedCategories[0]);
@@ -248,6 +262,22 @@ function ProductListingContent() {
       return { id, name, slug, count };
     });
   }, [rawCategories, normalizedProducts]);
+
+  const selectedCategoryName = useMemo(() => {
+    if (selectedCategories.length !== 1 || !Array.isArray(rawCategories)) {
+      return null;
+    }
+
+    const selectedCategory = selectedCategories[0];
+    const category = rawCategories.find((item) => {
+      const id = String(item._id || item.id || "").toLowerCase();
+      const slug = String(item.slug || "").toLowerCase();
+      const name = String(item.name || item.label || "").toLowerCase();
+      return [id, slug, name].includes(selectedCategory);
+    });
+
+    return category ? String(category.name || category.label || "Category") : null;
+  }, [rawCategories, selectedCategories]);
 
   // ─── Process Brands from API / Products + Counts ────────────────────────────
   const brandsList = useMemo(() => {
@@ -992,14 +1022,16 @@ function ProductListingContent() {
               <span>Home</span>
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
-            <span className="font-semibold text-gray-800">All Products</span>
+            <span className="font-semibold text-gray-800">
+              {selectedCategoryName || "All Products"}
+            </span>
           </div>
 
           {/* Title & Stats */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-baseline gap-3">
               <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight font-sans">
-                Product Collection
+                {selectedCategoryName ? `${selectedCategoryName} Collection` : "Product Collection"}
               </h1>
               <span className="text-xs sm:text-sm font-bold text-gray-500">
                 ({totalItems} {totalItems === 1 ? "Product" : "Products"})

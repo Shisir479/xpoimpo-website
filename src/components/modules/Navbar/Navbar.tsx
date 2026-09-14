@@ -631,7 +631,7 @@ export default function Navbar() {
                     {categories.map((cat) => (
                       <Link
                         key={cat.id}
-                        href={`/category?slug=${cat.slug ?? cat.id}`}
+                        href={`/product-listing?category=${encodeURIComponent(cat.slug ?? cat.id)}`}
                         onClick={() => setIsCatDropdownOpen(false)}
                         className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
                       >

@@ -259,11 +259,6 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/shops" className="text-gray-400 hover:text-[#eb1c24] hover:translate-x-1 transition-all inline-block">
-                  Become a Seller
-                </Link>
-              </li>
-              <li>
                 <Link href="/privacy-trust" className="text-gray-400 hover:text-[#eb1c24] hover:translate-x-1 transition-all inline-block">
                   Trust & Security
                 </Link>
@@ -362,7 +357,7 @@ export default function Footer() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-400">
             {/* Copyright */}
             <p className="text-center md:text-left">
-              © {new Date().getFullYear()} <span className="text-white font-bold">Milko Mart</span>. All rights reserved.
+              © {new Date().getFullYear()} <span className="text-white font-bold">Rong Maya</span>. All rights reserved.
             </p>
 
             {/* Payment Method Badges */}
