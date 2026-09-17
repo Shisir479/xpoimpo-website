@@ -20,19 +20,19 @@ export default function CurvedCollectionBanner() {
 
             {/* Main Title */}
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-black text-gray-950 tracking-tight leading-[1.15] font-sans">
-              Curved Collection for Your <br className="hidden sm:inline" />
-              Bedroom Get 25% Off
+              Women&apos;s Accessories <br className="hidden sm:inline" />
+              Collection Get 25% Off
             </h2>
 
             {/* Description / Newsletter Note */}
             <p className="text-xs sm:text-sm text-gray-600 font-normal max-w-md">
-              Subscribe our Newsletter and get all latest information and offers
+              Discover the latest trends in women&apos;s accessories and elevate your style today.
             </p>
 
             {/* CTA Button */}
             <div className="pt-2">
               <Link
-                href="/product-listing"
+                href="/product-listing?category=womens-accessories"
                 className="inline-flex items-center justify-center px-8 sm:px-9 py-2.5 sm:py-3 bg-[#18181b] hover:bg-[#eb1c24] text-white text-xs sm:text-sm font-bold rounded-sm tracking-wide transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer transform hover:-translate-y-0.5"
               >
                 Shop Now
@@ -41,14 +41,14 @@ export default function CurvedCollectionBanner() {
           </div>
 
           {/* ═══════════════════════════════════════════════════════════
-              RIGHT IMAGE: Lamp + Books + Plant + Glasses Study Setup
+              RIGHT IMAGE: Accessories
           ═══════════════════════════════════════════════════════════ */}
           <div className="md:col-span-5 lg:col-span-5 relative w-full h-[220px] sm:h-[260px] md:h-[300px] lg:h-[340px] flex items-center justify-center">
             <Image
-              src="/banners/deal_of_week_banner.jpg"
-              alt="Curved Collection - Deal of the Week"
+              src="https://images.unsplash.com/photo-1549439602-43ebca2327af?q=80&w=800&auto=format&fit=crop"
+              alt="Women's Accessories - Deal of the Week"
               fill
-              className="object-contain object-center md:object-right mix-blend-multiply transition-transform duration-700 ease-out hover:scale-105"
+              className="object-cover object-center rounded-lg transition-transform duration-700 ease-out hover:scale-105"
               sizes="(max-width: 768px) 100vw, 45vw"
               priority
             />

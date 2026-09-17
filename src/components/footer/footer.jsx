@@ -364,12 +364,19 @@ export default function Footer() {
             <div className="flex items-center gap-2 text-[11px] text-gray-400">
               <span className="hidden sm:inline font-medium text-gray-500">We Accept:</span>
               <div className="flex items-center gap-1.5 font-bold">
-                <span className="px-2 py-1 bg-[#161c27] border border-gray-700/60 rounded text-[#e2136e]">bKash</span>
-                <span className="px-2 py-1 bg-[#161c27] border border-gray-700/60 rounded text-[#f7941d]">Nagad</span>
-                <span className="px-2 py-1 bg-[#161c27] border border-gray-700/60 rounded text-[#8c3494]">Rocket</span>
-                <span className="px-2 py-1 bg-[#161c27] border border-gray-700/60 rounded text-[#1a1f71]">VISA</span>
-                <span className="px-2 py-1 bg-[#161c27] border border-gray-700/60 rounded text-[#eb001b]">Mastercard</span>
-                <span className="px-2 py-1 bg-[#161c27] border border-gray-700/60 rounded text-gray-300">COD</span>
+                <div className="h-7 w-[46px] bg-white border border-gray-700/60 rounded flex items-center justify-center p-1">
+                  <img src="https://res.cloudinary.com/duqlhfshv/image/upload/v1789622843/c34b1744cdd3f245d55d444f74c9f9b9_qowrwo.png" />
+                </div>
+                <div className="h-7 w-[46px] bg-white border border-gray-700/60 rounded flex items-center justify-center p-1">
+                  <img src="https://download.logo.wine/logo/Nagad/Nagad-Logo.wine.png" alt="Nagad" className="w-full h-full object-contain" />
+                </div>
+                <div className="h-7 w-[46px] bg-white border border-gray-700/60 rounded flex items-center justify-center p-1">
+                  <img src="https://res.cloudinary.com/duqlhfshv/image/upload/v1789622944/vecteezy_rocket-color-logo-mobile-banking-icon_68706013_mlyiud.png" alt="Rocket" className="w-full h-full object-contain" />
+                </div>
+                <div className="h-7 w-[46px] bg-white border border-gray-700/60 rounded flex items-center justify-center p-1">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard" className="w-full h-full object-contain" />
+                </div>
+                <span className="px-2 py-1 h-7 flex items-center bg-[#161c27] border border-gray-700/60 rounded text-gray-300 text-xs">COD</span>
               </div>
             </div>
           </div>

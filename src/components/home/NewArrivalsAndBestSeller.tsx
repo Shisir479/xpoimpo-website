@@ -127,13 +127,13 @@ export default function NewArrivalsAndBestSeller({
             </Link>
           </div>
 
-          {/* Kitchen Utensils Lime Green Banner */}
+          {/* Kids Foot Wear Banner */}
           <div className="relative w-full rounded-sm overflow-hidden bg-[#70c918] min-h-[140px] sm:min-h-[160px] md:min-h-[175px] flex items-center p-4 sm:p-6 mb-5 shadow-xs group">
             {/* Background 4K Image */}
             <div className="absolute inset-0 z-0">
               <Image
-                src="/banners/kitchen_utensils_banner.jpg"
-                alt="Kitchen Utensils"
+                src="https://images.unsplash.com/photo-1584564515943-b54cbb61836b?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                alt="Kids Foot Wear"
                 fill
                 className="object-cover object-center group-hover:scale-[1.02] transition-transform duration-700 ease-out"
                 sizes="(max-width: 1024px) 100vw, 66vw"
@@ -146,14 +146,14 @@ export default function NewArrivalsAndBestSeller({
             {/* Banner Center Content */}
             <div className="relative z-10 w-full flex flex-col items-center justify-center text-center space-y-1.5 sm:space-y-2">
               <h3 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight drop-shadow-xs">
-                Kitchen Utensils
+                Kids Foot Wear
               </h3>
               <p className="text-white/95 text-xs sm:text-sm max-w-md">
                 It&apos;s a long established fact that a reader.
               </p>
               <div className="pt-1">
                 <Link
-                  href="/product-listing?category=kitchen"
+                  href="/product-listing?category=kids-foot-wear"
                   className="inline-block px-6 py-1.5 sm:py-2 bg-white hover:bg-gray-100 text-gray-900 text-xs sm:text-sm font-bold shadow-sm transition-all duration-200 transform hover:-translate-y-0.5"
                 >
                   Shop now
