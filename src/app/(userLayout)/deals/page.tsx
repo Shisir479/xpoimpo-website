@@ -537,7 +537,7 @@ export default function DealsPage() {
         <div className="bg-white rounded-3xl border border-gray-200/90 p-6 sm:p-10 shadow-sm">
           <div className="text-center max-w-2xl mx-auto mb-8">
             <span className="text-xs font-bold text-[#eb1c24] uppercase tracking-widest">
-              MILKO ASSURANCE
+              Rongmaya Assurance
             </span>
             <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-gray-900 mt-1">
               Why Shop Our Daily Deals?

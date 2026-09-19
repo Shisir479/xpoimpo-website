@@ -33,7 +33,7 @@ export default function ContactUs() {
         {/* Left card over image */}
         <div className="relative">
           <Image
-            src="/contact1.jpg"
+            src="https://res.cloudinary.com/duqlhfshv/image/upload/v1789813572/ChatGPT_Image_Sep_19_2026_04_26_02_PM_vpjloi.png"
             alt="Background"
             width={600}
             height={650}

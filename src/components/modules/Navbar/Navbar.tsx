@@ -357,22 +357,10 @@ export default function Navbar() {
                       All Products
                     </Link>
                     <Link
-                      href="/product-listing"
+                      href="/product-listing?deal=true"
                       className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
                     >
                       Flash Deals
-                    </Link>
-                    {/* <Link
-                      href="/all-product-brand"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                    >
-                      Top Brands
-                    </Link> */}
-                    <Link
-                      href="/product-listing"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                    >
-                      Verified Shops
                     </Link>
                   </div>
                 )}

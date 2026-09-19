@@ -42,7 +42,7 @@ const DEFAULT_FAQS: FaqItem[] = [
   {
     question: "How fast will my order arrive?",
     answer:
-      "For express food and beverage delivery, orders typically arrive within 30 to 45 minutes across supported hub areas. For packaged goods, tea blends, and merchandise, standard nationwide courier delivery takes 1 to 2 business days.",
+      "We usually deliver orders within 2–5 business days across Bangladesh. Orders inside Dhaka may arrive sooner, while delivery to other areas may take a little longer. You’ll receive your order and delivery updates through your provided contact information.",
     category: "Delivery & Orders",
   },
   {
@@ -78,9 +78,9 @@ const DEFAULT_FAQS: FaqItem[] = [
   },
   // Quality & Tea Blends
   {
-    question: "How fresh are your Milko tea blends and beverages?",
+    question: "How do you ensure the quality of your products?",
     answer:
-      "All Milko Premium Tea blends and powdered beverages are made with 100% genuine, ethically sourced tea leaves and hygienic milk solids. Every single batch goes through strict quality control before packaging.",
+      "We carefully select and review every product before it is added to our collection. From women’s clothing and cosmetics to kids’ fashion and accessories, we focus on quality, comfort, durability, and authentic product details.",
     category: "Quality & Products",
   },
   {
@@ -91,9 +91,9 @@ const DEFAULT_FAQS: FaqItem[] = [
   },
   // Partnership & Wholesale
   {
-    question: "How can I become a Milko Tea Bar franchisee or vendor?",
+    question: "Do you offer wholesale or business partnership opportunities?",
     answer:
-      "We warmly welcome enthusiastic entrepreneurs to join the Milko family! Please navigate to our 'Become A Vendor / Partner' page or call our corporate franchise desk directly to discuss licensing and setup support.",
+      "Yes, we welcome wholesale and business partnership opportunities. If you’re interested in working with Rong Maya, please contact our support team to discuss available products, pricing, and partnership options.",
     category: "Partnership & Support",
   },
   {
@@ -255,7 +255,7 @@ export default function FAQPage() {
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs font-semibold uppercase tracking-wider backdrop-blur-md mb-4">
             <HelpCircle className="w-4 h-4 " />
-            <span>24/7 Milko Customer Assistance</span>
+            <span>24/7 Rong maya Customer Assistance</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight drop-shadow-sm">
@@ -267,7 +267,7 @@ export default function FAQPage() {
 
           {/* Interactive Search Box */}
           <div className="mt-8 relative max-w-2xl mx-auto">
-            <div className="relative flex items-center bg-white rounded-2xl shadow-2xl p-2 border border-white/40 focus-within:ring-4 focus-within:ring-white/30 transition-all">
+            <div className="relative flex items-center bg-white rounded-2xl  p-2 border border-gray-300 focus-within:ring-4 focus-within:ring-white/30 transition-all">
               <Search className="w-5 h-5 text-gray-400 ml-3 shrink-0" />
               <input
                 type="text"
@@ -295,7 +295,7 @@ export default function FAQPage() {
             </div>
 
             {/* Quick Hint */}
-            <div className="flex flex-wrap items-center justify-center gap-2 mt-3 text-xs text-red-100 font-medium">
+            <div className="flex flex-wrap items-center justify-center gap-2 mt-3 text-xs text-red-500 font-medium">
               <span className="opacity-80">Popular searches:</span>
               <button
                 onClick={() => setSearchQuery("delivery")}
@@ -309,13 +309,6 @@ export default function FAQPage() {
                 className="underline hover:text-white transition-colors"
               >
                 Payment
-              </button>
-              <span>•</span>
-              <button
-                onClick={() => setSearchQuery("tea")}
-                className="underline hover:text-white transition-colors"
-              >
-                Tea Quality
               </button>
               <span>•</span>
               <button
@@ -558,7 +551,6 @@ export default function FAQPage() {
             {/* Left Content */}
             <div className="lg:col-span-7 space-y-4">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/20 border border-red-500/30 text-xs font-bold text-red-400 uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
                 Still Need Assistance?
               </span>
 

@@ -186,11 +186,6 @@ export default function Footer() {
                   Top Brands
                 </Link>
               </li>
-              <li>
-                <Link href="/shops" className="text-gray-400 hover:text-[#eb1c24] hover:translate-x-1 transition-all inline-block">
-                  Verified Shops
-                </Link>
-              </li>
             </ul>
           </div>
 

@@ -66,9 +66,9 @@ const CORE_VALUES = [
 // ─── Default Fallback FAQs ───────────────────────────────────────────────────
 const FALLBACK_FAQS = [
   {
-    question: "How fresh are your beverages and food items?",
+    question: "What products can I find at Rong Maya?",
     answer:
-      "All beverages and street food items are prepared fresh on-demand using highest grade ingredients. We maintain zero tolerance for stale ingredients and follow strict hygiene protocols daily.",
+      "Rong Maya offers a wide selection of women's fashion, kids' clothing, footwear, cosmetics, accessories, and more. From everyday styles to special occasion wear, you can explore everything in one convenient place.",
   },
   {
     question: "How long does delivery usually take?",
@@ -76,14 +76,14 @@ const FALLBACK_FAQS = [
       "We deliver your favorite items within 30 to 45 minutes of order confirmation. Our dedicated riders use insulated delivery bags to keep cold drinks chilled and hot food steaming fresh.",
   },
   {
-    question: "Can I customize the sweetness or ingredients in drinks?",
+    question: "What sizes are available for women’s and kids’ clothing?",
     answer:
-      "Yes, absolutely! Most of our signature powder drinks and milk beverages can be tailored according to your preference—low sugar, extra cream, or ice level. Simply add a note at checkout.",
+      "We offer a variety of sizes depending on the product. Women’s clothing generally comes in S, M, L, XL, and XXL, while kids’ clothing is available in different age-based and size options. Please check the individual product page for the exact available sizes and measurements.",
   },
   {
-    question: "Do you offer wholesale or partnership opportunities?",
+    question: "Can I exchange or return a product?",
     answer:
-      "Yes! Rong Maya welcomes enthusiastic franchise partners, retail sellers, and food cart distributors. You can register via our Partner Portal or contact our partnership desk directly.",
+      "Yes, eligible products can be exchanged or returned according to our return policy. Items should generally be unused, unworn, and in their original condition with tags and packaging intact. Please contact our support team for assistance.",
   },
 ];
 
@@ -140,19 +140,18 @@ export default function AboutPage() {
             <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
               {/* Pill Badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200/80 text-[#eb1c24] text-xs font-bold shadow-2xs">
-                <Sparkles className="w-3.5 h-3.5" />
                 <span>ABOUT Rong Maya</span>
               </div>
 
               {/* Main Headline */}
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-black text-gray-950 tracking-tight leading-[1.12] font-sans">
-                Fresh flavors, <br />
-                <span className="text-[#eb1c24]">delivered with care</span> to your door.
+                Fashion that makes <br />
+                <span className="text-[#eb1c24]">every moment special.</span> to your door.
               </h1>
 
               {/* Subtitle */}
               <p className="text-sm sm:text-base md:text-lg text-gray-600 max-w-2xl leading-relaxed font-normal mx-auto lg:mx-0">
-               Rong Maya brings you the finest selection of beverages, drink powders, snacks, and street food favorites across Bangladesh. Every recipe is crafted with pure ingredients, hygiene, and authentic passion.
+                Discover stylish women’s fashion, adorable kids’ clothing, footwear, cosmetics, and accessories — carefully selected to bring quality, comfort, and confidence to every look.
               </p>
 
               {/* CTAs */}
@@ -199,10 +198,10 @@ export default function AboutPage() {
             <div className="lg:col-span-5 relative flex items-center justify-center">
               <div className="relative w-full max-w-[480px] aspect-square rounded-3xl overflow-hidden border border-gray-200 shadow-xl bg-amber-50/20 p-2 group">
                 <Image
-                  src="/about1.jpg"
+                  src="https://res.cloudinary.com/duqlhfshv/image/upload/v1789812988/ChatGPT_Image_Sep_19_2026_04_15_41_PM_de0s7b.png"
                   alt="Rong Maya refreshing drinks and treats"
                   fill
-                  className="object-contain rounded-2xl group-hover:scale-105 transition-transform duration-700 ease-out"
+                  className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                   sizes="(max-width: 1024px) 100vw, 500px"
                   priority
                 />
@@ -303,10 +302,10 @@ export default function AboutPage() {
           <div className="lg:col-span-6 relative flex items-center justify-center">
             <div className="relative w-full max-w-[500px] aspect-square rounded-3xl overflow-hidden border border-gray-200 shadow-xl bg-gray-50 group">
               <Image
-                src="/about2.jpg"
+                src="https://res.cloudinary.com/duqlhfshv/image/upload/v1789813217/ChatGPT_Image_Sep_19_2026_04_20_09_PM_g6yw8t.png"
                 alt="Rong Maya kitchen and preparation craftsmanship"
                 fill
-                className="object-contain rounded-3xl group-hover:scale-105 transition-transform duration-700 ease-out"
+                className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 sizes="(max-width: 1024px) 100vw, 600px"
               />
               <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-black/70 via-black/30 to-transparent text-white rounded-b-3xl">
@@ -429,7 +428,7 @@ export default function AboutPage() {
             Frequently Asked Questions
           </h2>
           <p className="text-xs sm:text-sm md:text-base text-gray-600 mt-2">
-            Got questions about our ingredients, ordering, or delivery? We have answers.
+           Everything you need to know about shopping with Rong Maya.
           </p>
         </div>
 
@@ -447,9 +446,8 @@ export default function AboutPage() {
                 >
                   <span className="pr-4">{faq.question}</span>
                   <ChevronDown
-                    className={`w-5 h-5 text-gray-400 shrink-0 transition-transform duration-300 ${
-                      isOpen ? "rotate-180 text-[#eb1c24]" : ""
-                    }`}
+                    className={`w-5 h-5 text-gray-400 shrink-0 transition-transform duration-300 ${isOpen ? "rotate-180 text-[#eb1c24]" : ""
+                      }`}
                   />
                 </button>
 
