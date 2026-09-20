@@ -318,7 +318,7 @@ export default function Navbar() {
                     priority
                   />
                 ) : (
-                  <span className="text-xl sm:text-3xl lg:text-[34px] font-black tracking-tight text-red-800 font-sans">
+                  <span className="text-xl sm:text-3xl lg:text-[34px] font-black tracking-tight text-red-600 font-sans">
                     Rongmaya
                   </span>
                 )}
