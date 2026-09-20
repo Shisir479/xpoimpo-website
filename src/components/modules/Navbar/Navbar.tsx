@@ -319,7 +319,7 @@ export default function Navbar() {
                   />
                 ) : (
                   <span className="text-xl sm:text-3xl lg:text-[34px] font-black tracking-tight text-gray-900 font-sans">
-                    rongmaya<span className="text-[#eb1c24] text-3xl sm:text-4xl lg:text-[40px] leading-none">.com</span>
+                    Rongmaya
                   </span>
                 )}
               </Link>
