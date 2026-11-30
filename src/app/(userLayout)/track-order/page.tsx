@@ -93,7 +93,7 @@ function TrackOrderContent() {
   const handleSearch = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!searchQuery.trim()) {
-      toast.error("অনুগ্রহ করে ট্র্যাকিং নম্বর বা অর্ডার আইডি লিখুন");
+      toast.error("Please enter tracking number or order ID");
       return;
     }
     setActiveQuery(searchQuery.trim());
@@ -142,28 +142,28 @@ function TrackOrderContent() {
 
   const steps = [
     {
-      title: "অর্ডার গ্রহণ",
+      title: "Order Received",
       titleEn: "Order Placed",
       desc: "Order has been confirmed",
       icon: Package,
       step: 1,
     },
     {
-      title: "প্রসেসিং ও প্যাকেজিং",
+      title: "Processing and Packaging",
       titleEn: "Processing",
       desc: "Items packed and ready",
       icon: Clock,
       step: 2,
     },
     {
-      title: "ডেলিভারির পথে",
+      title: "Out for Delivery",
       titleEn: "On the Way",
       desc: "Shipped to local hub",
       icon: Truck,
       step: 3,
     },
     {
-      title: "ডেলিভারি সম্পন্ন",
+      title: "Delivered",
       titleEn: "Delivered",
       desc: "Package handed over",
       icon: CheckCircle2,
@@ -185,10 +185,10 @@ function TrackOrderContent() {
               REAL-TIME ORDER TRACKING
             </span>
             <h1 className="text-2xl sm:text-3xl font-black text-gray-950 mt-1">
-              অর্ডার ট্র্যাকিং (Track Your Order)
+              Track Your Order
             </h1>
             <p className="text-xs sm:text-sm text-gray-500 max-w-lg mx-auto mt-2 leading-relaxed">
-              আপনার ট্র্যাকিং নম্বর, অর্ডার আইডি অথবা মোবাইল নম্বর দিয়ে অর্ডারের সর্বশেষ অবস্থা ও ডেলিভারি অগ্রগতি যাচাই করুন।
+              Verify your order status and delivery timeline using your tracking number, order ID, or phone number.
             </p>
           </div>
 
@@ -201,7 +201,7 @@ function TrackOrderContent() {
               <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="যেমন: TRK-XXXX, অর্ডার আইডি বা মোবাইল নম্বর"
+                placeholder="e.g. TRK-XXXX, Order ID, or Phone number"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-11 pr-4 py-3 text-xs sm:text-sm rounded-2xl border border-gray-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#eb1c24]/20 focus:border-[#eb1c24] transition-all"
@@ -212,18 +212,18 @@ function TrackOrderContent() {
               disabled={isLoading || isFetching}
               className="bg-[#eb1c24] hover:bg-red-700 text-white font-bold h-12 px-7 rounded-2xl text-xs sm:text-sm shadow-md transition-all shrink-0"
             >
-              {isFetching ? "খোঁজা হচ্ছে..." : "ট্র্যাক করুন"}
+              {isFetching ? "Searching..." : "Track Order"}
             </Button>
           </form>
 
           {/* Helpful Quick Link Chips */}
           <div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs text-gray-500">
-            <span>সরাসরি দেখুন:</span>
+            <span>Quick Navigation:</span>
             <Link
               href="/dashboard/orders"
               className="text-[#eb1c24] font-bold hover:underline bg-red-50 px-2.5 py-1 rounded-full"
             >
-              আমার সকল অর্ডার (My Orders)
+              My Orders
             </Link>
           </div>
         </div>
@@ -232,7 +232,7 @@ function TrackOrderContent() {
         {isLoading ? (
           <div className="py-16 text-center space-y-3 bg-white rounded-3xl p-8 border border-gray-100">
             <div className="w-10 h-10 border-3 border-red-200 border-t-[#eb1c24] rounded-full animate-spin mx-auto" />
-            <p className="text-xs text-gray-500 font-medium">অর্ডার ডাটা লোড হচ্ছে...</p>
+            <p className="text-xs text-gray-500 font-medium">Loading order details...</p>
           </div>
         ) : activeQuery && !matchedOrder ? (
           <div className="p-8 sm:p-12 text-center bg-white rounded-3xl border border-gray-100 shadow-sm space-y-4">
@@ -240,20 +240,20 @@ function TrackOrderContent() {
               <AlertCircle className="w-8 h-8" />
             </div>
             <h3 className="text-lg font-bold text-gray-900">
-              কোনো অর্ডার খুঁজে পাওয়া যায়নি
+              No Order Found
             </h3>
             <p className="text-xs sm:text-sm text-gray-500 max-w-md mx-auto leading-relaxed">
-              &quot;<strong>{activeQuery}</strong>&quot; দিয়ে কোনো অর্ডার পাওয়া যায়নি। অনুগ্রহ করে আপনার ইনভয়েস বা এসএমএস-এ থাকা সঠিক ট্র্যাকিং নম্বরটি প্রদান করুন।
+              No order found matching &quot;<strong>{activeQuery}</strong>&quot;. Please verify the tracking number or order ID from your invoice.
             </p>
             <div className="flex justify-center gap-3 pt-2">
               <Link href="/dashboard/orders">
                 <Button variant="outline" className="rounded-xl text-xs font-semibold">
-                  ড্যাশবোর্ডে অর্ডার দেখুন
+                  View Orders in Dashboard
                 </Button>
               </Link>
               <Link href="/contact-us">
                 <Button className="bg-gray-900 hover:bg-black text-white rounded-xl text-xs font-semibold">
-                  হেল্পলাইন ও সাপোর্ট
+                  Help and Support
                 </Button>
               </Link>
             </div>
@@ -278,7 +278,7 @@ function TrackOrderContent() {
                   </span>
                 </div>
                 <div className="text-xs text-gray-500 mt-1 flex items-center gap-2">
-                  <span>তারিখ: {formatFullDateTime(matchedOrder.createdAt)}</span>
+                  <span>Date: {formatFullDateTime(matchedOrder.createdAt)}</span>
                 </div>
               </div>
 
@@ -301,7 +301,7 @@ function TrackOrderContent() {
                   className="rounded-xl bg-gray-900 hover:bg-black text-white text-xs font-bold gap-1.5 h-10 shadow-sm"
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  <span>ইনভয়েস প্রিন্ট</span>
+                  <span>Print Invoice</span>
                 </Button>
               </div>
             </div>
@@ -311,7 +311,7 @@ function TrackOrderContent() {
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-base text-gray-900 flex items-center gap-2">
                   <Truck className="w-5 h-5 text-[#eb1c24]" />
-                  <span>ডেলিভারি ট্র্যাকিং স্ট্যাটাস</span>
+                  <span>Delivery Status</span>
                 </h3>
                 <div className="text-xs font-mono bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-lg text-gray-700">
                   TRK: <strong>{trkNum}</strong>
@@ -322,9 +322,9 @@ function TrackOrderContent() {
                 <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-3 text-rose-800">
                   <XCircle className="w-6 h-6 text-rose-600 shrink-0" />
                   <div>
-                    <h4 className="font-bold text-sm text-rose-900">এই অর্ডারটি বাতিল করা হয়েছে (Cancelled)</h4>
+                    <h4 className="font-bold text-sm text-rose-900">This order was cancelled</h4>
                     <p className="text-xs text-rose-700 mt-0.5">
-                      অর্ডারটি বাতিল হওয়ার কারণ জানতে বা রিফান্ডের তথ্যের জন্য আমাদের কাস্টমার কেয়ারে যোগাযোগ করুন।
+                      Please contact support for details regarding cancellation or refund status.
                     </p>
                   </div>
                 </div>
@@ -390,7 +390,7 @@ function TrackOrderContent() {
               <div className="flex items-center justify-between border-b border-gray-100 pb-4">
                 <h3 className="font-bold text-base text-gray-900 flex items-center gap-2">
                   <ShoppingBag className="w-5 h-5 text-[#eb1c24]" />
-                  <span>অর্ডারের পণ্যসমূহ ({items.length})</span>
+                  <span>Order Items ({items.length})</span>
                 </h3>
               </div>
 
@@ -443,7 +443,7 @@ function TrackOrderContent() {
               <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm space-y-3">
                 <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-[#eb1c24]" />
-                  <span>ডেলিভারি ও প্রাপকের তথ্য</span>
+                  <span>Delivery and Recipient Information</span>
                 </h4>
 
                 <div className="space-y-2 text-xs">
@@ -472,25 +472,25 @@ function TrackOrderContent() {
               <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm space-y-3">
                 <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
                   <Banknote className="w-4 h-4 text-[#eb1c24]" />
-                  <span>পেমেন্ট ও বিল বিবরণী</span>
+                  <span>Payment and Billing Summary</span>
                 </h4>
 
                 <div className="space-y-2 text-xs text-gray-600">
                   <div className="flex justify-between">
-                    <span>পেমেন্ট মেথড:</span>
+                    <span>Payment Method:</span>
                     <span className="font-bold text-gray-900">{paymentMethod}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>পণ্যের সাবটোটাল:</span>
+                    <span>Subtotal:</span>
                     <span className="font-semibold text-gray-900">৳{subtotal.toFixed(0)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>ডেলিভারি চার্জ:</span>
+                    <span>Shipping Fee:</span>
                     <span className="font-semibold text-gray-900">৳{shippingAmount.toFixed(0)}</span>
                   </div>
 
                   <div className="flex justify-between items-center pt-3 border-t border-gray-100 font-bold text-gray-900 text-sm">
-                    <span>সর্বমোট মূল্য:</span>
+                    <span>Total Amount:</span>
                     <span className="text-lg font-black text-[#eb1c24]">
                       ৳{grandTotal.toFixed(0)}
                     </span>
@@ -508,9 +508,9 @@ function TrackOrderContent() {
               <HelpCircle className="w-6 h-6 text-[#eb1c24]" />
             </div>
             <div>
-              <h4 className="font-bold text-sm">অর্ডার সম্পর্কিত কোনো সাহায্য প্রয়োজন?</h4>
+              <h4 className="font-bold text-sm">Need assistance with your order?</h4>
               <p className="text-xs text-gray-400 mt-0.5">
-                আমাদের সাপোর্ট টিম ২৪/৭ আপনার সহায়তায় নিয়োজিত রয়েছে।
+                Our customer support team is available 24/7 to assist you.
               </p>
             </div>
           </div>
@@ -518,7 +518,7 @@ function TrackOrderContent() {
           <div className="flex items-center gap-3 shrink-0">
             <Link href="/contact-us">
               <Button className="bg-[#eb1c24] hover:bg-red-700 text-white text-xs font-bold rounded-xl h-10 px-5 shadow-sm">
-                যোগাযোগ করুন
+                Contact Us
               </Button>
             </Link>
           </div>

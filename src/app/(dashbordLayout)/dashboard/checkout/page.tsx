@@ -275,23 +275,23 @@ export default function CheckoutPage() {
         size: item?.size,
       })
     );
-    toast.success("পণ্যটি কার্ট থেকে সরানো হয়েছে");
+    toast.success("Item removed from cart");
   };
 
   const validateForm = () => {
     const errors: Record<string, string> = {};
-    if (!formData.fullName.trim()) errors.fullName = "আপনার নাম লিখুন";
-    if (!formData.address.trim()) errors.address = "সম্পূর্ণ ডেলিভারি ঠিকানা দিন";
+    if (!formData.fullName.trim()) errors.fullName = "Please enter your name";
+    if (!formData.address.trim()) errors.address = "Please enter complete delivery address";
 
     if (formData.email.trim()) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(formData.email.trim())) {
-        errors.email = "সঠিক ইমেইল এড্রেস লিখুন";
+        errors.email = "Please enter valid email address";
       }
     }
 
     if (!formData.phone.trim()) {
-      errors.phone = "ফোন নম্বর দিন";
+      errors.phone = "Please enter phone number";
     } else {
       const phone = formData.phone.trim();
       const phoneRegex11 = /^\d{11}$/;
@@ -299,7 +299,7 @@ export default function CheckoutPage() {
 
       if (!phoneRegex11.test(phone) && !phoneRegex14.test(phone)) {
         errors.phone =
-          "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)";
+          "Please enter valid 11-digit phone number (e.g. 017XXXXXXXX)";
       }
     }
 
@@ -311,7 +311,7 @@ export default function CheckoutPage() {
   const applyPromoCode = (codeToApply?: string) => {
     const targetCode = (codeToApply || promoCode).trim();
     if (!targetCode) {
-      toast.error("অনুগ্রহ করে একটি কুপন কোড লিখুন");
+      toast.error("Please enter a coupon code");
       return;
     }
 
@@ -321,24 +321,24 @@ export default function CheckoutPage() {
     );
 
     if (!coupon) {
-      toast.error("অবৈধ বা মেয়াদোত্তীর্ণ কুপন কোড");
+      toast.error("Invalid or expired coupon code");
       return;
     }
 
     if (subTotal < coupon.minimumPurchaseAmount) {
-      toast.error(`সর্বনিম্ন ক্রয়ের পরিমাণ ৳${coupon.minimumPurchaseAmount}`);
+      toast.error(`Minimum purchase amount ৳${coupon.minimumPurchaseAmount}`);
       return;
     }
 
     setAppliedCoupon(coupon);
     setPromoCode(coupon.code);
-    toast.success(`কুপন "${coupon.code}" সফলভাবে যুক্ত হয়েছে!`);
+    toast.success(`কুপন "${coupon.code}" applied successfully!`);
   };
 
   const removeCoupon = () => {
     setAppliedCoupon(null);
     setPromoCode("");
-    toast.success("কুপন সরানো হয়েছে");
+    toast.success("Coupon removed");
   };
 
   const copyAndApplyCoupon = (code: string) => {
@@ -399,7 +399,7 @@ export default function CheckoutPage() {
       .filter((item) => !!item);
 
     if (orderItems.length === 0) {
-      toast.error("কার্টে কোনো বৈধ পণ্য নেই");
+      toast.error("No valid items in cart");
       return null;
     }
 
@@ -459,12 +459,12 @@ export default function CheckoutPage() {
     if (!validateForm()) {
       setIsShaking(true);
       setTimeout(() => setIsShaking(false), 600);
-      toast.error("অনুগ্রহ করে প্রয়োজনীয় তথ্যগুলো পূরণ করুন");
+      toast.error("Please fill in required fields");
       return;
     }
 
     if (cartItems.length === 0) {
-      toast.error("আপনার কার্ট খালি। পণ্য যোগ করুন।");
+      toast.error("Your cart is empty. Please add items.");
       return;
     }
 
@@ -502,11 +502,11 @@ export default function CheckoutPage() {
       });
       setCreatedOrderId((response as any)?._id || null);
       setShowThanksModal(true);
-      toast.success("আপনার অর্ডারটি সফলভাবে সম্পন্ন হয়েছে!");
+      toast.success("Your order has been placed successfully!");
     } catch (error) {
       toast.error(
         (error as any)?.data?.message ||
-          "অর্ডার সম্পন্ন করা সম্ভব হয়নি। আবার চেষ্টা করুন।"
+          "Unable to process order. Please try again."
       );
     } finally {
       setCreateOrderLoading(false);
@@ -530,10 +530,10 @@ export default function CheckoutPage() {
             </span>
 
             <h2 className="text-2xl font-black text-gray-900">
-              অর্ডারটি সফল হয়েছে!
+              Order Placed Successfully!
             </h2>
             <p className="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
-              আপনার অর্ডারের জন্য ধন্যবাদ। আমাদের প্রতিনিধি শীঘ্রই পণ্যটি ডেলিভারির জন্য প্রস্তুত করবেন।
+              Thank you for your order. Our team will prepare your shipment shortly.
             </p>
 
             {createdOrderId && (
@@ -551,7 +551,7 @@ export default function CheckoutPage() {
                   className="bg-gray-900 hover:bg-black text-white h-11 rounded-xl font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2"
                 >
                   <FileText className="w-4 h-4" />
-                  <span>ডাউনলোড ইনভয়েস (Download Invoice)</span>
+                  <span>Download Invoice</span>
                 </Button>
               )}
 
@@ -563,7 +563,7 @@ export default function CheckoutPage() {
                 className="bg-[#eb1c24] hover:bg-red-700 text-white h-11 rounded-xl font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>আরও কেনাকাটা করুন</span>
+                <span>Continue Sourcing</span>
               </Button>
 
               <Button
@@ -571,7 +571,7 @@ export default function CheckoutPage() {
                 variant="outline"
                 className="border-gray-200 text-gray-600 hover:bg-gray-50 h-10 rounded-xl text-xs font-semibold"
               >
-                বন্ধ করুন
+                Close
               </Button>
             </div>
           </div>
@@ -618,7 +618,7 @@ export default function CheckoutPage() {
                   FAST & SECURE CHECKOUT
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-black text-gray-950 mt-0.5">
-                  অর্ডার সম্পন্ন করুন (Checkout)
+                  Order Checkout
                 </h1>
               </div>
 
@@ -626,17 +626,17 @@ export default function CheckoutPage() {
               <div className="flex items-center gap-2 text-xs font-bold">
                 <div className="flex items-center gap-1.5 text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200/80">
                   <Check className="w-3.5 h-3.5 stroke-[3]" />
-                  <span>1. কার্ট</span>
+                  <span>1. Cart</span>
                 </div>
                 <ChevronRight className="w-3.5 h-3.5 text-gray-300" />
                 <div className="flex items-center gap-1.5 text-white bg-[#eb1c24] px-3.5 py-1.5 rounded-full shadow-xs">
                   <MapPin className="w-3.5 h-3.5" />
-                  <span>2. ঠিকানা ও তথ্য</span>
+                  <span>2. Shipping Info</span>
                 </div>
                 <ChevronRight className="w-3.5 h-3.5 text-gray-300" />
                 <div className="flex items-center gap-1.5 text-gray-400 bg-gray-100 px-3 py-1.5 rounded-full">
                   <CreditCard className="w-3.5 h-3.5" />
-                  <span>3. ডেলিভারি ও পে</span>
+                  <span>3. Review and Place</span>
                 </div>
               </div>
             </div>
@@ -662,10 +662,10 @@ export default function CheckoutPage() {
                       </div>
                       <div>
                         <h2 className="text-base sm:text-lg font-bold text-gray-900">
-                          ১. ডেলিভারির তথ্য (Shipping Address)
+                          1. Shipping Information
                         </h2>
                         <p className="text-xs text-gray-500">
-                          আপনার নাম, সঠিক মোবাইল নম্বর ও সম্পূর্ণ ঠিকানা প্রদান করুন
+                          Enter recipient name, contact number, and full address
                         </p>
                       </div>
                     </div>
@@ -681,12 +681,12 @@ export default function CheckoutPage() {
                           className="text-xs font-bold text-gray-800 flex items-center gap-1.5 mb-1.5"
                         >
                           <User className="w-3.5 h-3.5 text-gray-400" />
-                          <span>আপনার নাম (Full Name) *</span>
+                          <span>Full Name *</span>
                         </Label>
                         <Input
                           required
                           id="fullName"
-                          placeholder="যেমন: মোঃ সাকিব হোসেন"
+                          placeholder="e.g. Shakib Hasan"
                           value={formData.fullName}
                           onChange={handleInputChange}
                           className={`rounded-xl text-xs sm:text-sm h-11 bg-slate-50/50 ${
@@ -711,7 +711,7 @@ export default function CheckoutPage() {
                         >
                           <div className="flex items-center gap-1.5">
                             <Mail className="w-3.5 h-3.5 text-gray-400" />
-                            <span>ইমেইল এড্রেস (Email Address)</span>
+                            <span>Email Address</span>
                           </div>
                           {session?.user || currentUser ? (
                             <span className="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-semibold border border-emerald-200">
@@ -726,7 +726,7 @@ export default function CheckoutPage() {
                         <Input
                           id="email"
                           type="email"
-                          placeholder="যেমন: yourname@gmail.com"
+                          placeholder="e.g. yourname@example.com"
                           value={formData.email}
                           onChange={handleInputChange}
                           className={`rounded-xl text-xs sm:text-sm h-11 bg-slate-50/50 ${
@@ -751,13 +751,13 @@ export default function CheckoutPage() {
                         className="text-xs font-bold text-gray-800 flex items-center gap-1.5 mb-1.5"
                       >
                         <Phone className="w-3.5 h-3.5 text-gray-400" />
-                        <span>মোবাইল নম্বর (Phone Number) *</span>
+                        <span>Mobile Phone *</span>
                       </Label>
                       <Input
                         required
                         id="phone"
                         type="tel"
-                        placeholder="যেমন: 017XXXXXXXX"
+                        placeholder="e.g. 017XXXXXXXX"
                         value={formData.phone}
                         onChange={handleInputChange}
                         className={`rounded-xl text-xs sm:text-sm h-11 bg-slate-50/50 ${
@@ -781,12 +781,12 @@ export default function CheckoutPage() {
                         className="text-xs font-bold text-gray-800 flex items-center gap-1.5 mb-1.5"
                       >
                         <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                        <span>সম্পূর্ণ ঠিকানা (Full Delivery Address) *</span>
+                        <span>Full Delivery Address *</span>
                       </Label>
                       <Input
                         required
                         id="address"
-                        placeholder="বাড়ি নং, রোড নং, এলাকা, থানা ও জেলা লিখুন"
+                        placeholder="House, Road, Area, Thana and District"
                         value={formData.address}
                         onChange={handleInputChange}
                         className={`rounded-xl text-xs sm:text-sm h-11 bg-slate-50/50 ${
@@ -810,11 +810,11 @@ export default function CheckoutPage() {
                         className="text-xs font-bold text-gray-800 flex items-center gap-1.5 mb-1.5"
                       >
                         <FileText className="w-3.5 h-3.5 text-gray-400" />
-                        <span>বিশেষ নির্দেশনা / ডেলিভারি নোট (Optional)</span>
+                        <span>Special Instructions / Order Notes (Optional)</span>
                       </Label>
                       <Input
                         id="orderNote"
-                        placeholder="যেমন: পৌঁছানোর আগে ফোন দিন বা কম চিনি যুক্ত করুন"
+                        placeholder="e.g. Call before delivery or gate instructions"
                         value={formData.orderNote}
                         onChange={handleInputChange}
                         className="rounded-xl text-xs sm:text-sm h-11 bg-slate-50/50 border-gray-200 focus-visible:ring-[#eb1c24]"
@@ -832,10 +832,10 @@ export default function CheckoutPage() {
                       </div>
                       <div>
                         <h2 className="text-base sm:text-lg font-bold text-gray-900">
-                          ২. পেমেন্ট পদ্ধতি (Payment Method)
+                          2. Payment Method
                         </h2>
                         <p className="text-xs text-gray-500">
-                          পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন (Cash on Delivery)
+                          Cash on Delivery
                         </p>
                       </div>
                     </div>
@@ -849,14 +849,14 @@ export default function CheckoutPage() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <h4 className="text-sm font-bold text-gray-900">
-                          ক্যাশ অন ডেলিভারি (Cash on Delivery)
+                          Cash on Delivery
                         </h4>
                         <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">
                           Recommended
                         </span>
                       </div>
                       <p className="text-xs text-gray-600 leading-relaxed">
-                        পণ্য হাতে পেয়ে চেক করে ডেলিভারি ম্যানের কাছে টাকা পরিশোধ করতে পারবেন। কোনো অগ্রিম পেমেন্টের প্রয়োজন নেই।
+                        Pay in cash upon physical receipt and inspection of products. No advance payment needed.
                       </p>
                     </div>
                   </div>
@@ -865,7 +865,7 @@ export default function CheckoutPage() {
                   <div className="flex items-center gap-2 text-xs text-gray-500 bg-gray-50 p-3 rounded-xl border border-gray-200/70">
                     <Lock className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span>
-                      256-Bit SSL এনক্রিপশনের মাধ্যমে আপনার সকল তথ্য সম্পূর্ণ সুরক্ষিত।
+                      All data secured via 256-bit SSL encryption.
                     </span>
                   </div>
                 </div>
@@ -881,11 +881,11 @@ export default function CheckoutPage() {
                     <div className="flex items-center gap-2">
                       <ShoppingBag className="w-5 h-5 text-[#eb1c24]" />
                       <h3 className="text-base font-bold text-gray-900">
-                        অর্ডারের পণ্যসমূহ
+                        Order Items
                       </h3>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-red-50 text-[#eb1c24] text-xs font-bold">
-                      {cartItems.length} টি আইটেম
+                      {cartItems.length} Items
                     </span>
                   </div>
 
@@ -965,12 +965,12 @@ export default function CheckoutPage() {
                     </div>
                   ) : (
                     <div className="text-center py-6 text-xs text-gray-500 bg-gray-50 rounded-2xl border border-dashed border-gray-300">
-                      কার্টে কোনো পণ্য নেই।{" "}
+                      No items in cart.{" "}
                       <Link
                         href="/product-listing"
                         className="text-[#eb1c24] font-bold hover:underline"
                       >
-                        পণ্য যোগ করুন
+                        Explore Products
                       </Link>
                     </div>
                   )}
@@ -982,8 +982,8 @@ export default function CheckoutPage() {
                         <span className="flex items-center gap-1 text-gray-900">
                           <Truck className="w-3.5 h-3.5 text-[#eb1c24]" />
                           {subTotal >= freeDeliveryThreshold
-                            ? "🎉 আপনি ফ্রি ডেলিভারি পাচ্ছেন!"
-                            : `৳${freeDeliveryThreshold} অর্ডারে ফ্রি ডেলিভারি`}
+                            ? "🎉 You qualify for Free Delivery!"
+                            : `৳${freeDeliveryThreshold} orders qualify for Free Delivery`}
                         </span>
                         <span className="text-[#eb1c24]">
                           {freeShippingProgress}%
@@ -997,11 +997,11 @@ export default function CheckoutPage() {
                       </div>
                       {subTotal < freeDeliveryThreshold && (
                         <p className="text-[11px] text-gray-600">
-                          আর মাত্র{" "}
+                          Add{" "}
                           <strong className="text-[#eb1c24]">
                             ৳{(freeDeliveryThreshold - subTotal).toFixed(0)}
                           </strong>{" "}
-                          এর পণ্য কিনলেই পাচ্ছেন ফ্রি ডেলিভারি!
+                          more to unlock Free Delivery!
                         </p>
                       )}
                     </div>
@@ -1012,7 +1012,7 @@ export default function CheckoutPage() {
                     <div className="flex items-center justify-between text-xs font-bold text-gray-900">
                       <span className="flex items-center gap-1.5">
                         <Tag className="w-3.5 h-3.5 text-[#eb1c24]" />
-                        কুপন বা ডিসকাউন্ট কোড
+                        Coupon / Promo Code
                       </span>
                       {couponsData && couponsData.length > 0 && (
                         <button
@@ -1055,7 +1055,7 @@ export default function CheckoutPage() {
                     ) : (
                       <div className="flex gap-2">
                         <Input
-                          placeholder="কুপন কোড লিখুন"
+                          placeholder="Enter coupon code"
                           value={promoCode}
                           onChange={(e) =>
                             setPromoCode(e.target.value.toUpperCase())
@@ -1088,8 +1088,8 @@ export default function CheckoutPage() {
                                 </span>
                                 <p className="text-[11px] text-gray-500">
                                   {c.type === "percentage"
-                                    ? `${c.discountAmount}% ছাড়`
-                                    : `৳${c.discountAmount} ছাড়`}{" "}
+                                    ? `${c.discountAmount}% Off`
+                                    : `৳${c.discountAmount} Off`}{" "}
                                   (Min: ৳{c.minimumPurchaseAmount})
                                 </p>
                               </div>
@@ -1110,14 +1110,14 @@ export default function CheckoutPage() {
                   {/* Price Calculation Summary */}
                   <div className="border-t border-gray-100 pt-4 space-y-2.5 text-xs sm:text-sm">
                     <div className="flex justify-between text-gray-600">
-                      <span>সাবটোটাল (Subtotal):</span>
+                      <span>Subtotal:</span>
                       <span className="font-bold text-gray-900">
                         ৳{subTotal.toFixed(2)}
                       </span>
                     </div>
 
                     <div className="flex justify-between text-gray-600">
-                      <span>ডেলিভারি চার্জ (Delivery Charge):</span>
+                      <span>Delivery Charge:</span>
                       <span
                         className={
                           finalShippingCharge === 0
@@ -1133,7 +1133,7 @@ export default function CheckoutPage() {
 
                     {appliedCoupon && (
                       <div className="flex justify-between text-emerald-600 font-bold">
-                        <span>কুপন ছাড় (Discount):</span>
+                        <span>কুপন Off (Discount):</span>
                         <span>-৳{discount.toFixed(2)}</span>
                       </div>
                     )}
@@ -1141,10 +1141,10 @@ export default function CheckoutPage() {
                     <div className="border-t border-gray-200/80 pt-3 flex justify-between items-baseline">
                       <div>
                         <span className="text-base font-black text-gray-950">
-                          সর্বমোট (Grand Total):
+                          Grand Total:
                         </span>
                         <p className="text-[10px] text-gray-400">
-                          ভ্যাট ও ট্যাক্স সহ
+                          Incl. Taxes
                         </p>
                       </div>
                       <span className="text-xl sm:text-2xl font-black text-[#eb1c24]">
@@ -1164,16 +1164,16 @@ export default function CheckoutPage() {
                       }`}
                     >
                       {createOrderLoading ? (
-                        <span>অর্ডার প্রসেস হচ্ছে...</span>
+                        <span>Processing Order...</span>
                       ) : (
                         <>
-                          <span>অর্ডার কনফার্ম করুন</span>
+                          <span>Confirm Order</span>
                           <ArrowRight className="w-4 h-4 stroke-[3]" />
                         </>
                       )}
                     </Button>
                     <p className="text-[11px] text-gray-500 text-center mt-2.5">
-                      🔒 নিরাপদ ক্যাশ অন ডেলিভারি এবং দ্রুততম ডেলিভারি
+                      🔒 Secure Delivery and Fast Fulfillment
                     </p>
                   </div>
                 </div>
@@ -1182,17 +1182,17 @@ export default function CheckoutPage() {
                 <div className="p-4 rounded-2xl bg-white border border-gray-200/90 shadow-xs flex items-center justify-around text-center text-[11px] text-gray-600 font-medium">
                   <div className="flex flex-col items-center gap-1">
                     <ShieldCheck className="w-5 h-5 text-emerald-600" />
-                    <span>১০০% আসল পণ্য</span>
+                    <span>100% Authentic</span>
                   </div>
                   <div className="h-6 w-px bg-gray-200" />
                   <div className="flex flex-col items-center gap-1">
                     <Truck className="w-5 h-5 text-blue-600" />
-                    <span>দ্রুততম ডেলিভারি</span>
+                    <span>Fast Dispatch</span>
                   </div>
                   <div className="h-6 w-px bg-gray-200" />
                   <div className="flex flex-col items-center gap-1">
                     <Clock className="w-5 h-5 text-amber-600" />
-                    <span>৭ দিনে রিটার্ন</span>
+                    <span>Easy Replacement</span>
                   </div>
                 </div>
               </div>

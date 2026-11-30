@@ -13,6 +13,9 @@ import {
   MapPin,
   Lock,
   Truck,
+  Store,
+  MessageSquare,
+  PlusCircle,
   LucideIcon,
 } from "lucide-react";
 
@@ -26,23 +29,21 @@ interface SidebarItem {
   path: string;
 }
 
-const sidebarItems: SidebarItem[] = [
-  { icon: User, label: "Profile", path: "/dashboard/profile" },
-  { icon: Package, label: "Orders", path: "/dashboard/orders" },
-  { icon: Truck, label: "Track Order", path: "/track-order" },
-  { icon: BarChart3, label: "Dashboard", path: "/dashboard/user-dashboard" },
-  { icon: Heart, label: "Wishlist", path: "/dashboard/wishlistItems" },
-  {
-    icon: CreditCard,
-    label: "My Cards",
-    path: "/dashboard/add-payment-method-form",
-  },
-  { icon: MapPin, label: "Address", path: "/dashboard/addressesPage" },
-  {
-    icon: Lock,
-    label: "Change Password",
-    path: "/dashboard/changePasswordPage",
-  },
+const buyerSidebarItems: SidebarItem[] = [
+  { icon: BarChart3, label: "Buyer Dashboard", path: "/dashboard/user-dashboard" },
+  { icon: MessageSquare, label: "My RFQ & Inquiries", path: "/rfq-feed" },
+  { icon: User, label: "Company Profile", path: "/dashboard/profile" },
+  { icon: Heart, label: "Sourcing Wishlist", path: "/dashboard/wishlistItems" },
+  { icon: MapPin, label: "Delivery Address", path: "/dashboard/addressesPage" },
+  { icon: Lock, label: "Security & Password", path: "/dashboard/changePasswordPage" },
+];
+
+const vendorSidebarItems: SidebarItem[] = [
+  { icon: Store, label: "Vendor Dashboard", path: "/dashboard/vendor-dashboard" },
+  { icon: Package, label: "My Wholesale Products", path: "/product-listing" },
+  { icon: MessageSquare, label: "Buyer RFQs & Quotes", path: "/rfq-feed" },
+  { icon: User, label: "Storefront Profile", path: "/dashboard/profile" },
+  { icon: Lock, label: "Security & Password", path: "/dashboard/changePasswordPage" },
 ];
 
 import { useSession } from "next-auth/react";
@@ -74,6 +75,8 @@ export default function DashboardSidebar({ onClose }: DashboardSidebarProps) {
   }) as { data?: UserApiResponse };
 
   const activeUser = (userData as any)?.data || userData || currentUser || session?.user;
+  const userRole = ((activeUser as any)?.role || currentUser?.role || (session?.user as any)?.role || "").toLowerCase();
+  const isVendor = userRole === "vendor" || userRole === "seller";
   const userName = (activeUser as any)?.name || currentUser?.name || session?.user?.name || "User";
   const userEmail = (activeUser as any)?.email || currentUser?.email || session?.user?.email || "";
   const userImage =
@@ -113,7 +116,7 @@ export default function DashboardSidebar({ onClose }: DashboardSidebarProps) {
 
         {/* Navigation */}
         <nav className="p-3 space-y-1.5 bg-white">
-          {sidebarItems.map((item) => {
+          {(isVendor ? vendorSidebarItems : buyerSidebarItems).map((item) => {
             const isActive = pathname === item.path;
 
             return (

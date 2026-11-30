@@ -153,17 +153,17 @@ export default function PaymentMethodsPage() {
       isDefault: m.id === id,
     }));
     persistMethods(updated);
-    toast.success("ডিফল্ট পেমেন্ট মেথড সেট করা হয়েছে!");
+    toast.success("Default payment method set!");
   };
 
   const handleDelete = (id: string, name: string) => {
-    if (confirm(`"${name}" পেমেন্ট মেথডটি মুছে ফেলতে চান?`)) {
+    if (confirm(`Do you want to delete payment method "${name}"?`)) {
       const updated = methods.filter((m) => m.id !== id);
       if (updated.length > 0 && !updated.some((m) => m.isDefault)) {
         updated[0].isDefault = true;
       }
       persistMethods(updated);
-      toast.success("পেমেন্ট মেথড সরানো হয়েছে");
+      toast.success("Payment method removed");
     }
   };
 
@@ -173,14 +173,14 @@ export default function PaymentMethodsPage() {
     if (!accountNumber.trim()) {
       toast.error(
         category === "card"
-          ? "সঠিক কার্ড নম্বর লিখুন"
-          : "সঠিক মোবাইল ব্যাংকিং নম্বর লিখুন"
+          ? "Enter valid card number"
+          : "Enter valid mobile banking number"
       );
       return;
     }
 
     if (!accountName.trim()) {
-      toast.error("একাউন্ট হোল্ডারের নাম লিখুন");
+      toast.error("Enter account holder name");
       return;
     }
 
@@ -208,7 +208,7 @@ export default function PaymentMethodsPage() {
         }
         return isDefault ? { ...m, isDefault: false } : m;
       });
-      toast.success("পেমেন্ট মেথড আপডেট করা হয়েছে!");
+      toast.success("Payment method updated!");
     } else {
       const newMethod: PaymentMethod = {
         id: `pm-${Date.now()}`,
@@ -225,7 +225,7 @@ export default function PaymentMethodsPage() {
         ? [...methods.map((m) => ({ ...m, isDefault: false })), newMethod]
         : [...methods, newMethod];
 
-      toast.success("নতুন পেমেন্ট মেথড সফলভাবে যুক্ত হয়েছে!");
+      toast.success("New payment method added successfully!");
     }
 
     persistMethods(updated);
@@ -274,7 +274,7 @@ export default function PaymentMethodsPage() {
         <div className="space-y-0.5">
           <p className="font-bold">256-Bit SSL End-to-End Encryption</p>
           <p className="text-emerald-700">
-            আপনার সকল পেমেন্ট ও কার্ড তথ্য সম্পূর্ণ এনক্রিপ্টেড ও সুরক্ষিত। আমরা কখনই আপনার সম্পূর্ণ কার্ড বা পিন নম্বর সংরক্ষণ করি না।
+            All your payment credentials are fully encrypted and secured. We never store full card numbers or PINs.
           </p>
         </div>
       </div>

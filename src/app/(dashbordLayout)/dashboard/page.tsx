@@ -25,7 +25,12 @@ export default function DashboardPage() {
     if (!isAuthenticated) {
       router.replace("/auth/login");
     } else {
-      router.replace("/dashboard/user-dashboard");
+      const role = (currentUser?.role || (session?.user as any)?.role || "").toLowerCase();
+      if (role === "vendor" || role === "seller") {
+        router.replace("/dashboard/vendor-dashboard");
+      } else {
+        router.replace("/dashboard/user-dashboard");
+      }
     }
   }, [status, isAuthenticated, router]);
 

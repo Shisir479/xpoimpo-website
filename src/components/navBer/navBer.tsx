@@ -66,6 +66,19 @@ export default function ShoppingPage() {
             </div>
 
             <div className="hidden lg:flex items-center gap-6">
+              <Link
+                href="/timeline"
+                className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-full border border-blue-200 flex items-center gap-1.5 transition"
+              >
+                <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                RFQ Timeline
+              </Link>
+              <Link
+                href="/pricing"
+                className="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-full border border-amber-200 flex items-center gap-1.5 transition"
+              >
+                👑 Merchant Plans
+              </Link>
               <NavigationMenu>
                 <NavigationMenuList className="text-sm flex font-medium">
                   <MegaMenu items={megaMenuItems} />

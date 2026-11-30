@@ -8,6 +8,8 @@ type BestSellerCardProps = {
   title: string;
   subtitle?: string;
   image: string;
+  merchantName?: string;
+  merchantTier?: "silver" | "gold" | "platinum";
 };
 
 const BestSellerCard = ({
@@ -15,6 +17,8 @@ const BestSellerCard = ({
   title,
   subtitle,
   image,
+  merchantName = "Verified Merchant",
+  merchantTier = "platinum",
 }: BestSellerCardProps) => {
   return (
     <div
@@ -37,11 +41,27 @@ const BestSellerCard = ({
               px-3 md:px-4 py-1 md:py-3 rounded-[9px] min-w-8/12 md:min-w-10/12 mx-auto
               text-[#FCFCFD]"
       >
-        <h2 className="text-[8px] md:text-xs lg:text-[10px] xl:text-xs md:mb-1">
+        <h2 className="text-[8px] md:text-xs lg:text-[10px] xl:text-xs md:mb-1 font-bold">
           {title}
         </h2>
+        <div className="flex items-center gap-1.5 mt-0.5">
+          <span className="text-[7px] md:text-[9px] text-gray-200 truncate">
+            by {merchantName}
+          </span>
+          <span
+            className={`text-[6px] md:text-[8px] px-1 py-0.2 rounded font-semibold uppercase ${
+              merchantTier === "platinum"
+                ? "bg-purple-600 text-white"
+                : merchantTier === "gold"
+                ? "bg-amber-500 text-black"
+                : "bg-gray-300 text-gray-800"
+            }`}
+          >
+            {merchantTier}
+          </span>
+        </div>
         {subtitle && (
-          <p className="text-[6px] md:text-[10px] lg:text-[8px] xl:text-[10px] text-[#EEEEEE] ">
+          <p className="text-[6px] md:text-[10px] lg:text-[8px] xl:text-[10px] text-[#EEEEEE] mt-0.5">
             {subtitle}
           </p>
         )}

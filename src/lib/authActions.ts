@@ -47,6 +47,7 @@ export function useAuthHandlers() {
         localStorage.setItem("token", token);
       }
       toast.success("Login successful");
+      return (session.user as any)?.role || "customer";
     } else {
       toast.error("Login failed — no session found");
     }

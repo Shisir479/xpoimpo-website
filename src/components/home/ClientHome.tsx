@@ -1,124 +1,368 @@
 "use client";
 
-import BannerSlider from "@/components/home/BannerSlider";
-import FeatureMoreBar from "@/components/home/FeatureMoreBar";
-import CategoryRail from "@/components/home/CategoryRail";
-import FlashDeals from "@/components/home/FlashDeals";
-import DualPromoBanner from "@/components/home/DualPromoBanner";
-import NewArrivalsAndBestSeller from "@/components/home/NewArrivalsAndBestSeller";
-import FeaturedProductCards from "@/components/home/FeaturedProductCards";
-import CurvedCollectionBanner from "@/components/home/CurvedCollectionBanner";
-import MobileBottomNav from "@/components/home/MobileBottomNav";
+import React, { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
 import {
-  useGetAllProductsLimitedQuery,
-  useGetTopReviewedProductsQuery,
-} from "@/redux/featured/product/productApi";
-import Discount from "../modules/category/Discount";
-import TopReviewed from "../modules/category/TopReviewed";
-import HomepagePopup from "./HomepagePopup";
+  Search,
+  Building2,
+  Store,
+  ShieldCheck,
+  Send,
+  ArrowRight,
+  Package,
+  Clock,
+  MapPin,
+  CheckCircle,
+  HelpCircle,
+  Users,
+  ChevronRight,
+  Globe2,
+} from "lucide-react";
+import BannerSlider from "@/components/home/BannerSlider";
+import CategoryRail from "@/components/home/CategoryRail";
+import FeaturedProductCards from "@/components/home/FeaturedProductCards";
+import ProductCard from "@/components/product/ProductCard";
+import { useGetAllProductsLimitedQuery } from "@/redux/featured/product/productApi";
+import { useGetAllShopsQuery } from "@/redux/featured/shop/shopApi";
 
 export default function ClientHome({
-  ssrProducts, ssrTopReviewed, ssrCategories, ssrSettings, ssrFeatured
+  ssrProducts,
+  ssrTopReviewed,
+  ssrCategories,
+  ssrSettings,
+  ssrFeatured,
 }: {
-  ssrProducts?: any[], ssrTopReviewed?: any[], ssrCategories?: any[], ssrSettings?: any, ssrFeatured?: any[]
+  ssrProducts?: any[];
+  ssrTopReviewed?: any[];
+  ssrCategories?: any[];
+  ssrSettings?: any;
+  ssrFeatured?: any[];
 }) {
-  const { data: queryProducts,
-    isLoading: productsLoading,
-    isError: productsError,
-  } = useGetAllProductsLimitedQuery({ limit: 30 }, { skip: !!ssrProducts });
+  const { data: queryProducts } = useGetAllProductsLimitedQuery(
+    { limit: 20 },
+    { skip: !!ssrProducts }
+  );
+  const { data: shopsData } = useGetAllShopsQuery(undefined);
 
   const allProducts = ssrProducts ?? queryProducts;
+  const suppliers = Array.isArray(shopsData?.data)
+    ? shopsData.data
+    : Array.isArray(shopsData)
+    ? shopsData
+    : [];
 
-  const {
-    data: queryTopReviewed,
-    isLoading: topLoading,
-    isError: topError,
-  } = useGetTopReviewedProductsQuery(undefined, { skip: !!ssrTopReviewed });
-
-  const topReviewed = ssrTopReviewed ?? queryTopReviewed;
+  const [rfqSample] = useState([
+    {
+      id: "RFQ-101",
+      title: "Need 5,000 pcs 100% Combed Cotton Crewneck T-Shirts 180GSM",
+      buyer: "Apex International Sourcing",
+      category: "Apparel & Garments",
+      quantity: "5,000 Pcs",
+      target: "USD $1.80 / Pc",
+      destination: "Dhaka Export Zone",
+      time: "20 mins ago",
+      verified: true,
+    },
+    {
+      id: "RFQ-102",
+      title: "Finished Cow Crust Leather Natural Drum Dyed 1.2 - 1.4 mm",
+      buyer: "Modern Footwear Manufacturing",
+      category: "Leather & Footwear",
+      quantity: "2,000 Sq Ft",
+      target: "Negotiable",
+      destination: "Savar Tannery Estate",
+      time: "1 hour ago",
+      verified: true,
+    },
+    {
+      id: "RFQ-103",
+      title: "Aromatic Kalijira Rice Standard Export Sorting 50KG Bags",
+      buyer: "Al-Barakah Commodity Trading",
+      category: "Agro & Food Processing",
+      quantity: "15 Metric Tons",
+      target: "BDT 118 / KG",
+      destination: "Chittagong Port",
+      time: "2 hours ago",
+      verified: true,
+    },
+  ]);
 
   return (
-    <main className="bg-white w-full">
-      <HomepagePopup />
-
-      {/* ── HERO: Full-Width Banner Slider ── */}
-      <section className="w-full">
+    <main className="bg-[#f8f9fa] w-full space-y-10 pb-16">
+      {/* ── 2. HERO SECTION WITH PRODUCT/SUPPLIER SEARCH ── */}
+      <section className="relative w-full bg-white border-b">
         <BannerSlider ssrSettings={ssrSettings} />
+
+        {/* Global Search Overlay Box */}
+        <div className="max-w-4xl mx-auto px-4 -mt-8 relative z-20">
+          <div className="bg-white rounded-2xl shadow-xl border border-gray-200/80 p-3 sm:p-4 flex flex-col sm:flex-row items-center gap-2">
+            <div className="flex-1 flex items-center gap-2 px-3 w-full">
+              <Search className="text-gray-400 shrink-0" size={18} />
+              <input
+                type="text"
+                placeholder="Search products, suppliers, or buying requirements (RFQ)..."
+                className="w-full text-xs sm:text-sm py-2 outline-none text-gray-800"
+              />
+            </div>
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <Link
+                href="/product-listing"
+                className="w-full sm:w-auto px-6 py-2.5 bg-[#eb1c24] hover:bg-[#c71118] text-white text-xs sm:text-sm font-bold rounded-xl transition text-center shadow"
+              >
+                Search B2B
+              </Link>
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* ── Rest of page wrapped in max-width container ── */}
-      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+      {/* ── 3. JOIN AS BUYER / BECOME A SUPPLIER ── */}
 
-        {/* CATEGORIES */}
-        <section className="mt-6">
-          <CategoryRail ssrCategories={ssrCategories} ssrProducts={allProducts} />
-        </section>
+      {/* ── 4. BROWSE BUSINESS CATEGORIES ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
 
-        {/* DUAL PROMO BANNER SECTION */}
-        <section>
-          <DualPromoBanner />
-        </section>
+        <CategoryRail ssrCategories={ssrCategories} ssrProducts={allProducts} />
+      </section>
 
-        {/* NEW ARRIVALS & BEST SELLER SECTION */}
-        <section className="mt-8">
-          <NewArrivalsAndBestSeller ssrProducts={allProducts} />
-        </section>
+      {/* ── 5. FEATURED PRODUCTS (B2B WHOLESALE SHOWCASE) ── */}
+      {/* <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+        <div className="flex items-center justify-between border-b pb-2">
+          <div>
+            <span className="text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
+              Wholesale Catalog
+            </span>
+            <h2 className="text-lg sm:text-xl font-extrabold text-gray-900">
+              Featured Factory & Supplier Products
+            </h2>
+          </div>
+          <Link
+            href="/product-listing"
+            className="text-xs font-bold text-gray-700 hover:text-[#eb1c24] flex items-center gap-1"
+          >
+            <span>Explore Catalog</span>
+            <ChevronRight size={14} />
+          </Link>
+        </div>
 
-        {/* FEATURED PRODUCTS */}
-        <section className="mt-8">
-          <FeaturedProductCards ssrFeatured={ssrFeatured} />
-        </section>
+        <FeaturedProductCards ssrFeatured={ssrFeatured} />
+      </section> */}
 
-        {/* FLASH DEALS SECTION */}
-        <section className="mt-8">
-          <FlashDeals ssrProducts={allProducts} />
-        </section>
+      {/* ── 6. LATEST BUYING REQUESTS (RFQ FEED) ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+        <div className="flex items-center justify-between border-b border-gray-200/80 pb-3">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-[#eb1c24] animate-pulse" />
+              Live Marketplace
+            </span>
+            <h2 className="text-lg sm:text-2xl font-black text-gray-900 tracking-tight">
+              Latest Buying Requests (RFQ Feed)
+            </h2>
+          </div>
+          <Link
+            href="/rfq-feed"
+            className="text-xs sm:text-sm font-bold text-[#eb1c24] hover:text-[#c71118] flex items-center gap-1 transition"
+          >
+            <span>View All Buying Requests</span>
+            <ArrowRight size={15} />
+          </Link>
+        </div>
 
-        {/* CURVED COLLECTION DEAL OF THE WEEK BANNER */}
-        <section className="mt-8">
-          <CurvedCollectionBanner />
-        </section>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {rfqSample.map((rfq) => (
+            <div
+              key={rfq.id}
+              className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs hover:border-[#eb1c24]/50 hover:shadow-md transition flex flex-col justify-between space-y-3"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-mono text-gray-400 font-bold">{rfq.id}</span>
+                  <span className="text-gray-400 flex items-center gap-1 text-[11px]">
+                    <Clock size={11} /> {rfq.time}
+                  </span>
+                </div>
+                <h4 className="text-sm font-bold text-gray-900 hover:text-[#eb1c24] transition line-clamp-2">
+                  {rfq.title}
+                </h4>
+                <div className="text-xs text-gray-500">
+                  Buyer: <strong className="text-gray-800">{rfq.buyer}</strong>
+                </div>
+              </div>
 
-        {/* OUR PRODUCTS */}
-        <section className="mt-8">
-          <FeatureMoreBar
-            left={{ label: "OUR PRODUCTS", href: "/discounts" }}
-            right={{ label: "View ALL", href: "/discounts" }}
-          />
-          <div className="mt-1">
-            <Discount
-              data={allProducts}
-              loading={productsLoading}
-              error={productsError}
-              title="Our Products"
-              limit={30}
-              showViewAll={false}
-              viewAllLink="/discounts"
-              showLoadMore={false}
-            />
+              <div className="pt-2 border-t border-gray-100 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-500">Required Quantity:</span>
+                  <span className="font-extrabold text-gray-900">{rfq.quantity}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-500">Target Budget:</span>
+                  <span className="font-bold text-[#eb1c24]">{rfq.target}</span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-gray-500">
+                  <span className="flex items-center gap-1">
+                    <MapPin size={11} className="text-gray-400" /> {rfq.destination}
+                  </span>
+                </div>
+
+                <div className="pt-1">
+                  <Link
+                    href="/rfq-feed"
+                    className="w-full py-2.5 bg-red-50 hover:bg-[#eb1c24] text-[#eb1c24] hover:text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition duration-200"
+                  >
+                    <span>Quote / Send Offer</span>
+                    <ArrowRight size={13} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── 7. FEATURED PRODUCTS (WHOLESALE SHOWCASE) ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+
+        <FeaturedProductCards ssrFeatured={ssrFeatured} />
+      </section>
+
+      {/* ── 8. OUR PRODUCTS (B2B WHOLESALE CATALOG) ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+        <div className="flex items-center justify-between border-b border-gray-200/80 pb-3">
+          <div>
+            <span className="text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
+              Supplier Catalog
+            </span>
+            <h2 className="text-lg sm:text-2xl font-black text-gray-900 tracking-tight">
+              Our Products
+            </h2>
+          </div>
+          <Link
+            href="/product-listing"
+            className="text-xs sm:text-sm font-bold text-[#eb1c24] hover:text-[#c71118] flex items-center gap-1 transition"
+          >
+            <span>View Full Catalog</span>
+            <ChevronRight size={15} />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
+          {(allProducts && allProducts.length > 0 ? allProducts.slice(0, 12) : []).map((product: any, idx: number) => (
+            <ProductCard key={product._id || product.id || idx} product={product} />
+          ))}
+        </div>
+      </section>
+
+      {/* ── 9. FEATURED SUPPLIERS ── */}
+      {suppliers.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div className="flex items-center justify-between border-b border-gray-200/80 pb-3">
+            <div>
+              <span className="text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
+                Verified Partners
+              </span>
+              <h2 className="text-lg sm:text-2xl font-black text-gray-900 tracking-tight">
+                Featured Verified Suppliers & Factories
+              </h2>
+            </div>
+            <Link
+              href="/shops"
+              className="text-xs sm:text-sm font-bold text-[#eb1c24] hover:text-[#c71118] flex items-center gap-1 transition"
+            >
+              <span>All Suppliers</span>
+              <ChevronRight size={15} />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {suppliers.slice(0, 8).map((shop: any, idx: number) => {
+              const shopId = shop._id || shop.id || idx;
+              const shopName = shop.basicInfo?.name || "Verified Supplier";
+              const shopDesc = shop.basicInfo?.description || "Wholesale manufacturer and exporter on RongMaya";
+              const city = shop.shopAddress?.city || "Bangladesh";
+              const logo = shop.logo;
+              const tier = shop.tier || "Verified";
+
+              return (
+                <div
+                  key={shopId}
+                  className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs hover:border-[#eb1c24]/50 hover:shadow-md transition space-y-3 flex flex-col justify-between"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="w-12 h-12 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center overflow-hidden relative shrink-0">
+                        {logo ? (
+                          <Image
+                            src={logo}
+                            alt={shopName}
+                            fill
+                            className="object-cover"
+                            unoptimized
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-red-50 text-[#eb1c24] flex items-center justify-center font-bold">
+                            <Store size={22} />
+                          </div>
+                        )}
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-red-50 text-[#eb1c24] border border-red-200">
+                        ⭐ {tier}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h4 className="font-bold text-sm text-gray-900 hover:text-[#eb1c24] transition line-clamp-1">
+                        {shopName}
+                      </h4>
+                      <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mt-1">
+                        {shopDesc}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
+                    <span className="text-gray-400 flex items-center gap-1 text-[11px]">
+                      <MapPin size={11} className="text-gray-400" /> {city}
+                    </span>
+                    <Link
+                      href={`/shops/shop/${shopId}`}
+                      className="font-bold text-[#eb1c24] hover:text-[#c71118] flex items-center gap-1 transition text-xs"
+                    >
+                      <span>Visit Shop</span>
+                      <ArrowRight size={13} />
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
-
-        {/* TOP REVIEWED */}
-        <section className="mt-8 pb-10">
-          <FeatureMoreBar
-            left={{ label: "TOP REVIEWED", href: "/reviews" }}
-            right={{ label: "View ALL", href: "/reviews" }}
-          />
-          <div className="mt-3">
-            <TopReviewed
-              data={topReviewed}
-              loading={topLoading}
-              error={topError}
-              title="Top Reviewed Products"
-              limit={6}
-            />
+      )}
+      {/* ── 9. BECOME A SUPPLIER CTA ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-gradient-to-r from-red-600 to-[#c71118] text-white rounded-3xl p-8 sm:p-12 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold uppercase">
+              <Globe2 size={13} /> Expand Your Wholesale Market
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+              Ready to Sell Your Wholesale Products to Global Buyers?
+            </h2>
+            <p className="text-xs sm:text-sm text-red-100">
+              Join hundreds of manufacturers and suppliers on RongMaya. Choose a membership plan, publish your catalog, and receive instant RFQ inquiries.
+            </p>
           </div>
-        </section>
 
-      </div>
-
-      <MobileBottomNav />
+          <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full sm:w-auto">
+            <Link
+              href="/auth/register-vendor"
+              className="w-full sm:w-auto px-8 py-3.5 bg-white text-[#eb1c24] hover:bg-gray-100 font-black text-sm rounded-xl transition text-center shadow-lg"
+            >
+              Become a Supplier Today
+            </Link>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

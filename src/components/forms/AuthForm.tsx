@@ -55,8 +55,14 @@ export default function AuthForm({ type }: AuthFormProps) {
         await handleRegister(payload);
         router.push(`/auth/login`);
       } else {
-        await handleLogin(data);
-        router.push("/");
+        const userRole = await handleLogin(data);
+        if (userRole === "vendor" || userRole === "seller") {
+          window.location.href = "http://localhost:3001/vendor";
+        } else if (userRole === "admin" || userRole === "super-admin") {
+          window.location.href = "http://localhost:3001/admin";
+        } else {
+          router.push("/");
+        }
       }
     } catch (err: any) {
       setError(err.message || "Something went wrong");
@@ -144,7 +150,7 @@ export default function AuthForm({ type }: AuthFormProps) {
           </div>
         </form>
         {/* reg / login link */}
-        <div className="mt-4 text-sm text-center">
+        <div className="mt-4 text-sm text-center space-y-2">
           <p>
             {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
             <Link
@@ -154,6 +160,21 @@ export default function AuthForm({ type }: AuthFormProps) {
               {isLogin ? "Register" : "Login"}
             </Link>
           </p>
+
+          <div className="pt-2 border-t flex flex-col gap-1.5 text-xs">
+            <Link
+              href="/auth/register-vendor"
+              className="text-[#eb1c24] font-bold hover:underline"
+            >
+              🏪 Want to sell wholesale? Register as Supplier
+            </Link>
+            <Link
+              href="/auth/register-buyer"
+              className="text-blue-600 font-bold hover:underline"
+            >
+              🏢 Want to source wholesale? Register as B2B Buyer
+            </Link>
+          </div>
         </div>
       </div>
     </section>

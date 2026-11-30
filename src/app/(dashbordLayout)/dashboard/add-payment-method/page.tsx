@@ -44,11 +44,11 @@ export default function AddPaymentMethod() {
     e.preventDefault();
 
     if (!formData.cardNumber.trim()) {
-      toast.error("সঠিক কার্ড নম্বর লিখুন");
+      toast.error("Enter a valid card number");
       return;
     }
     if (!formData.nameOnCard.trim()) {
-      toast.error("কার্ডে থাকা নাম লিখুন");
+      toast.error("Enter name as shown on card");
       return;
     }
 
@@ -76,10 +76,10 @@ export default function AddPaymentMethod() {
         : [...existing, newMethod];
 
       localStorage.setItem(storageKey, JSON.stringify(updated));
-      toast.success("পেমেন্ট মেথড সফলভাবে যুক্ত হয়েছে!");
+      toast.success("Payment method added successfully!");
       router.push("/dashboard/add-payment-method-form");
     } catch {
-      toast.error("পেমেন্ট মেথড সেভ করা সম্ভব হয়নি");
+      toast.error("Unable to save payment method");
     }
   };
 

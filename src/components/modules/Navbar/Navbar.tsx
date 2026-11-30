@@ -98,6 +98,7 @@ export default function Navbar() {
 
   const userName = activeUser?.name || session?.user?.name || "User";
   const userEmail = activeUser?.email || session?.user?.email || "";
+  const userRole = (activeUser as any)?.role || (session?.user as any)?.role || "customer";
   const userInitials = (userName || "U")
     .trim()
     .split(/\s+/)
@@ -326,8 +327,8 @@ export default function Navbar() {
             </div>
 
             {/* ── Center: Desktop Navigation Links (≥ lg) ── */}
-            <nav className="hidden lg:flex items-center gap-7 xl:gap-8">
-              {/* Home Link */}
+            <nav className="hidden lg:flex items-center gap-6 xl:gap-7">
+              {/* Home */}
               <Link
                 href="/"
                 className={`text-[15px] font-semibold transition-colors ${
@@ -337,147 +338,61 @@ export default function Navbar() {
                 Home
               </Link>
 
-              {/* Shop Dropdown */}
-              <div
-                className="relative group py-2"
-                onMouseEnter={() => setIsShopDropdownOpen(true)}
-                onMouseLeave={() => setIsShopDropdownOpen(false)}
-              >
-                <button className="flex items-center gap-1 text-[15px] font-semibold text-gray-800 hover:text-[#eb1c24] transition-colors">
-                  <span>Shop</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-gray-600 group-hover:text-[#eb1c24] transition-transform duration-200 group-hover:rotate-180" />
-                </button>
-
-                {isShopDropdownOpen && (
-                  <div className="absolute top-full left-0 w-52 bg-white rounded-lg shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-                    <Link
-                      href="/product-listing"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                    >
-                      All Products
-                    </Link>
-                    <Link
-                      href="/product-listing?deal=true"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                    >
-                      Flash Deals
-                    </Link>
-                  </div>
-                )}
-              </div>
-
-              {/* Pages Dropdown */}
-              <div
-                className="relative group py-2"
-                onMouseEnter={() => setIsPagesDropdownOpen(true)}
-                onMouseLeave={() => setIsPagesDropdownOpen(false)}
-              >
-                <button className="flex items-center gap-1 text-[15px] font-semibold text-gray-800 hover:text-[#eb1c24] transition-colors">
-                  <span>Pages</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-gray-600 group-hover:text-[#eb1c24] transition-transform duration-200 group-hover:rotate-180" />
-                </button>
-
-                {isPagesDropdownOpen && (
-                  <div className="absolute top-full left-0 w-52 bg-white rounded-lg shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-                    <Link
-                      href="/about"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                    >
-                      About Us
-                    </Link>
-                    <Link
-                      href="/contact-us"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                    >
-                      Contact Us
-                    </Link>
-                    <Link
-                      href="/faqs-page"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                    >
-                      FAQ & Help
-                    </Link>
-                    <Link
-                      href="/terms-conditions"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                    >
-                      Terms & Conditions
-                    </Link>
-                    <Link
-                      href="/privacy-policy"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                    >
-                      Privacy Policy
-                    </Link>
-                    <Link
-                      href="/return-policy"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                    >
-                      Return Policy
-                    </Link>
-                  </div>
-                )}
-              </div>
-
-              {/* Blogs */}
-              
-
-              {/* About */}
+              {/* Categories */}
               <Link
-                href="/about"
+                href="/category"
                 className={`text-[15px] font-semibold transition-colors ${
-                  pathname === "/about" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
+                  pathname === "/category" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
                 }`}
               >
-                About
+                Categories
               </Link>
 
-              {/* Contact */}
+              {/* Products */}
               <Link
-                href="/contact-us"
+                href="/product-listing"
                 className={`text-[15px] font-semibold transition-colors ${
-                  pathname === "/contact-us" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
+                  pathname === "/product-listing" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
                 }`}
               >
-                Contact
+                Products
               </Link>
 
-              {/* Become A Vendor */}
-              
+              {/* Suppliers */}
+              <Link
+                href="/shops"
+                className={`text-[15px] font-semibold transition-colors ${
+                  pathname === "/shops" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
+                }`}
+              >
+                Suppliers
+              </Link>
+
+              {/* Buying Requests / RFQ */}
+              <Link
+                href="/rfq-feed"
+                className={`text-[15px] font-bold transition-colors flex items-center gap-1.5 ${
+                  pathname === "/rfq-feed" ? "text-[#eb1c24]" : "text-orange-600 hover:text-[#eb1c24]"
+                }`}
+              >
+                <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+                Buying Requests / RFQ
+              </Link>
+
+              {/* Become a Supplier */}
+              <Link
+                href="/auth/register-vendor"
+                className="text-[14px] font-bold text-white bg-[#eb1c24] hover:bg-[#c71118] px-3.5 py-1.5 rounded-full transition shadow-xs"
+              >
+                Become a Supplier
+              </Link>
             </nav>
 
-            {/* ── Right: Wishlist & Cart & Account ── */}
-            <div className="flex items-center gap-4 sm:gap-6">
-              {/* Wishlist */}
-              <Link
-                href="/wishlist"
-                className="relative flex items-center justify-center p-1 text-gray-800 hover:text-[#eb1c24] transition-colors group"
-                aria-label="Wishlist"
-              >
-                <Heart className="w-6 h-6 group-hover:scale-105 transition-transform" strokeWidth={1.8} />
-                <span className="absolute -top-1 -right-1.5 min-w-[17px] h-[17px] px-1 bg-[#eb1c24] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                  {isClient ? wishlistCount : 0}
-                </span>
-              </Link>
+              {/* Become A Vendor */}
 
-              {/* Cart */}
-              <button
-                onClick={handleCartClick}
-                className="flex items-center gap-2 group text-left cursor-pointer"
-                aria-label="Shopping Cart"
-              >
-                <div className="relative flex items-center justify-center p-1 text-gray-800 group-hover:text-[#eb1c24] transition-colors">
-                  <ShoppingCart className="w-6 h-6 group-hover:scale-105 transition-transform" strokeWidth={1.8} />
-                  <span className="absolute -top-1 -right-1.5 min-w-[17px] h-[17px] px-1 bg-[#eb1c24] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                    {isClient ? displayCartCount : 0}
-                  </span>
-                </div>
 
-                <span className="text-[15px] font-bold text-gray-900 group-hover:text-[#eb1c24] transition-colors whitespace-nowrap">
-                  ৳{displayCartAmount.toFixed(2)}
-                </span>
-              </button>
-
+            {/* ── Right: B2B Sourcing Hub & Account ── */}
+            <div className="flex items-center gap-3 sm:gap-4">
               {/* Tier 2 Profile Dropdown (Medium & Large screens) */}
               {isLoggedIn ? (
                 <div ref={tier2UserDropdownRef} className="relative hidden md:block">
@@ -507,14 +422,32 @@ export default function Navbar() {
                         <p className="text-[11px] text-gray-500 truncate">{userEmail}</p>
                       </div>
                       <div className="py-1">
-                        <Link
-                          href="/dashboard/user-dashboard"
-                          onClick={() => setIsTier2UserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                        >
-                          <LayoutDashboard className="w-3.5 h-3.5 text-gray-500" />
-                          My Dashboard
-                        </Link>
+                        {(userRole === "vendor" || userRole === "seller") ? (
+                          <a
+                            href="http://localhost:3001/vendor"
+                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 transition-colors"
+                          >
+                            <LayoutDashboard className="w-3.5 h-3.5 text-purple-600" />
+                            👑 Merchant / Vendor Dashboard
+                          </a>
+                        ) : (userRole === "admin" || userRole === "super-admin") ? (
+                          <a
+                            href="http://localhost:3001/admin"
+                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 transition-colors"
+                          >
+                            <LayoutDashboard className="w-3.5 h-3.5 text-red-600" />
+                            ⚙️ Super Admin Panel
+                          </a>
+                        ) : (
+                          <Link
+                            href="/dashboard/user-dashboard"
+                            onClick={() => setIsTier2UserDropdownOpen(false)}
+                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                          >
+                            <LayoutDashboard className="w-3.5 h-3.5 text-gray-500" />
+                            My Dashboard
+                          </Link>
+                        )}
                         <Link
                           href="/dashboard/profile"
                           onClick={() => setIsTier2UserDropdownOpen(false)}
@@ -524,28 +457,12 @@ export default function Navbar() {
                           My Profile
                         </Link>
                         <Link
-                          href="/dashboard/orders"
+                          href="/rfq-feed"
                           onClick={() => setIsTier2UserDropdownOpen(false)}
                           className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
                         >
                           <Package className="w-3.5 h-3.5 text-gray-500" />
-                          My Orders
-                        </Link>
-                        <Link
-                          href="/track-order"
-                          onClick={() => setIsTier2UserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                        >
-                          <Truck className="w-3.5 h-3.5 text-gray-500" />
-                          Track Order
-                        </Link>
-                        <Link
-                          href="/dashboard/wishlistItems"
-                          onClick={() => setIsTier2UserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                        >
-                          <Heart className="w-3.5 h-3.5 text-gray-500" />
-                          Wishlist
+                          My Buying Requests (RFQ)
                         </Link>
                       </div>
                       <div className="border-t border-gray-100 pt-1">
@@ -578,84 +495,8 @@ export default function Navbar() {
           </div>
         </div>
       </div>
+   
 
-      {/* ═══════════════════════════════════════════════════════════════
-          TIER 3 ▸ Bottom Red Bar (ALL CATEGORIES + Search Bar)
-      ═══════════════════════════════════════════════════════════════ */}
-      <div className="w-full bg-[#eb1c24] py-1.5 shadow-sm">
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-1.5 sm:gap-4">
-            {/* ── ALL CATEGORIES Button ── */}
-            <div ref={catDropdownRef} className="relative shrink-0">
-              <button
-                onClick={() => setIsCatDropdownOpen(!isCatDropdownOpen)}
-                className="flex items-center justify-between gap-1.5 sm:gap-4 px-2 sm:px-5 h-9 sm:h-10 bg-[#c8101a] hover:bg-[#b80f17] text-white text-[11px] sm:text-sm font-bold tracking-wider uppercase rounded-xs sm:rounded-sm transition-colors cursor-pointer shadow-inner shrink-0"
-              >
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  <Menu className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" strokeWidth={2.5} />
-                  <span className="whitespace-nowrap hidden sm:inline">ALL CATEGORIES</span>
-                  <span className="whitespace-nowrap sm:hidden">CATEGORIES</span>
-                </div>
-                <ChevronDown
-                  className={`w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/90 transition-transform duration-200 shrink-0 ${
-                    isCatDropdownOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {/* Category Dropdown List */}
-              {isCatDropdownOpen && (
-                <div className="absolute top-full left-0 mt-1 w-60 sm:w-72 max-w-[85vw] bg-white shadow-2xl border border-gray-200 rounded-b-md z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-                  <div className="py-2 max-h-96 overflow-y-auto divide-y divide-gray-50">
-                    <Link
-                      href="/product-listing"
-                      onClick={() => setIsCatDropdownOpen(false)}
-                      className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#eb1c24] hover:bg-red-50 transition-colors"
-                    >
-                      <Tag className="w-4 h-4" />
-                      All Products
-                    </Link>
-
-                    {categories.map((cat) => (
-                      <Link
-                        key={cat.id}
-                        href={`/product-listing?category=${encodeURIComponent(cat.slug ?? cat.id)}`}
-                        onClick={() => setIsCatDropdownOpen(false)}
-                        className="flex items-center gap-3 px-4 py-2.5 text-xs sm:text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                      >
-                        {cat.image ? (
-                          <Image
-                            src={cat.image}
-                            alt={cat.label}
-                            width={20}
-                            height={20}
-                            className="w-5 h-5 object-cover rounded"
-                            unoptimized
-                          />
-                        ) : (
-                          <div className="w-5 h-5 rounded bg-red-100 flex items-center justify-center shrink-0">
-                            <Tag className="w-3 h-3 text-[#eb1c24]" />
-                          </div>
-                        )}
-                        <span className="truncate">{cat.label}</span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* ── Search Bar ── */}
-            <div className="flex-1 min-w-0">
-              <SmartSearch
-                variant="header"
-                placeholder="Enter your keyword..."
-                onSearch={(q) => router.push(`/product-listing?search=${encodeURIComponent(q)}`)}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
       </header>
 
       {/* ═══════════════════════════════════════════════════════════════

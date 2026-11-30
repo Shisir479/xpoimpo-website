@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
-  Heart, Minus, Plus, Shield, Truck, Undo2, Star, ShoppingCart, Copy, CheckCircle, Zap, ThumbsUp, Award
+  Heart, Minus, Plus, Shield, Truck, Undo2, Star, ShoppingCart, Copy, CheckCircle, Zap, ThumbsUp, Award, Send
 } from 'lucide-react';
 import { useGetAllProductsQuery } from '@/redux/featured/product/productApi';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
@@ -658,20 +658,46 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
             <span className="text-sm text-green-600">• {productView.sold.toLocaleString()} sold</span>
           </div>
 
-          {/* Enhanced Price Display */}
-          <div className="bg-gray-50 p-4 rounded-lg mt-4">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-3xl font-bold text-[#795548]">৳{productView.price.toFixed(0)}</span>
-              {discountPct > 0 && (
+          {/* B2B Price & Sourcing Terms Display */}
+          <div className="bg-gray-50 border border-gray-200/80 p-4 rounded-xl mt-4 space-y-2">
+            <div className="flex flex-wrap items-baseline gap-3">
+              {(product?.productInfo?.showPrice ?? true) && (product?.productInfo?.price !== null && product?.productInfo?.price !== undefined && Number(product?.productInfo?.price) > 0) ? (
                 <>
-                  <span className="text-lg text-gray-500 line-through">৳{productView.compareAt.toFixed(0)}</span>
-                  <span className="bg-red-500 text-white px-2 py-1 rounded text-sm font-medium">-{discountPct}%</span>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-3xl font-extrabold text-[#eb1c24]">
+                      {product?.productInfo?.currency === "USD" ? "$" : "৳"}
+                      {Number(product.productInfo.price).toLocaleString()}
+                    </span>
+                    <span className="text-sm font-semibold text-gray-600">
+                      / {product?.productInfo?.priceUnit || product?.description?.unit || "Piece"}
+                    </span>
+                  </div>
+
+                  {product?.productInfo?.negotiable && (
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 uppercase tracking-wider">
+                      Negotiable
+                    </span>
+                  )}
                 </>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl font-extrabold text-gray-900">
+                    Contact for Price
+                  </span>
+                  <span className="text-xs font-bold text-gray-500 bg-gray-200 px-2 py-0.5 rounded">
+                    Wholesale Inquiry Only
+                  </span>
+                </div>
               )}
             </div>
-            {discountPct > 0 && (
-              <p className="text-green-600 text-sm font-medium">You save ৳{Math.round(productView.compareAt - productView.price)}</p>
-            )}
+
+            {/* MOQ Display alongside price */}
+            <div className="flex items-center gap-2 text-xs font-semibold text-gray-700 pt-1 border-t border-gray-200/60">
+              <span className="text-gray-500 uppercase tracking-wider text-[11px]">Minimum Order Quantity (MOQ):</span>
+              <span className="text-[#eb1c24] font-black text-sm">
+                {product?.productInfo?.moq || 50} {product?.productInfo?.priceUnit || product?.description?.unit || "Pcs"}
+              </span>
+            </div>
           </div>
 
           {/* Stock Status */}
@@ -803,52 +829,60 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
             </div>
           </div>
 
-          {/* actions */}
-          <div className="mt-6 space-y-2">
-            <Button
-              onClick={handleAddToCart}
-              disabled={productView.specifications.quantity === 0 || isAddedToCart}
-              className={clsx('w-full py-6 text-lg font-semibold transition-all transform active:scale-95 hover:scale-[1.02] duration-150', {
-                'bg-gray-500 hover:bg-gray-600': productView.specifications.quantity === 0,
-                'bg-green-600 hover:bg-green-600 cursor-default': isAddedToCart,
-                'bg-[#795548] hover:bg-[#795548]/90 text-white': productView.specifications.quantity > 0 && !isAddedToCart,
-              })}
-            >
-              <ShoppingCart className="w-5 h-5 mr-2" />
-              {productView.specifications.quantity === 0 ? 'স্টক নেই' : isAddedToCart ? 'কার্টে যুক্ত করা হয়েছে' : 'কার্টে যুক্ত করুন'}
-            </Button>
-
-            <Button
-              onClick={handleBuyNow}
-              disabled={productView.specifications.quantity === 0}
-              className="btn-primary-custom w-full py-6 text-lg font-bold hover:opacity-90 transition-all transform active:scale-95 hover:scale-[1.02] duration-150 shadow-md"
-            >
-              অর্ডার করুন - ৳{productView.price.toFixed(0)}
-            </Button>
-
-            {/* Quick Actions */}
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" className="py-3" onClick={toggleWishlist}>
-                <Heart className={cn('mr-2 h-4 w-4', isInWishlist && 'fill-current text-red-500')} />
-                Wishlist
-              </Button>
-              <Button variant="outline" className="py-3" onClick={() => {
-                navigator.clipboard.writeText(window.location.href);
-                toast.success('Link copied!');
-              }}>
-                <Copy className="mr-2 h-4 w-4" />
-                Share
-              </Button>
+          {/* B2B Sourcing Actions (No Add to Cart or Checkout) */}
+          <div className="mt-8 space-y-3">
+            {/* MOQ and Lead Time Info Banner */}
+            <div className="p-3 bg-red-50/50 border border-red-100 rounded-xl text-xs space-y-1">
+              <div className="flex items-center justify-between text-gray-800">
+                <span className="font-semibold text-gray-500">Minimum Order Quantity (MOQ):</span>
+                <span className="font-extrabold text-[#eb1c24] text-sm">50 Pcs / Wholesale</span>
+              </div>
+              <div className="flex items-center justify-between text-gray-600">
+                <span>Supply Ability:</span>
+                <span className="font-medium text-gray-800">5,000 Pcs / Month</span>
+              </div>
             </div>
 
+            {/* Send Inquiry Button */}
             <Button
-              variant="outline"
-              onClick={toggleWishlist}
-              className={cn('w-full justify-center', isInWishlist && 'border-pink-300 bg-pink-50 text-pink-700')}
+              onClick={() => {
+                const subject = encodeURIComponent(`Product Inquiry: ${productView.title}`);
+                const body = encodeURIComponent(
+                  `Hello,\nI am interested in sourcing this wholesale product:\n\nProduct: ${productView.title}\nSKU: ${productView.specifications.sku}\nEstimated Quantity Required: \n\nPlease provide FOB quotation and delivery timeline.`
+                );
+                window.location.href = `mailto:sales@rongmaya.com?subject=${subject}&body=${body}`;
+              }}
+              className="w-full py-6 text-base font-bold bg-[#eb1c24] hover:bg-[#c71118] text-white shadow-md transition-all rounded-xl cursor-pointer"
             >
-              <Heart className={cn('mr-2 h-4 w-4', isInWishlist && 'fill-current text-pink-700')} />
-              {isInWishlist ? 'Added to Wishlist' : 'Add to Wishlist'}
+              <Send className="w-5 h-5 mr-2" />
+              Send Inquiry / Request a Quotation
             </Button>
+
+            {/* Quick Sourcing Actions */}
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                variant="outline"
+                className="py-5 font-semibold text-xs border-gray-300"
+                onClick={() => {
+                  router.push("/rfq-feed");
+                }}
+              >
+                <Zap className="mr-2 h-4 w-4 text-orange-500" />
+                Post RFQ for this Item
+              </Button>
+
+              <Button
+                variant="outline"
+                className="py-5 font-semibold text-xs border-gray-300"
+                onClick={() => {
+                  navigator.clipboard.writeText(window.location.href);
+                  toast.success("Catalog link copied to clipboard!");
+                }}
+              >
+                <Copy className="mr-2 h-4 w-4 text-gray-500" />
+                Share Catalog
+              </Button>
+            </div>
           </div>
 
           {/* Trust Badges */}

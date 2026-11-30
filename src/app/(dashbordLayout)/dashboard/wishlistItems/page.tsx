@@ -42,18 +42,18 @@ export default function DashboardWishlistPage() {
         productImage: item.image,
       })
     );
-    toast.success(`"${item.name}" কার্টে যোগ করা হয়েছে!`);
+    toast.success(`"${item.name}" Added to cart!`);
   };
 
   const handleRemove = (productId: string, name: string) => {
     dispatch(removeFromWishlist(productId));
-    toast.success(`"${name}" উইশলিস্ট থেকে সরানো হয়েছে`);
+    toast.success(`"${name}" Removed from wishlist`);
   };
 
   const handleClearAll = () => {
-    if (confirm("আপনি কি সম্পূর্ণ উইশলিস্ট মুছে ফেলতে চান?")) {
+    if (confirm("Are you sure you want to clear your wishlist?")) {
       dispatch(clearWishlist());
-      toast.success("উইশলিস্ট খালি করা হয়েছে");
+      toast.success("Wishlist cleared");
     }
   };
 

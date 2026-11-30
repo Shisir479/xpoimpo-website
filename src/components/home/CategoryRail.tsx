@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -22,7 +22,8 @@ import {
   Utensils,
   Footprints,
   Crown,
-  Briefcase,
+  Grid,
+  ChevronRight,
   LucideIcon,
 } from "lucide-react";
 
@@ -30,8 +31,6 @@ import {
   useGetAllCategoryQuery,
   type RemoteCategory,
 } from "@/redux/featured/category/categoryApi";
-import { useGetAllProductsQuery } from "@/redux/featured/product/productApi";
-import type { IProduct } from "@/types/product";
 
 // ─── Safe Record Helpers ─────────────────────────────────────────────────────
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -44,279 +43,161 @@ function getStr(obj: unknown, key: string): string | undefined {
   const v = getProp(obj, key);
   return typeof v === "string" ? v : undefined;
 }
-function getArray(obj: unknown, key: string): unknown[] {
-  const v = getProp(obj, key);
-  return Array.isArray(v) ? v : [];
-}
 
-// ─── Icon Mapping by Keyword ─────────────────────────────────────────────────
+// ─── Icon Mapping by Category Name ──────────────────────────────────────────
 function getCategoryIcon(name: string): LucideIcon {
   const n = name.toLowerCase();
-  if (n.includes("hot") || n.includes("trend") || n.includes("deal") || n.includes("popular")) return Flame;
-  if (n.includes("elect") || n.includes("tech") || n.includes("gadget") || n.includes("pc") || n.includes("laptop")) return Tv;
-  if (n.includes("furn") || n.includes("chair") || n.includes("bed") || n.includes("home")) return Armchair;
-  if (n.includes("garm") || n.includes("cloth") || n.includes("fash") || n.includes("dress") || n.includes("wear")) return Shirt;
-  if (n.includes("health") || n.includes("beauty") || n.includes("cosmetic") || n.includes("skin")) return Sparkles;
-  if (n.includes("bag") || n.includes("handbag") || n.includes("purse") || n.includes("luggage")) return ShoppingBag;
-  if (n.includes("baby") || n.includes("kid") || n.includes("mom") || n.includes("toy") || n.includes("child")) return Baby;
+  if (n.includes("elect") || n.includes("tech") || n.includes("gadget") || n.includes("pc")) return Tv;
+  if (n.includes("furn") || n.includes("chair") || n.includes("home")) return Armchair;
+  if (n.includes("garm") || n.includes("cloth") || n.includes("fash") || n.includes("dress") || n.includes("apparel")) return Shirt;
+  if (n.includes("health") || n.includes("beauty") || n.includes("cosmetic") || n.includes("care")) return Sparkles;
+  if (n.includes("bag") || n.includes("luggage")) return ShoppingBag;
+  if (n.includes("baby") || n.includes("kid") || n.includes("toy")) return Baby;
   if (n.includes("book") || n.includes("office") || n.includes("paper") || n.includes("stationery")) return BookOpen;
-  if (n.includes("cam") || n.includes("photo")) return Camera;
-  if (n.includes("phone") || n.includes("mobile") || n.includes("ipad")) return Smartphone;
-  if (n.includes("watch") || n.includes("clock")) return Watch;
-  if (n.includes("drink") || n.includes("tea") || n.includes("coffee") || n.includes("food") || n.includes("milk")) return Coffee;
-  if (n.includes("game") || n.includes("xbox") || n.includes("ps")) return Gamepad2;
-  if (n.includes("clock")) return Clock;
-  if (n.includes("kitchen") || n.includes("cook")) return Utensils;
-  if (n.includes("shoe") || n.includes("footwear")) return Footprints;
-  if (n.includes("hat") || n.includes("cap")) return Crown;
+  if (n.includes("phone") || n.includes("mobile")) return Smartphone;
+  if (n.includes("food") || n.includes("agro") || n.includes("grain") || n.includes("tea")) return Coffee;
+  if (n.includes("shoe") || n.includes("footwear") || n.includes("leather")) return Footprints;
+  if (n.includes("jewel") || n.includes("watch") || n.includes("gold")) return Crown;
   return Tag;
 }
 
-// ─── Product Normalizer ─────────────────────────────────────────────────────
-type UIProduct = {
+interface UICategory {
   id: string;
-  title: string;
-  thumb: string;
-  categoryTokens: string[];
-};
-
-function normalizeProduct(p: IProduct): UIProduct {
-  const id = String(p._id || (p as { id?: string }).id || "");
-  const title =
-    p.description?.name ||
-    p.name ||
-    (p as { title?: string }).title ||
-    "Product";
-
-  const rawThumb =
-    p.featuredImg ||
-    (Array.isArray(p.gallery) && p.gallery[0]) ||
-    "/placeholder.png";
-
-  const tokens: string[] = [];
-
-  // Extract category tokens from brandAndCategories
-  const bac = getProp(p, "brandAndCategories");
-  if (isRecord(bac)) {
-    const cats = getArray(bac, "categories");
-    for (const item of cats) {
-      if (typeof item === "string") {
-        tokens.push(item.trim().toLowerCase());
-      } else if (isRecord(item)) {
-        const cid = getStr(item, "_id") ?? getStr(item, "id");
-        const slug = getStr(item, "slug");
-        const nm = getStr(item, "name") ?? getStr(item, "label");
-        if (cid) tokens.push(cid.toLowerCase());
-        if (slug) tokens.push(slug.toLowerCase());
-        if (nm) tokens.push(nm.trim().toLowerCase());
-      }
-    }
-  }
-
-  // Categories flat array
-  const flatCats = getArray(p, "categories");
-  for (const c of flatCats) {
-    if (typeof c === "string") tokens.push(c.trim().toLowerCase());
-  }
-
-  return {
-    id,
-    title,
-    thumb: rawThumb,
-    categoryTokens: tokens,
-  };
+  slug: string;
+  label: string;
+  image?: string;
+  iconUrl?: string;
+  Icon: LucideIcon;
 }
 
 export default function CategoryRail({
   ssrCategories,
   ssrProducts,
 }: {
-  ssrCategories?: RemoteCategory[];
-  ssrProducts?: IProduct[];
+  ssrCategories?: any[];
+  ssrProducts?: any[];
 }) {
-  const { data: categoryData } = useGetAllCategoryQuery(undefined, {
-    skip: !!ssrCategories,
-  });
-  const rawCategories = ssrCategories ?? categoryData;
-
-  const { data: productsData, isLoading: isProductsLoading } =
-    useGetAllProductsQuery(undefined, {
-      skip: !!ssrProducts && ssrProducts.length > 0,
+  const { data: clientCategories, isLoading: isCategoriesLoading } =
+    useGetAllCategoryQuery(undefined, {
+      skip: Boolean(ssrCategories && ssrCategories.length > 0),
     });
 
-  const productsList =
-    ssrProducts && ssrProducts.length > 0 ? ssrProducts : productsData;
+  const rawCategories = useMemo(() => {
+    if (ssrCategories && ssrCategories.length > 0) return ssrCategories;
+    return clientCategories || [];
+  }, [ssrCategories, clientCategories]);
 
-  // ─── Build Category Tabs ──────────────────────────────────────────────────
-  const categoryTabs = useMemo(() => {
-    const list = Array.isArray(rawCategories) ? rawCategories : [];
-    const formatted = list.map((c) => {
-      const id = String(c._id || c.id || c.slug || "");
-      const slug = typeof c.slug === "string" ? c.slug : id;
-      const label = String(getStr(c, "name") ?? getStr(c, "label") ?? "Category");
-      return {
-        id: slug || id,
-        rawId: id,
-        slug,
-        label,
-        Icon: getCategoryIcon(label),
-      };
-    });
+  // Extract clean Category items
+  const categories = useMemo<UICategory[]>(() => {
+    if (!Array.isArray(rawCategories)) return [];
 
-    // Add "Hot Trending" as the default first category tab
-    return [
-      {
-        id: "hot-trending",
-        rawId: "hot-trending",
-        slug: "hot-trending",
-        label: "Hot Trending",
-        Icon: Flame,
-      },
-      ...formatted,
-    ];
+    return rawCategories
+      .map((cat: any) => {
+        const id = cat._id || cat.id || cat.slug || "";
+        const slug = cat.slug || id;
+        const label = cat.name || cat.label || "Category";
+        const image = cat.image || cat.bannerImg || "";
+        const iconUrl = cat.icon?.url || (typeof cat.icon === "string" ? cat.icon : undefined);
+        const Icon = getCategoryIcon(label);
+
+        return {
+          id,
+          slug,
+          label,
+          image,
+          iconUrl,
+          Icon,
+        };
+      })
+      .filter((c) => Boolean(c.label));
   }, [rawCategories]);
 
-  // Active category state - initially first tab is active
-  const [activeTabId, setActiveTabId] = useState<string>("hot-trending");
-
-  // Keep first category active if tabs change
-  useEffect(() => {
-    if (categoryTabs.length > 0 && !categoryTabs.some((t) => t.id === activeTabId)) {
-      setActiveTabId(categoryTabs[0].id);
-    }
-  }, [categoryTabs, activeTabId]);
-
-  // ─── Normalized Products ──────────────────────────────────────────────────
-  const normalizedProducts = useMemo<UIProduct[]>(() => {
-    if (!Array.isArray(productsList)) return [];
-    return productsList.map(normalizeProduct);
-  }, [productsList]);
-
-  // ─── Filtered Products for Active Tab ──────────────────────────────────────
-  const displayedProducts = useMemo(() => {
-    if (activeTabId === "hot-trending") {
-      return normalizedProducts.slice(0, 16);
-    }
-
-    const currentTab = categoryTabs.find((t) => t.id === activeTabId);
-    if (!currentTab) return normalizedProducts.slice(0, 16);
-
-    const tokenMatches = [
-      currentTab.id.toLowerCase(),
-      currentTab.rawId.toLowerCase(),
-      currentTab.slug.toLowerCase(),
-      currentTab.label.trim().toLowerCase(),
-    ];
-
-    const matched = normalizedProducts.filter((p) =>
-      p.categoryTokens.some((t) => tokenMatches.includes(t))
-    );
-
-    return matched.slice(0, 16);
-  }, [activeTabId, categoryTabs, normalizedProducts]);
-
-  const isLoading = isProductsLoading && (!productsList || productsList.length === 0);
+  const isLoading = isCategoriesLoading && (!rawCategories || rawCategories.length === 0);
 
   return (
-    <div className="w-full select-none">
-      {/* ═══════════════════════════════════════════════════════════════
-          HEADER: "Search Trending" Title + Horizontal Category Tabs
-      ═══════════════════════════════════════════════════════════════ */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-gray-200/90 gap-4 mb-6">
-        {/* Left: Title with Red Bottom Line */}
-        <div className="relative shrink-0 pb-3">
-          <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight font-sans">
-            Search Trending
+    <div className="w-full select-none space-y-4">
+      {/* ── Section Header ── */}
+      <div className="flex items-center justify-between border-b border-gray-200/80 pb-3">
+        <div>
+          <span className="text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
+            Wholesale Markets
+          </span>
+          <h2 className="text-lg sm:text-2xl font-black text-gray-900 tracking-tight">
+            Browse Sourcing Categories
           </h2>
-          <div className="absolute -bottom-px left-0 w-16 sm:w-20 h-[3px] bg-[#eb1c24] rounded-full" />
         </div>
 
-        {/* Right: Horizontally Scrollable Category Tabs */}
-        <div className="flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar scroll-smooth py-1 px-1">
-          {categoryTabs.map((tab) => {
-            const isActive = activeTabId === tab.id;
-            const IconComponent = tab.Icon;
-
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTabId(tab.id)}
-                className={`group relative flex flex-col items-center justify-center gap-1.5 pb-3 transition-all duration-200 cursor-pointer shrink-0 ${
-                  isActive ? "text-[#eb1c24]" : "text-gray-700 hover:text-[#eb1c24]"
-                }`}
-              >
-                {/* Category Icon */}
-                <IconComponent
-                  className={`w-5 h-5 transition-transform duration-200 group-hover:scale-110 ${
-                    isActive ? "text-[#eb1c24] stroke-[2.2px]" : "text-gray-800 group-hover:text-[#eb1c24] stroke-[1.8px]"
-                  }`}
-                />
-
-                {/* Category Label */}
-                <span
-                  className={`text-xs sm:text-[13px] whitespace-nowrap transition-colors ${
-                    isActive ? "font-bold text-[#eb1c24]" : "font-medium text-gray-700 group-hover:text-[#eb1c24]"
-                  }`}
-                >
-                  {tab.label}
-                </span>
-
-                {/* Active Red Bottom Indicator */}
-                {isActive && (
-                  <div className="absolute -bottom-px inset-x-0 h-[2.5px] bg-[#eb1c24] rounded-t-sm animate-in fade-in zoom-in-95 duration-200" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <Link
+          href="/product-listing"
+          className="text-xs sm:text-sm font-bold text-gray-600 hover:text-[#eb1c24] flex items-center gap-1 transition"
+        >
+          <span>All Categories</span>
+          <ChevronRight size={15} />
+        </Link>
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          PRODUCT GRID: Square Product Cards (Image + Name below)
-      ═══════════════════════════════════════════════════════════════ */}
+      {/* ── Category Cards Grid ── */}
       {isLoading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4 lg:gap-5 animate-pulse">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4 animate-pulse">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="flex flex-col items-center">
-              <div className="w-full aspect-square bg-gray-100 rounded-sm" />
-              <div className="h-3.5 bg-gray-100 rounded w-3/4 mt-2" />
+            <div
+              key={i}
+              className="bg-white rounded-xl border border-gray-200 p-4 flex flex-col items-center justify-center space-y-2 h-28"
+            >
+              <div className="w-12 h-12 rounded-full bg-gray-100" />
+              <div className="h-3 w-16 bg-gray-100 rounded" />
             </div>
           ))}
         </div>
-      ) : displayedProducts.length === 0 ? (
-        <div className="text-center py-10 text-gray-400 text-sm">
-          No products found
+      ) : categories.length === 0 ? (
+        <div className="text-center py-8 text-gray-400 text-sm">
+          No categories found
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4 lg:gap-5">
-          {displayedProducts.map((p) => {
-            const productHref = `/product-details?id=${encodeURIComponent(p.id)}`;
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4">
+          {categories.map((cat) => {
+            const Icon = cat.Icon;
+            const categoryHref = `/product-listing?category=${encodeURIComponent(cat.slug || cat.id)}`;
 
             return (
               <Link
-                key={p.id}
-                href={productHref}
-                className="group flex flex-col items-center cursor-pointer"
+                key={cat.id}
+                href={categoryHref}
+                className="group bg-white hover:bg-red-50/30 rounded-xl border border-gray-200/90 hover:border-[#eb1c24]/50 p-4 flex flex-col items-center justify-center text-center transition-all duration-200 hover:shadow-md cursor-pointer"
               >
-                {/* Product Image Square Card */}
-                <div className="w-full aspect-square bg-[#f5f5f7] hover:bg-[#ebebee] rounded-sm flex items-center justify-center p-3 relative overflow-hidden transition-all duration-300 group-hover:shadow-md">
-                  <Image
-                    src={p.thumb}
-                    alt={p.title}
-                    fill
-                    className="object-contain p-2.5 group-hover:scale-105 transition-transform duration-300"
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 12.5vw"
-                    unoptimized={p.thumb.startsWith("http")}
-                  />
+                {/* Category Icon or Image */}
+                <div className="w-14 h-14 rounded-full bg-gray-50 group-hover:bg-white flex items-center justify-center mb-2.5 transition-colors overflow-hidden border border-gray-100 shadow-xs relative">
+                  {cat.image ? (
+                    <Image
+                      src={cat.image}
+                      alt={cat.label}
+                      fill
+                      className="object-cover group-hover:scale-110 transition-transform duration-300"
+                      sizes="56px"
+                      unoptimized
+                    />
+                  ) : cat.iconUrl ? (
+                    <Image
+                      src={cat.iconUrl}
+                      alt={cat.label}
+                      width={30}
+                      height={30}
+                      className="object-contain"
+                      unoptimized
+                    />
+                  ) : (
+                    <Icon className="w-6 h-6 text-gray-700 group-hover:text-[#eb1c24] transition-colors" />
+                  )}
                 </div>
 
-                {/* Product Title below */}
-                <p
-                  className="text-xs sm:text-[13px] font-medium text-gray-800 text-center truncate w-full mt-2.5 group-hover:text-[#eb1c24] transition-colors"
-                  title={p.title}
-                >
-                  {p.title}
-                </p>
+                {/* Category Name */}
+                <span className="text-xs sm:text-[13px] font-bold text-gray-800 group-hover:text-[#eb1c24] transition-colors line-clamp-1 max-w-full">
+                  {cat.label}
+                </span>
+
+                <span className="text-[10px] text-gray-400 mt-0.5 group-hover:text-red-500 transition-colors">
+                  Explore Hub
+                </span>
               </Link>
             );
           })}

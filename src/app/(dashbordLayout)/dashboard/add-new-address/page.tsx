@@ -194,7 +194,7 @@ export default function AddAddressForm() {
               <Label htmlFor="title">Address Name</Label>
               <Input
                 id="title"
-                placeholder="বাসা, অফিস, ইত্যাদি"
+                placeholder="Home, Office, Warehouse"
                 value={formData.title}
                 onChange={(e) => handleInputChange("title", e.target.value)}
                 className="h-11"
@@ -206,7 +206,7 @@ export default function AddAddressForm() {
               <Label htmlFor="street">Street Address</Label>
               <Input
                 id="street"
-                placeholder="১২৩ ধানমন্ডি রোড, ফ্ল্যাট ৪বি"
+                placeholder="123 Dhanmondi Road, Suite 4B"
                 value={formData.street}
                 onChange={(e) => handleInputChange("street", e.target.value)}
                 className="h-11"
@@ -220,7 +220,7 @@ export default function AddAddressForm() {
                 <Label htmlFor="city">City</Label>
                 <Input
                   id="city"
-                  placeholder="ঢাকা"
+                  placeholder="Dhaka"
                   value={formData.city}
                   onChange={(e) => handleInputChange("city", e.target.value)}
                   className="h-11"
@@ -231,7 +231,7 @@ export default function AddAddressForm() {
                 <Label htmlFor="state">State/Division</Label>
                 <Input
                   id="state"
-                  placeholder="ঢাকা বিভাগ"
+                  placeholder="Dhaka Division"
                   value={formData.state}
                   onChange={(e) => handleInputChange("state", e.target.value)}
                   className="h-11"
@@ -246,7 +246,7 @@ export default function AddAddressForm() {
                 <Label htmlFor="zip-code">Postal Code</Label>
                 <Input
                   id="zip-code"
-                  placeholder="১২০০"
+                  placeholder="1200"
                   value={formData["zip-code"]}
                   onChange={(e) => handleInputChange("zip-code", e.target.value)}
                   className="h-11"
@@ -257,14 +257,14 @@ export default function AddAddressForm() {
                 <Label htmlFor="country">Country</Label>
                 <Select onValueChange={(value) => handleInputChange("country", value)} required>
                   <SelectTrigger className="h-11">
-                    <SelectValue placeholder="দেশ নির্বাচন করুন" />
+                    <SelectValue placeholder="Select Country" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Bangladesh">বাংলাদেশ</SelectItem>
-                    <SelectItem value="India">ভারত</SelectItem>
-                    <SelectItem value="Pakistan">পাকিস্তান</SelectItem>
-                    <SelectItem value="United States">যুক্তরাষ্ট্র</SelectItem>
-                    <SelectItem value="United Kingdom">যুক্তরাজ্য</SelectItem>
+                    <SelectItem value="Bangladesh">Bangladesh</SelectItem>
+                    <SelectItem value="India">India</SelectItem>
+                    <SelectItem value="Pakistan">Pakistan</SelectItem>
+                    <SelectItem value="United States">United States</SelectItem>
+                    <SelectItem value="United Kingdom">United Kingdom</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -280,7 +280,7 @@ export default function AddAddressForm() {
                 }
               />
               <Label htmlFor="isDefault" className="text-sm text-gray-700">
-                ডিফল্ট শিপিং ঠিকানা হিসেবে সেট করুন
+                Set as default shipping address
               </Label>
             </div>
           </div>

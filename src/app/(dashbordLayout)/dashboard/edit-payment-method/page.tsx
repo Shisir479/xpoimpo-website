@@ -58,10 +58,10 @@ export default function EditPaymentMethod() {
         : [...existing, newMethod];
 
       localStorage.setItem(storageKey, JSON.stringify(updated));
-      toast.success("পেমেন্ট মেথড আপডেট হয়েছে!");
+      toast.success("Payment method updated successfully!");
       router.push("/dashboard/add-payment-method-form");
     } catch {
-      toast.error("আপডেট করা সম্ভব হয়নি");
+      toast.error("Unable to update payment method");
     }
   };
 
