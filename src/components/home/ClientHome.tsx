@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -25,6 +25,9 @@ import FeaturedProductCards from "@/components/home/FeaturedProductCards";
 import ProductCard from "@/components/product/ProductCard";
 import { useGetAllProductsLimitedQuery } from "@/redux/featured/product/productApi";
 import { useGetAllShopsQuery } from "@/redux/featured/shop/shopApi";
+import { useSession } from "next-auth/react";
+import { useAppSelector } from "@/redux/hooks";
+import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
 
 export default function ClientHome({
   ssrProducts,
@@ -52,41 +55,40 @@ export default function ClientHome({
     ? shopsData
     : [];
 
-  const [rfqSample] = useState([
-    {
-      id: "RFQ-101",
-      title: "Need 5,000 pcs 100% Combed Cotton Crewneck T-Shirts 180GSM",
-      buyer: "Apex International Sourcing",
-      category: "Apparel & Garments",
-      quantity: "5,000 Pcs",
-      target: "USD $1.80 / Pc",
-      destination: "Dhaka Export Zone",
-      time: "20 mins ago",
-      verified: true,
-    },
-    {
-      id: "RFQ-102",
-      title: "Finished Cow Crust Leather Natural Drum Dyed 1.2 - 1.4 mm",
-      buyer: "Modern Footwear Manufacturing",
-      category: "Leather & Footwear",
-      quantity: "2,000 Sq Ft",
-      target: "Negotiable",
-      destination: "Savar Tannery Estate",
-      time: "1 hour ago",
-      verified: true,
-    },
-    {
-      id: "RFQ-103",
-      title: "Aromatic Kalijira Rice Standard Export Sorting 50KG Bags",
-      buyer: "Al-Barakah Commodity Trading",
-      category: "Agro & Food Processing",
-      quantity: "15 Metric Tons",
-      target: "BDT 118 / KG",
-      destination: "Chittagong Port",
-      time: "2 hours ago",
-      verified: true,
-    },
-  ]);
+  const { data: session } = useSession();
+  const currentUser = useAppSelector(selectCurrentUser);
+  const userRole = (
+    (session?.user as any)?.role ||
+    currentUser?.role ||
+    ""
+  ).toLowerCase();
+  const canViewRfqFeed =
+    userRole === "vendor" ||
+    userRole === "seller" ||
+    userRole === "admin" ||
+    userRole === "super-admin";
+
+  const [rfqList, setRfqList] = useState<any[]>([]);
+
+  useEffect(() => {
+    async function loadRfqs() {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/rfq`
+        );
+        const json = await res.json();
+        const list = Array.isArray(json?.data)
+          ? json.data
+          : Array.isArray(json)
+          ? json
+          : [];
+        setRfqList(list.slice(0, 3));
+      } catch {
+        setRfqList([]);
+      }
+    }
+    loadRfqs();
+  }, []);
 
   return (
     <main className="bg-[#f8f9fa] w-full space-y-10 pb-16">
@@ -148,7 +150,8 @@ export default function ClientHome({
         <FeaturedProductCards ssrFeatured={ssrFeatured} />
       </section> */}
 
-      {/* ── 6. LATEST BUYING REQUESTS (RFQ FEED) ── */}
+      {/* ── 6. LATEST BUYING REQUESTS (RFQ FEED - VENDORS ONLY) ── */}
+      {canViewRfqFeed && rfqList.length > 0 && (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
         <div className="flex items-center justify-between border-b border-gray-200/80 pb-3">
           <div>
@@ -170,38 +173,48 @@ export default function ClientHome({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {rfqSample.map((rfq) => (
+          {rfqList.map((rfq: any) => (
             <div
-              key={rfq.id}
+              key={rfq._id}
               className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs hover:border-[#eb1c24]/50 hover:shadow-md transition flex flex-col justify-between space-y-3"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono text-gray-400 font-bold">{rfq.id}</span>
+                  <span className="font-mono text-gray-400 font-bold">
+                    RFQ-{String(rfq._id || "").slice(-5).toUpperCase()}
+                  </span>
                   <span className="text-gray-400 flex items-center gap-1 text-[11px]">
-                    <Clock size={11} /> {rfq.time}
+                    <Clock size={11} />{" "}
+                    {rfq.createdAt
+                      ? new Date(rfq.createdAt).toLocaleDateString()
+                      : "Recent"}
                   </span>
                 </div>
                 <h4 className="text-sm font-bold text-gray-900 hover:text-[#eb1c24] transition line-clamp-2">
                   {rfq.title}
                 </h4>
                 <div className="text-xs text-gray-500">
-                  Buyer: <strong className="text-gray-800">{rfq.buyer}</strong>
+                  Category: <strong className="text-gray-800">{rfq.category}</strong>
                 </div>
               </div>
 
               <div className="pt-2 border-t border-gray-100 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-gray-500">Required Quantity:</span>
-                  <span className="font-extrabold text-gray-900">{rfq.quantity}</span>
+                  <span className="font-extrabold text-gray-900">
+                    {rfq.quantity} {rfq.unit || "Pcs"}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-gray-500">Target Budget:</span>
-                  <span className="font-bold text-[#eb1c24]">{rfq.target}</span>
+                  <span className="font-bold text-[#eb1c24]">
+                    {rfq.targetPrice ? `৳${rfq.targetPrice}` : "Negotiable"}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-gray-500">
                   <span className="flex items-center gap-1">
-                    <MapPin size={11} className="text-gray-400" /> {rfq.destination}
+                    <MapPin size={11} className="text-gray-400" />{" "}
+                    {rfq.deliveryLocation || "Bangladesh"}
                   </span>
                 </div>
 
@@ -219,6 +232,7 @@ export default function ClientHome({
           ))}
         </div>
       </section>
+      )}
 
       {/* ── 7. FEATURED PRODUCTS (WHOLESALE SHOWCASE) ── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
@@ -325,7 +339,7 @@ export default function ClientHome({
                       <MapPin size={11} className="text-gray-400" /> {city}
                     </span>
                     <Link
-                      href={`/shops/shop/${shopId}`}
+                      href={`/product-listing?shopId=${shopId}&shopName=${encodeURIComponent(shopName)}`}
                       className="font-bold text-[#eb1c24] hover:text-[#c71118] flex items-center gap-1 transition text-xs"
                     >
                       <span>Visit Shop</span>

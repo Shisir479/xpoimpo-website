@@ -8,6 +8,8 @@ import Footer from "@/components/footer/footer";
 import DashboardSideber from "@/components/Siderbar-dashbord/Dashbord-sideber";
 import SmallNavbar from "@/components/SmallNavbar/SmallNavbar";
 import Navbar from "@/components/modules/Navbar/Navbar";
+import VendorDashboardShell from "@/components/vendor/VendorDashboardShell";
+import BuyerDashboardShell from "@/components/buyer/BuyerDashboardShell";
 
 interface AccountLayoutProps {
   children: React.ReactNode;
@@ -18,6 +20,10 @@ export default function AccountLayout({ children }: AccountLayoutProps) {
   const pathname = usePathname();
 
   const isCheckoutPage = pathname.startsWith("/dashboard/checkout");
+  const isVendorDashboard = pathname.startsWith("/dashboard/vendor-dashboard");
+  const isBuyerDashboard =
+    pathname.startsWith("/dashboard/buyer-dashboard") ||
+    pathname.startsWith("/dashboard/user-dashboard");
   const showSidebar = !isCheckoutPage;
 
   useEffect(() => {
@@ -29,6 +35,14 @@ export default function AccountLayout({ children }: AccountLayoutProps) {
   useEffect(() => {
     setSidebarOpen(false);
   }, [pathname]);
+
+  if (isVendorDashboard) {
+    return <VendorDashboardShell>{children}</VendorDashboardShell>;
+  }
+
+  if (isBuyerDashboard) {
+    return <BuyerDashboardShell>{children}</BuyerDashboardShell>;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f8fafc]">

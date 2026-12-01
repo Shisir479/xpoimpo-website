@@ -57,7 +57,7 @@ export default function AuthForm({ type }: AuthFormProps) {
       } else {
         const userRole = await handleLogin(data);
         if (userRole === "vendor" || userRole === "seller") {
-          window.location.href = "http://localhost:3001/vendor";
+          router.push("/dashboard/vendor-dashboard");
         } else if (userRole === "admin" || userRole === "super-admin") {
           window.location.href = "http://localhost:3001/admin";
         } else {

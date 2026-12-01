@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Star, MapPin, Search } from "lucide-react";
 import Link from "next/link";
 import { useGetAllShopsQuery } from "@/redux/featured/shop/shopApi";
+import { useGetAllProductsQuery } from "@/redux/featured/product/productApi";
 import Image from "next/image";
 
 export default function ShopsPage() {
@@ -14,6 +15,7 @@ export default function ShopsPage() {
 
   // fetch shops from API
   const { data: shopsData = [], isLoading, isError } = useGetAllShopsQuery();
+  const { data: allProducts = [] } = useGetAllProductsQuery();
 
   // debug
   useEffect(() => {
@@ -40,7 +42,7 @@ export default function ShopsPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Search Bar */}
       <div className="flex items-center bg-gray-100 rounded-full px-4 py-2">
         <Search className="w-5 h-5 text-gray-400" />
@@ -75,7 +77,14 @@ export default function ShopsPage() {
                     <h3 className="text-[16px] font-bold">
                       {shop?.basicInfo?.name ?? "Unnamed Shop"}
                     </h3>
-                    <Badge variant="secondary" className="text-xs capitalize">
+                    <Badge
+                      variant="secondary"
+                      className={`text-xs capitalize ${
+                        shop?.status === "active"
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : "bg-gray-100 text-gray-600"
+                      }`}
+                    >
                       {shop?.status ?? "pending"}
                     </Badge>
                   </div>
@@ -97,8 +106,15 @@ export default function ShopsPage() {
               <div className="mt-3 space-y-1 text-sm">
                 <p className="flex justify-between">
                   <span className="text-xs text-[#64748B]">Products</span>
-                  <span>
-                    {Array.isArray(shop?.products) ? shop.products.length : 0}
+                  <span className="font-bold text-gray-900">
+                    {Array.isArray(allProducts)
+                      ? allProducts.filter(
+                          (p: any) =>
+                            String(p.shopId?._id || p.shopId) === String(shop?._id)
+                        ).length
+                      : Array.isArray(shop?.products)
+                      ? shop.products.length
+                      : 0}
                   </span>
                 </p>
 
@@ -122,9 +138,11 @@ export default function ShopsPage() {
               </div>
 
               {/* Button */}
-              <Link href={`/shops/shop/${shop?._id || ""}`}>
+              <Link
+                href={`/product-listing?shopId=${shop?._id || ""}&shopName=${encodeURIComponent(shop?.basicInfo?.name || "Shop")}`}
+              >
                 <Button
-                  className="mt-4 w-full bg-gray-50 text-gray-700 hover:bg-orange-600 "
+                  className="mt-4 w-full bg-red-50 text-[#eb1c24] hover:bg-[#eb1c24] hover:text-white font-bold transition"
                   variant="default"
                 >
                   Visit Shop

@@ -176,16 +176,6 @@ export default function Footer() {
                   All Products
                 </Link>
               </li>
-              <li>
-                <Link href="/deals" className="text-gray-400 hover:text-[#eb1c24] hover:translate-x-1 transition-all inline-block">
-                  Flash Deals
-                </Link>
-              </li>
-              <li>
-                <Link href="/all-product-brand" className="text-gray-400 hover:text-[#eb1c24] hover:translate-x-1 transition-all inline-block">
-                  Top Brands
-                </Link>
-              </li>
             </ul>
           </div>
 
@@ -198,23 +188,13 @@ export default function Footer() {
 
             <ul className="space-y-2.5 text-xs sm:text-[13px]">
               <li>
-                <Link href="/dashboard" className="text-gray-400 hover:text-[#eb1c24] hover:translate-x-1 transition-all inline-block">
-                  My Account
-                </Link>
-              </li>
-              <li>
-                <Link href="/track-order" className="text-gray-400 hover:text-[#eb1c24] hover:translate-x-1 transition-all inline-block">
-                  Order Tracking
+                <Link href="/shops" className="text-gray-400 hover:text-[#eb1c24] hover:translate-x-1 transition-all inline-block">
+                  Shops
                 </Link>
               </li>
               <li>
                 <Link href="/wishlist" className="text-gray-400 hover:text-[#eb1c24] hover:translate-x-1 transition-all inline-block">
                   My Wishlist
-                </Link>
-              </li>
-              <li>
-                <Link href="/dashboard/checkout" className="text-gray-400 hover:text-[#eb1c24] hover:translate-x-1 transition-all inline-block">
-                  View Cart
                 </Link>
               </li>
               <li>

@@ -11,6 +11,8 @@ import {
   Heart, Minus, Plus, Shield, Truck, Undo2, Star, ShoppingCart, Copy, CheckCircle, Zap, ThumbsUp, Award, Send
 } from 'lucide-react';
 import { useGetAllProductsQuery } from '@/redux/featured/product/productApi';
+import { useSession } from 'next-auth/react';
+import { selectCurrentUser } from '@/redux/featured/auth/authSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { addToCart, selectCartItems } from '@/redux/featured/cart/cartSlice';
 import {
@@ -86,6 +88,33 @@ interface ProductDetailsProps {
 export default function ProductDetails({ product }: ProductDetailsProps) {
   const dispatch = useAppDispatch();
   const router = useRouter();
+  const { data: session } = useSession();
+  const currentUser = useAppSelector(selectCurrentUser);
+  const reduxToken = useAppSelector((state: any) => state.auth?.token);
+  const token =
+    reduxToken ||
+    (session as any)?.accessToken ||
+    (session as any)?.user?.accessToken;
+  const userId =
+    (session?.user as any)?._id ||
+    (session?.user as any)?.id ||
+    currentUser?._id ||
+    currentUser?.id;
+  const userRole = (
+    (session?.user as any)?.role ||
+    currentUser?.role ||
+    ""
+  ).toLowerCase();
+  const isVendorUser = userRole === "vendor" || userRole === "seller";
+
+  const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
+  const [inquiryQty, setInquiryQty] = useState<number>(
+    (product as any)?.productInfo?.moq || 50
+  );
+  const [inquiryTargetPrice, setInquiryTargetPrice] = useState("");
+  const [inquiryNote, setInquiryNote] = useState("");
+  const [sendingInquiry, setSendingInquiry] = useState(false);
+
   const trackedProductId = useRef<string | null>(null);
 
   const { data: productsData } = useGetAllProductsQuery();
@@ -843,33 +872,175 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
               </div>
             </div>
 
-            {/* Send Inquiry Button */}
-            <Button
-              onClick={() => {
-                const subject = encodeURIComponent(`Product Inquiry: ${productView.title}`);
-                const body = encodeURIComponent(
-                  `Hello,\nI am interested in sourcing this wholesale product:\n\nProduct: ${productView.title}\nSKU: ${productView.specifications.sku}\nEstimated Quantity Required: \n\nPlease provide FOB quotation and delivery timeline.`
-                );
-                window.location.href = `mailto:sales@rongmaya.com?subject=${subject}&body=${body}`;
-              }}
-              className="w-full py-6 text-base font-bold bg-[#eb1c24] hover:bg-[#c71118] text-white shadow-md transition-all rounded-xl cursor-pointer"
-            >
-              <Send className="w-5 h-5 mr-2" />
-              Send Inquiry / Request a Quotation
-            </Button>
+            {/* Send Inquiry Button (Hidden for Vendors) */}
+            {!isVendorUser && (
+              <Button
+                onClick={() => {
+                  setInquiryModalOpen(true);
+                }}
+                className="w-full py-6 text-base font-bold bg-[#eb1c24] hover:bg-[#c71118] text-white shadow-md transition-all rounded-xl cursor-pointer"
+              >
+                <Send className="w-5 h-5 mr-2" />
+                Send Inquiry / Request a Quotation
+              </Button>
+            )}
+
+            {inquiryModalOpen && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+                <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+                  <div className="flex items-center justify-between border-b pb-3">
+                    <h3 className="text-base font-black text-gray-900">
+                      Request a Quotation
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setInquiryModalOpen(false)}
+                      className="text-gray-400 hover:text-gray-700 font-bold"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (!userId) {
+                        toast.error("Please login as a Buyer to send an inquiry.");
+                        router.push("/auth/login");
+                        return;
+                      }
+                      setSendingInquiry(true);
+                      try {
+                        const baseUrl =
+                          process.env.NEXT_PUBLIC_BASE_API ||
+                          "http://localhost:5000/api/v1";
+                        const res = await fetch(`${baseUrl}/rfq`, {
+                          method: "POST",
+                          credentials: "include",
+                          headers: {
+                            "Content-Type": "application/json",
+                            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                          },
+                          body: JSON.stringify({
+                            buyerId: userId,
+                            targetShopId:
+                              (product as any)?.shopId?._id ||
+                              (product as any)?.shopId ||
+                              undefined,
+                            productId: product?._id,
+                            title: `Product Inquiry: ${productView.title}`,
+                            category:
+                              (product as any)?.brandAndCategories?.categories?.[0]?.name ||
+                              "General Wholesale",
+                            quantity: Number(inquiryQty) || 1,
+                            unit: (product as any)?.description?.unit || "Piece",
+                            targetPrice: inquiryTargetPrice
+                              ? Number(inquiryTargetPrice)
+                              : undefined,
+                            deliveryLocation: "Bangladesh",
+                            description:
+                              inquiryNote.trim() ||
+                              `Requesting wholesale quotation for ${productView.title} (SKU: ${productView.specifications.sku || "N/A"})`,
+                          }),
+                        });
+                        const json = await res.json();
+                        if (json.success) {
+                          toast.success("Quotation request sent successfully!");
+                          setInquiryModalOpen(false);
+                          setInquiryNote("");
+                          setInquiryTargetPrice("");
+                        } else {
+                          toast.error(json.message || "Failed to send inquiry");
+                        }
+                      } catch (err: any) {
+                        toast.error(err.message || "Error sending inquiry");
+                      } finally {
+                        setSendingInquiry(false);
+                      }
+                    }}
+                    className="space-y-3 text-xs"
+                  >
+                    <div className="p-3 bg-gray-50 rounded-xl font-semibold text-gray-800">
+                      {productView.title}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="font-bold text-gray-700 block mb-1">
+                          Required Quantity *
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          required
+                          value={inquiryQty}
+                          onChange={(e) => setInquiryQty(Number(e.target.value))}
+                          className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none focus:border-[#eb1c24]"
+                        />
+                      </div>
+                      <div>
+                        <label className="font-bold text-gray-700 block mb-1">
+                          Target Price (৳)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          placeholder="Optional"
+                          value={inquiryTargetPrice}
+                          onChange={(e) => setInquiryTargetPrice(e.target.value)}
+                          className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="font-bold text-gray-700 block mb-1">
+                        Message / Requirements
+                      </label>
+                      <textarea
+                        rows={3}
+                        placeholder="Mention custom packaging, sample request, or delivery timeline..."
+                        value={inquiryNote}
+                        onChange={(e) => setInquiryNote(e.target.value)}
+                        className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none focus:border-[#eb1c24]"
+                      />
+                    </div>
+
+                    <div className="pt-2 flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setInquiryModalOpen(false)}
+                        className="px-4 py-2 border border-gray-200 rounded-xl font-bold text-gray-600"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={sendingInquiry}
+                        className="px-5 py-2 bg-[#eb1c24] hover:bg-[#c71118] text-white rounded-xl font-bold"
+                      >
+                        {sendingInquiry ? "Sending..." : "Send Request"}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
 
             {/* Quick Sourcing Actions */}
             <div className="grid grid-cols-2 gap-2">
-              <Button
-                variant="outline"
-                className="py-5 font-semibold text-xs border-gray-300"
-                onClick={() => {
-                  router.push("/rfq-feed");
-                }}
-              >
-                <Zap className="mr-2 h-4 w-4 text-orange-500" />
-                Post RFQ for this Item
-              </Button>
+              {!isVendorUser && (
+                <Button
+                  variant="outline"
+                  className="py-5 font-semibold text-xs border-gray-300"
+                  onClick={() => {
+                    router.push("/rfq-feed");
+                  }}
+                >
+                  <Zap className="mr-2 h-4 w-4 text-orange-500" />
+                  Post RFQ for this Item
+                </Button>
+              )}
 
               <Button
                 variant="outline"

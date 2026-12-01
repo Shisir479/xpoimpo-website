@@ -423,13 +423,14 @@ export default function Navbar() {
                       </div>
                       <div className="py-1">
                         {(userRole === "vendor" || userRole === "seller") ? (
-                          <a
-                            href="http://localhost:3001/vendor"
-                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 transition-colors"
+                          <Link
+                            href="/dashboard/vendor-dashboard"
+                            onClick={() => setIsTier2UserDropdownOpen(false)}
+                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-[#eb1c24] bg-red-50/60 hover:bg-red-50 transition-colors"
                           >
-                            <LayoutDashboard className="w-3.5 h-3.5 text-purple-600" />
+                            <LayoutDashboard className="w-3.5 h-3.5 text-[#eb1c24]" />
                             👑 Merchant / Vendor Dashboard
-                          </a>
+                          </Link>
                         ) : (userRole === "admin" || userRole === "super-admin") ? (
                           <a
                             href="http://localhost:3001/admin"
@@ -440,7 +441,7 @@ export default function Navbar() {
                           </a>
                         ) : (
                           <Link
-                            href="/dashboard/user-dashboard"
+                            href="/dashboard/buyer-dashboard"
                             onClick={() => setIsTier2UserDropdownOpen(false)}
                             className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
                           >

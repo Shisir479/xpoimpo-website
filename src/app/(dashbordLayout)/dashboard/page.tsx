@@ -29,7 +29,7 @@ export default function DashboardPage() {
       if (role === "vendor" || role === "seller") {
         router.replace("/dashboard/vendor-dashboard");
       } else {
-        router.replace("/dashboard/user-dashboard");
+        router.replace("/dashboard/buyer-dashboard");
       }
     }
   }, [status, isAuthenticated, router]);

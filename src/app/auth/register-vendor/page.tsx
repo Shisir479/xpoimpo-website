@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Store, ArrowRight, ShieldCheck, DollarSign, CreditCard, Upload, Image as ImageIcon, X } from "lucide-react";
+import { Check, Store, ArrowRight, ShieldCheck, DollarSign, CreditCard, Upload, Image as ImageIcon, X, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 
 const CATEGORIES = [
@@ -52,6 +52,7 @@ export default function VendorRegisterPage() {
   const [ownerName, setOwnerName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [contactNo, setContactNo] = useState("");
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [district, setDistrict] = useState("Dhaka");
@@ -489,15 +490,24 @@ export default function VendorRegisterPage() {
                 <label className="block text-xs font-bold uppercase text-gray-700 mb-1">
                   Password *
                 </label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  placeholder="At least 6 characters"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#eb1c24] focus:ring-1 focus:ring-[#eb1c24] focus:outline-none"
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    minLength={6}
+                    placeholder="At least 6 characters"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-3.5 py-2.5 pr-10 border border-gray-200 rounded-xl text-sm focus:border-[#eb1c24] focus:ring-1 focus:ring-[#eb1c24] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

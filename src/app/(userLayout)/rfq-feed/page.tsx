@@ -1,429 +1,541 @@
 "use client";
 
-import React, { useState } from "react";
-import Link from "next/link";
+import React, { useState, useEffect, useCallback } from "react";
+import { useSession } from "next-auth/react";
+import { useAppSelector } from "@/redux/hooks";
+import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
 import {
   Search,
-  Filter,
   Clock,
   MapPin,
-  ShieldCheck,
   Send,
-  SlidersHorizontal,
-  ChevronRight,
-  Building,
-  Calendar,
-  AlertCircle,
-  FileText,
+  PlusCircle,
+  MessageSquare,
+  Package,
+  X,
+  RefreshCw,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
-export default function AlibabaStyleRFQPage() {
-  const [activeTab, setActiveTab] = useState<"market" | "my_rfqs">("market");
-  const [selectedCategory, setSelectedCategory] = useState("All");
+const CATEGORIES = [
+  "All Categories",
+  "Apparel & Accessories",
+  "Textiles & Fabric",
+  "Shoes & Accessories",
+  "Home & Garden",
+  "Packaging & Printing",
+  "Consumer Electronics",
+  "Agriculture & Food",
+  "Beauty & Personal Care",
+];
+
+export default function RFQFeedPage() {
+  const { data: session } = useSession();
+  const currentUser = useAppSelector(selectCurrentUser);
+  const reduxToken = useAppSelector((state: any) => state.auth?.token);
+  const token =
+    reduxToken ||
+    (session as any)?.accessToken ||
+    (session as any)?.user?.accessToken;
+
+  const userId =
+    (session?.user as any)?._id ||
+    (session?.user as any)?.id ||
+    currentUser?._id ||
+    currentUser?.id;
+  const userRole = (
+    (session?.user as any)?.role ||
+    currentUser?.role ||
+    "customer"
+  ).toLowerCase();
+  const isVendor = userRole === "vendor" || userRole === "seller";
+  const isAdmin = userRole === "admin" || userRole === "super-admin";
+
+  const [rfqs, setRfqs] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [searchKeyword, setSearchKeyword] = useState("");
-  const [showSubmitModal, setShowSubmitModal] = useState(false);
 
-  // Quote modal
+  // Post New RFQ Modal
+  const [showPostModal, setShowPostModal] = useState(false);
+  const [posting, setPosting] = useState(false);
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState(CATEGORIES[1]);
+  const [description, setDescription] = useState("");
+  const [quantity, setQuantity] = useState(100);
+  const [unit, setUnit] = useState("Pieces");
+  const [targetPrice, setTargetPrice] = useState("");
+  const [deliveryLocation, setDeliveryLocation] = useState("Dhaka, Bangladesh");
+
+  // Vendor Quote Modal
   const [quotingRfq, setQuotingRfq] = useState<any>(null);
-  const [quotePrice, setQuotePrice] = useState("");
-  const [moq, setMoq] = useState("");
-  const [leadTime, setLeadTime] = useState("");
-  const [quoteNote, setQuoteNote] = useState("");
+  const [submittingQuote, setSubmittingQuote] = useState(false);
+  const [offeredPrice, setOfferedPrice] = useState("");
+  const [minOrderQuantity, setMinOrderQuantity] = useState("100");
+  const [deliveryTimeDays, setDeliveryTimeDays] = useState("14");
+  const [note, setNote] = useState("");
 
-  const categories = [
-    "All Categories",
-    "Apparel & Accessories",
-    "Textiles & Fabric",
-    "Shoes & Accessories",
-    "Home & Garden",
-    "Packaging & Printing",
-    "Consumer Electronics",
-    "Agriculture & Food",
-    "Beauty & Personal Care",
-  ];
+  const baseUrl =
+    process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
 
-  const [rfqList, setRfqList] = useState([
-    {
-      id: "RFQ-202611-098",
-      title: "Custom 100% Cotton Men's T-Shirts 180GSM with Custom Screen Print",
-      category: "Apparel & Accessories",
-      buyerCountry: "Dhaka, Bangladesh",
-      buyerCompany: "Apex Global Sourcing Ltd.",
-      buyerType: "Verified Bulk Importer",
-      quantity: 5000,
-      unit: "Pieces",
-      targetPrice: "USD $1.80 / Piece",
-      postedTime: "12 mins ago",
-      quotesLeft: 4,
-      maxQuotes: 10,
-      urgent: true,
-      description:
-        "Looking for direct certified apparel factory in Bangladesh. Need 100% combed cotton plain crew neck t-shirts. 180 GSM bio-washed. Custom polybag and barcode labeling required. Need FOB Chittagong Port quotation with sample lead time.",
-      tags: ["OEM/ODM", "Custom Logo", "Bio-washed", "FOB Chittagong"],
-    },
-    {
-      id: "RFQ-202611-097",
-      title: "Finished Cow Crust Leather Natural Milled 1.2 - 1.4 mm Thickness",
-      category: "Shoes & Accessories",
-      buyerCountry: "Chittagong, Bangladesh",
-      buyerCompany: "Modern Footwear Manufacturing",
-      buyerType: "Factory Direct Buyer",
-      quantity: 2000,
-      unit: "Square Feet",
-      targetPrice: "Negotiable",
-      postedTime: "45 mins ago",
-      quotesLeft: 2,
-      maxQuotes: 5,
-      urgent: false,
-      description:
-        "Require finished cow crust leather suitable for premium dress shoes and belts. Natural drum dyed, water resistant finish preferred. Initial test order 2,000 sq ft, repeat order 10,000 sq ft monthly.",
-      tags: ["Genuine Leather", "Cow Crust", "Drum Dyed"],
-    },
-    {
-      id: "RFQ-202611-096",
-      title: "Aromatic Kalijira & Chinigura Rice Standard Export Packing 50KG Bags",
-      category: "Agriculture & Food",
-      buyerCountry: "Sylhet, Bangladesh",
-      buyerCompany: "Al-Barakah Commodity Trading",
-      buyerType: "Distributor & Wholesaler",
-      quantity: 15,
-      unit: "Metric Tons",
-      targetPrice: "BDT 118 / KG",
-      postedTime: "2 hours ago",
-      quotesLeft: 7,
-      maxQuotes: 10,
-      urgent: true,
-      description:
-        "Looking for direct millers of Chinigura aromatic rice. Max moisture 12%, well polished and sorted with Sortex machines. Packed in new 50kg PP/Jute bags.",
-      tags: ["Sortex Clean", "Bulk Supply", "Direct Mill"],
-    },
-  ]);
+  const fetchRFQs = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${baseUrl}/rfq`, {
+        credentials: "include",
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+      const json = await res.json();
+      const list = Array.isArray(json?.data)
+        ? json.data
+        : Array.isArray(json)
+        ? json
+        : [];
 
-  const handleSendQuote = (e: React.FormEvent) => {
+      // Buyer isolation: Buyers can ONLY see their own RFQs
+      if (!isVendor && !isAdmin) {
+        const myRfqs = userId
+          ? list.filter(
+              (r: any) =>
+                String(r.buyerId?._id || r.buyerId) === String(userId)
+            )
+          : [];
+        setRfqs(myRfqs);
+      } else {
+        setRfqs(list);
+      }
+    } catch (err) {
+      console.error("Failed to fetch RFQs:", err);
+      setRfqs([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [baseUrl, token, isVendor, isAdmin, userId]);
+
+  useEffect(() => {
+    fetchRFQs();
+  }, [fetchRFQs]);
+
+  const handlePostRFQ = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success(`Quotation successfully sent to buyer for ${quotingRfq?.id}`);
-    setQuotingRfq(null);
-    setQuotePrice("");
-    setMoq("");
-    setLeadTime("");
-    setQuoteNote("");
+    if (!userId) {
+      toast.error("Please login first to post an RFQ.");
+      return;
+    }
+    setPosting(true);
+    try {
+      const res = await fetch(`${baseUrl}/rfq`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          buyerId: userId,
+          title,
+          category,
+          description,
+          quantity: Number(quantity) || 1,
+          unit,
+          targetPrice: targetPrice ? Number(targetPrice) : undefined,
+          deliveryLocation,
+        }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        toast.success("Buying Request (RFQ) posted successfully!");
+        setShowPostModal(false);
+        setTitle("");
+        setDescription("");
+        setTargetPrice("");
+        fetchRFQs();
+      } else {
+        toast.error(json.message || "Failed to post RFQ");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Error posting RFQ");
+    } finally {
+      setPosting(false);
+    }
   };
 
+  const handleSubmitQuote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quotingRfq?._id) return;
+    setSubmittingQuote(true);
+    try {
+      const res = await fetch(`${baseUrl}/rfq/${quotingRfq._id}/quote`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          vendorId: userId,
+          offeredPrice: Number(offeredPrice),
+          unit: quotingRfq.unit || "Pieces",
+          minimumOrderQuantity: Number(minOrderQuantity) || 1,
+          deliveryTimeDays: Number(deliveryTimeDays) || 7,
+          note,
+        }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        toast.success("Quotation submitted successfully!");
+        setQuotingRfq(null);
+        setOfferedPrice("");
+        setNote("");
+        fetchRFQs();
+      } else {
+        toast.error(json.message || "Failed to submit quotation");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Error submitting quotation");
+    } finally {
+      setSubmittingQuote(false);
+    }
+  };
+
+  const filteredRfqs = rfqs.filter((rfq) => {
+    const matchesCat =
+      selectedCategory === "All Categories" || rfq.category === selectedCategory;
+    const matchesSearch =
+      !searchKeyword.trim() ||
+      rfq.title?.toLowerCase().includes(searchKeyword.toLowerCase()) ||
+      rfq.description?.toLowerCase().includes(searchKeyword.toLowerCase());
+    return matchesCat && matchesSearch;
+  });
+
   return (
-    <div className="min-h-screen bg-[#f2f3f7] text-[#222]">
-      {/* Top Alibaba-style Banner */}
-      <div className="bg-[#222] text-white border-b border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-xs text-orange-400 font-bold uppercase tracking-wider mb-1">
-                <span>Alibaba Sourcing Marketplace</span>
-                <span>•</span>
-                <span>Request for Quotation (RFQ)</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                Global RFQ Marketplace — Request for Quotation
-              </h1>
-              <p className="text-gray-300 text-xs sm:text-sm mt-1 max-w-2xl">
-                One request, multiple quotes. Connect directly with verified suppliers & bulk buyers. Post your buying requirement or submit official factory quotations.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setShowSubmitModal(true)}
-                className="px-5 py-2.5 bg-[#ff6a00] hover:bg-[#e55f00] text-white font-bold text-xs sm:text-sm rounded shadow transition flex items-center gap-1.5 cursor-pointer"
-              >
-                <span>+ Submit Buying Request</span>
-              </button>
-            </div>
+    <div className="min-h-screen bg-[#f8fafc] py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        {/* Top Header */}
+        <div className="bg-white rounded-2xl border border-gray-200/90 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-[#eb1c24] animate-pulse" />
+              {isVendor || isAdmin ? "Live B2B Marketplace" : "My Sourcing Requests"}
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight mt-0.5">
+              {isVendor || isAdmin
+                ? "Buyer Buying Requests (RFQ Feed)"
+                : "My Buying Requests (RFQs)"}
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-500 mt-1">
+              {isVendor || isAdmin
+                ? "Browse active wholesale buying requirements from corporate buyers and send your quotations."
+                : "Post your wholesale sourcing requirements and review quotes from verified suppliers. Other buyers' RFQs are kept private."}
+            </p>
           </div>
 
-          {/* Quick Filter Search in Banner */}
-          <div className="mt-6 flex flex-col sm:flex-row items-stretch gap-2 bg-white p-1.5 rounded-md shadow-lg max-w-3xl">
-            <div className="flex-1 flex items-center px-3 gap-2">
-              <Search size={18} className="text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search RFQs by product name, specification or buyer country..."
-                value={searchKeyword}
-                onChange={(e) => setSearchKeyword(e.target.value)}
-                className="w-full text-xs sm:text-sm text-gray-900 outline-none py-2"
-              />
-            </div>
-            <button className="px-6 py-2.5 bg-[#ff6a00] text-white font-bold text-xs sm:text-sm rounded hover:bg-[#e55f00] transition">
-              Search RFQ
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              onClick={fetchRFQs}
+              className="p-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 transition"
+              title="Refresh"
+            >
+              <RefreshCw size={16} className={loading ? "animate-spin text-[#eb1c24]" : ""} />
             </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content Layout */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Left Column: Categories Sidebar */}
-          <div className="lg:col-span-1 space-y-4">
-            <div className="bg-white rounded border border-gray-200 shadow-xs p-4">
-              <h3 className="font-bold text-sm text-gray-900 border-b pb-2 flex items-center justify-between">
-                <span>Categories</span>
-                <SlidersHorizontal size={14} className="text-gray-400" />
-              </h3>
-              <ul className="divide-y divide-gray-50 text-xs text-gray-600 mt-2 space-y-1">
-                {categories.map((cat, i) => (
-                  <li
-                    key={i}
-                    onClick={() => setSelectedCategory(cat === "All Categories" ? "All" : cat)}
-                    className={`py-2 px-1 flex items-center justify-between cursor-pointer rounded hover:text-[#ff6a00] hover:bg-orange-50/50 transition ${
-                      (selectedCategory === "All" && cat === "All Categories") ||
-                      selectedCategory === cat
-                        ? "text-[#ff6a00] font-bold bg-orange-50/50"
-                        : ""
-                    }`}
-                  >
-                    <span>{cat}</span>
-                    <ChevronRight size={12} className="text-gray-300" />
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Buyer Protection Box */}
-            <div className="bg-white rounded border border-gray-200 p-4 text-xs space-y-2">
-              <div className="flex items-center gap-2 text-green-700 font-bold">
-                <ShieldCheck size={18} />
-                <span>Trade Assurance</span>
-              </div>
-              <p className="text-gray-500 text-[11px] leading-relaxed">
-                RongMaya Trade Assurance protects your orders from payment to delivery. Get full refund if product quality or ship date differs from what was agreed.
-              </p>
-            </div>
-          </div>
-
-          {/* Right Column: RFQ Listing Feed (Alibaba Layout) */}
-          <div className="lg:col-span-3 space-y-4">
-            {/* Top Bar Sort & Count */}
-            <div className="bg-white px-4 py-3 rounded border border-gray-200 flex items-center justify-between text-xs">
-              <div className="font-semibold text-gray-700">
-                Found <span className="text-[#ff6a00] font-bold">{rfqList.length}</span> Sourcing Requests
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-gray-400">Sort by:</span>
-                <select className="border border-gray-200 rounded px-2 py-1 text-xs outline-none bg-white">
-                  <option>Latest Inquiries</option>
-                  <option>Highest Quantity</option>
-                  <option>Expiring Soon</option>
-                </select>
-              </div>
-            </div>
-
-            {/* RFQ Items List */}
-            <div className="space-y-3">
-              {rfqList.map((rfq) => (
-                <div
-                  key={rfq.id}
-                  className="bg-white rounded border border-gray-200 hover:border-[#ff6a00] transition shadow-xs p-5 space-y-3"
-                >
-                  {/* Top line: RFQ ID, Urgent Tag & Date */}
-                  <div className="flex items-center justify-between text-xs border-b border-gray-100 pb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-gray-500 font-bold">{rfq.id}</span>
-                      {rfq.urgent && (
-                        <span className="px-2 py-0.5 bg-red-100 text-red-700 font-bold text-[10px] rounded uppercase">
-                          Urgent Requirement
-                        </span>
-                      )}
-                      <span className="text-gray-400">• Posted {rfq.postedTime}</span>
-                    </div>
-
-                    <div className="text-[11px] text-gray-500">
-                      Quotes Received:{" "}
-                      <strong className="text-orange-600">
-                        {rfq.maxQuotes - rfq.quotesLeft} / {rfq.maxQuotes}
-                      </strong>
-                    </div>
-                  </div>
-
-                  {/* Title & Core Details */}
-                  <div className="space-y-1">
-                    <h2 className="text-base font-bold text-[#111] hover:text-[#ff6a00] cursor-pointer transition">
-                      {rfq.title}
-                    </h2>
-                    <p className="text-xs text-gray-600 line-clamp-2 leading-relaxed">
-                      {rfq.description}
-                    </p>
-                  </div>
-
-                  {/* Specification Table Row */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 py-2 px-3 bg-[#fafafa] rounded border border-gray-100 text-xs">
-                    <div>
-                      <span className="text-gray-400 block text-[10px] uppercase font-bold">
-                        Quantity Required
-                      </span>
-                      <span className="font-extrabold text-gray-900 text-sm">
-                        {rfq.quantity.toLocaleString()} {rfq.unit}
-                      </span>
-                    </div>
-
-                    <div>
-                      <span className="text-gray-400 block text-[10px] uppercase font-bold">
-                        Target Price
-                      </span>
-                      <span className="font-extrabold text-[#ff6a00] text-sm">
-                        {rfq.targetPrice}
-                      </span>
-                    </div>
-
-                    <div>
-                      <span className="text-gray-400 block text-[10px] uppercase font-bold">
-                        Destination
-                      </span>
-                      <span className="font-bold text-gray-800 flex items-center gap-1 mt-0.5">
-                        <MapPin size={12} className="text-gray-400" />
-                        {rfq.buyerCountry}
-                      </span>
-                    </div>
-
-                    <div>
-                      <span className="text-gray-400 block text-[10px] uppercase font-bold">
-                        Buyer Status
-                      </span>
-                      <span className="font-bold text-green-700 flex items-center gap-1 mt-0.5">
-                        <ShieldCheck size={12} />
-                        {rfq.buyerType}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Bottom Footer: Tags & Quote CTA */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {rfq.tags.map((tag, tIdx) => (
-                        <span
-                          key={tIdx}
-                          className="px-2 py-0.5 bg-gray-100 text-gray-600 text-[10px] font-medium rounded"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
-                      <button
-                        onClick={() => setQuotingRfq(rfq)}
-                        className="w-full sm:w-auto px-5 py-2 bg-[#ff6a00] hover:bg-[#e55f00] text-white font-bold text-xs rounded transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
-                      >
-                        <Send size={13} />
-                        <span>Quote Now</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Quote Submission Modal (Alibaba Supplier Quotation) */}
-      {quotingRfq && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-md max-w-xl w-full p-6 space-y-4 shadow-2xl border border-gray-300 animate-in zoom-in-95">
-            <div className="flex items-center justify-between border-b pb-3">
-              <div>
-                <span className="text-[10px] uppercase font-bold text-orange-600">
-                  Supplier Quotation Slip
-                </span>
-                <h3 className="text-base font-bold text-gray-900">{quotingRfq.id}</h3>
-              </div>
+            {!isVendor && (
               <button
-                onClick={() => setQuotingRfq(null)}
-                className="text-gray-400 hover:text-gray-600 font-bold"
+                onClick={() => setShowPostModal(true)}
+                className="px-5 py-2.5 bg-[#eb1c24] hover:bg-[#c71118] text-white text-xs sm:text-sm font-bold rounded-xl transition flex items-center gap-2 shadow-xs cursor-pointer"
               >
-                ✕
+                <PlusCircle size={16} />
+                <span>Post Buying Request</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Search & Category Filter */}
+        <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search
+              size={16}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+            />
+            <input
+              type="text"
+              placeholder="Search RFQs by product name or specification..."
+              value={searchKeyword}
+              onChange={(e) => setSearchKeyword(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#eb1c24]"
+            />
+          </div>
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            className="px-4 py-2.5 border border-gray-200 rounded-xl text-xs sm:text-sm bg-white focus:outline-none focus:border-[#eb1c24]"
+          >
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* RFQ List */}
+        {loading ? (
+          <div className="bg-white rounded-2xl border border-gray-200/90 p-12 text-center text-sm text-gray-400">
+            Loading buying requests...
+          </div>
+        ) : filteredRfqs.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-gray-200/90 p-12 text-center space-y-3">
+            <MessageSquare size={36} className="mx-auto text-gray-300" />
+            <h3 className="text-base font-bold text-gray-800">
+              {isVendor || isAdmin
+                ? "No open buying requests found"
+                : "You haven't posted any RFQs yet"}
+            </h3>
+            <p className="text-xs text-gray-500 max-w-md mx-auto">
+              {isVendor || isAdmin
+                ? "Check back soon for new wholesale inquiries from buyers."
+                : "Create your first Request for Quotation (RFQ) to receive competitive offers from verified factories."}
+            </p>
+            {!isVendor && (
+              <button
+                onClick={() => setShowPostModal(true)}
+                className="mt-2 px-5 py-2.5 bg-[#eb1c24] hover:bg-[#c71118] text-white text-xs font-bold rounded-xl transition inline-flex items-center gap-1.5"
+              >
+                <PlusCircle size={14} />
+                <span>Post Buying Request</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredRfqs.map((rfq: any) => (
+              <div
+                key={rfq._id}
+                className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs hover:border-[#eb1c24]/50 hover:shadow-md transition flex flex-col justify-between space-y-4"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="px-2.5 py-0.5 rounded-full bg-red-50 text-[#eb1c24] font-bold text-[10px] uppercase">
+                      {rfq.category}
+                    </span>
+                    <span className="text-gray-400 flex items-center gap-1 text-[11px]">
+                      <Clock size={11} />
+                      {rfq.createdAt
+                        ? new Date(rfq.createdAt).toLocaleDateString()
+                        : "Recent"}
+                    </span>
+                  </div>
+
+                  <h3 className="font-bold text-sm text-gray-900 line-clamp-2">
+                    {rfq.title}
+                  </h3>
+                  {(isVendor || isAdmin) && rfq.buyerId && (
+                    <div className="text-xs text-gray-700 bg-red-50/40 px-3 py-2.5 rounded-xl border border-red-100 space-y-1.5">
+                      <div className="font-semibold text-gray-900">
+                        Buyer: <span className="font-bold">{rfq.buyerId.name}</span>
+                        {rfq.buyerId.companyName ? (
+                          <span className="text-gray-500 font-normal"> ({rfq.buyerId.companyName})</span>
+                        ) : null}
+                      </div>
+                      {(rfq.buyerId.contactNo || rfq.buyerId.email) && (
+                        <div className="flex flex-col gap-1 pt-1 border-t border-red-100/70">
+                          {rfq.buyerId.contactNo && (
+                            <a
+                              href={`tel:${rfq.buyerId.contactNo}`}
+                              className="text-xs font-bold text-[#eb1c24] hover:underline flex items-center gap-1.5"
+                            >
+                              <span>📞</span>
+                              <span>{rfq.buyerId.contactNo}</span>
+                            </a>
+                          )}
+                          {rfq.buyerId.email && (
+                            <a
+                              href={`mailto:${rfq.buyerId.email}`}
+                              className="text-xs font-semibold text-gray-800 hover:text-[#eb1c24] hover:underline flex items-center gap-1.5 truncate"
+                            >
+                              <span>✉️</span>
+                              <span className="truncate">{rfq.buyerId.email}</span>
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <p className="text-xs text-gray-500 line-clamp-3 leading-relaxed">
+                    {rfq.description}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-gray-100 space-y-2 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-500">Required Quantity:</span>
+                    <strong className="text-gray-900">
+                      {rfq.quantity} {rfq.unit || "Pieces"}
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-500">Target Price:</span>
+                    <strong className="text-[#eb1c24]">
+                      {rfq.targetPrice ? `৳${rfq.targetPrice}` : "Negotiable"}
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-gray-500">
+                    <span className="flex items-center gap-1">
+                      <MapPin size={11} className="text-gray-400" />
+                      {rfq.deliveryLocation || "Bangladesh"}
+                    </span>
+                    <span className="font-semibold text-gray-700">
+                      {rfq.proposalsCount || 0} Quotes
+                    </span>
+                  </div>
+
+                  {isVendor && (
+                    <button
+                      onClick={() => setQuotingRfq(rfq)}
+                      className="w-full mt-2 py-2.5 bg-red-50 hover:bg-[#eb1c24] text-[#eb1c24] hover:text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer"
+                    >
+                      <Send size={13} />
+                      <span>Submit Quotation</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Post New RFQ Modal */}
+      {showPostModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h2 className="text-lg font-black text-gray-900">
+                Post New Buying Request (RFQ)
+              </h2>
+              <button
+                onClick={() => setShowPostModal(false)}
+                className="text-gray-400 hover:text-gray-700"
+              >
+                <X size={18} />
               </button>
             </div>
 
-            <div className="p-3 bg-gray-50 rounded border text-xs">
-              <strong className="block text-gray-800">{quotingRfq.title}</strong>
-              <div className="text-gray-500 mt-1">
-                Required: {quotingRfq.quantity.toLocaleString()} {quotingRfq.unit} • Target:{" "}
-                {quotingRfq.targetPrice}
-              </div>
-            </div>
-
-            <form onSubmit={handleSendQuote} className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">
-                    Offered FOB/Unit Price *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. $1.75 / Piece"
-                    value={quotePrice}
-                    onChange={(e) => setQuotePrice(e.target.value)}
-                    className="w-full p-2 border rounded outline-none focus:border-[#ff6a00]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">
-                    Minimum Order Quantity (MOQ) *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. 1000 Pieces"
-                    value={moq}
-                    onChange={(e) => setMoq(e.target.value)}
-                    className="w-full p-2 border rounded outline-none focus:border-[#ff6a00]"
-                  />
-                </div>
-              </div>
-
+            <form onSubmit={handlePostRFQ} className="space-y-3.5 text-xs">
               <div>
-                <label className="block font-bold text-gray-700 mb-1">
-                  Production / Shipping Lead Time *
+                <label className="font-bold text-gray-700 block mb-1">
+                  Product / Requirement Title *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. 15-20 Days after sample confirmation"
-                  value={leadTime}
-                  onChange={(e) => setLeadTime(e.target.value)}
-                  className="w-full p-2 border rounded outline-none focus:border-[#ff6a00]"
+                  placeholder="e.g. 5,000 pcs 100% Cotton T-Shirts 180GSM"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none focus:border-[#eb1c24]"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">
+                    Category *
+                  </label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl p-2.5 bg-white focus:outline-none"
+                  >
+                    {CATEGORIES.slice(1).map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">
+                    Delivery Location
+                  </label>
+                  <input
+                    type="text"
+                    value={deliveryLocation}
+                    onChange={(e) => setDeliveryLocation(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">
+                    Quantity *
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    required
+                    value={quantity}
+                    onChange={(e) => setQuantity(Number(e.target.value))}
+                    className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">
+                    Unit
+                  </label>
+                  <input
+                    type="text"
+                    value={unit}
+                    onChange={(e) => setUnit(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">
+                    Target Price (৳)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    placeholder="Optional"
+                    value={targetPrice}
+                    onChange={(e) => setTargetPrice(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">
-                  Message / Factory Specifications to Buyer *
+                <label className="font-bold text-gray-700 block mb-1">
+                  Detailed Specifications *
                 </label>
                 <textarea
-                  required
                   rows={3}
-                  placeholder="Describe your manufacturing capacity, certifications, payment terms..."
-                  value={quoteNote}
-                  onChange={(e) => setQuoteNote(e.target.value)}
-                  className="w-full p-2 border rounded outline-none focus:border-[#ff6a00]"
+                  required
+                  placeholder="Describe material, size, packaging, and delivery terms..."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none focus:border-[#eb1c24]"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t">
+              <div className="pt-2 flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setQuotingRfq(null)}
-                  className="px-4 py-2 border rounded text-gray-600 hover:bg-gray-50"
+                  onClick={() => setShowPostModal(false)}
+                  className="px-4 py-2 border border-gray-200 rounded-xl font-bold text-gray-600"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-[#ff6a00] hover:bg-[#e55f00] text-white font-bold rounded shadow"
+                  disabled={posting}
+                  className="px-5 py-2 bg-[#eb1c24] hover:bg-[#c71118] text-white rounded-xl font-bold"
                 >
-                  Submit Official Quotation
+                  {posting ? "Posting..." : "Submit RFQ"}
                 </button>
               </div>
             </form>
@@ -431,81 +543,95 @@ export default function AlibabaStyleRFQPage() {
         </div>
       )}
 
-      {/* Submit Buying Request Modal */}
-      {showSubmitModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded max-w-lg w-full p-6 space-y-4 shadow-2xl animate-in zoom-in-95 text-xs">
+      {/* Vendor Submit Quote Modal */}
+      {quotingRfq && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="text-base font-bold text-gray-900">Post Sourcing Request (RFQ)</h3>
+              <h2 className="text-base font-black text-gray-900">
+                Submit Quotation
+              </h2>
               <button
-                onClick={() => setShowSubmitModal(false)}
-                className="text-gray-400 hover:text-gray-600 font-bold"
+                onClick={() => setQuotingRfq(null)}
+                className="text-gray-400 hover:text-gray-700"
               >
-                ✕
+                <X size={18} />
               </button>
             </div>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                toast.success("Buying requirement published to RFQ marketplace!");
-                setShowSubmitModal(false);
-              }}
-              className="space-y-3"
-            >
+            <form onSubmit={handleSubmitQuote} className="space-y-3.5 text-xs">
+              <div className="p-3 bg-gray-50 rounded-xl text-gray-700 font-semibold">
+                {quotingRfq.title}
+              </div>
+
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Product Title *</label>
+                <label className="font-bold text-gray-700 block mb-1">
+                  Offered Unit Price (৳) *
+                </label>
                 <input
-                  type="text"
+                  type="number"
                   required
-                  placeholder="e.g. 5,000 pcs 100% Cotton Plain T-Shirts"
-                  className="w-full p-2 border rounded outline-none focus:border-[#ff6a00]"
+                  min={1}
+                  value={offeredPrice}
+                  onChange={(e) => setOfferedPrice(e.target.value)}
+                  className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none focus:border-[#eb1c24]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Category *</label>
-                  <select className="w-full p-2 border rounded outline-none bg-white">
-                    {categories.map((c, i) => (
-                      <option key={i} value={c}>{c}</option>
-                    ))}
-                  </select>
+                  <label className="font-bold text-gray-700 block mb-1">
+                    MOQ
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={minOrderQuantity}
+                    onChange={(e) => setMinOrderQuantity(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
+                  />
                 </div>
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Quantity *</label>
+                  <label className="font-bold text-gray-700 block mb-1">
+                    Delivery (Days)
+                  </label>
                   <input
-                    type="text"
-                    required
-                    placeholder="e.g. 5000 Pieces"
-                    className="w-full p-2 border rounded outline-none focus:border-[#ff6a00]"
+                    type="number"
+                    min={1}
+                    value={deliveryTimeDays}
+                    onChange={(e) => setDeliveryTimeDays(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Details & Spec *</label>
+                <label className="font-bold text-gray-700 block mb-1">
+                  Note to Buyer
+                </label>
                 <textarea
-                  required
                   rows={3}
-                  placeholder="Material, size, standard, packaging..."
-                  className="w-full p-2 border rounded outline-none focus:border-[#ff6a00]"
+                  placeholder="Include sample availability, payment terms, etc."
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t">
+              <div className="pt-2 flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setShowSubmitModal(false)}
-                  className="px-4 py-2 border rounded text-gray-600 hover:bg-gray-50"
+                  onClick={() => setQuotingRfq(null)}
+                  className="px-4 py-2 border border-gray-200 rounded-xl font-bold text-gray-600"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-[#ff6a00] hover:bg-[#e55f00] text-white font-bold rounded"
+                  disabled={submittingQuote}
+                  className="px-5 py-2 bg-[#eb1c24] hover:bg-[#c71118] text-white rounded-xl font-bold"
                 >
-                  Post RFQ
+                  {submittingQuote ? "Sending..." : "Send Quotation"}
                 </button>
               </div>
             </form>

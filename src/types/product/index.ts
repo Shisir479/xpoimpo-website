@@ -65,6 +65,11 @@ export interface IProduct {
     width: string;
     height: string;
     length: string;
+    moq?: number;
+    currency?: string;
+    priceUnit?: string;
+    showPrice?: boolean;
+    negotiable?: boolean;
   };
   specifications?: Array<{ key: string; value: string; _id?: string }>;
   rating?: number;
@@ -159,3 +164,5 @@ export interface IProductsState {
   error: string | null;
   singleProduct: IProduct | null;
 }
+
+export type Product = IProduct;

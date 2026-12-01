@@ -1,212 +1,476 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSession } from "next-auth/react";
 import { useAppSelector } from "@/redux/hooks";
 import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
-import { useGetSingleUserQuery } from "@/redux/featured/user/userApi";
 import { useGetAllShopsQuery } from "@/redux/featured/shop/shopApi";
 import { useGetAllProductsLimitedQuery } from "@/redux/featured/product/productApi";
+import { Button } from "@/components/ui/button";
 import {
-  Store,
   Package,
-  PlusCircle,
+  CheckCircle2,
+  Clock,
+  FileText,
   MessageSquare,
-  ShieldCheck,
-  TrendingUp,
+  Sparkles,
+  Inbox,
+  Send,
+  RefreshCw,
+  Store,
+  PlusCircle,
   ExternalLink,
   ChevronRight,
-  Clock,
-  Sparkles,
-  Users,
+  Calendar,
 } from "lucide-react";
 
 export default function VendorDashboardPage() {
   const { data: session } = useSession();
   const currentUser = useAppSelector(selectCurrentUser);
 
+  const [filter, setFilter] = useState("all");
+  const [customRange, setCustomRange] = useState({ start: "", end: "" });
+
+  const [rfqs, setRfqs] = useState<any[]>([]);
+  const reduxToken = useAppSelector((state: any) => state.auth?.token);
+  const token =
+    reduxToken ||
+    (session as any)?.accessToken ||
+    (session as any)?.user?.accessToken;
+
+  useEffect(() => {
+    async function loadRfqs() {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/rfq`,
+          {
+            credentials: "include",
+            headers: {
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+          }
+        );
+        const json = await res.json();
+        setRfqs(Array.isArray(json?.data) ? json.data : []);
+      } catch {
+        setRfqs([]);
+      }
+    }
+    loadRfqs();
+  }, [token]);
+
   const userId =
     (session?.user as any)?._id ||
     (session?.user as any)?.id ||
     currentUser?._id ||
     currentUser?.id;
-  const userEmail = session?.user?.email || currentUser?.email;
   const userName = session?.user?.name || currentUser?.name || "Merchant";
 
-  const { data: userData } = useGetSingleUserQuery(userId as string, {
-    skip: !userId,
-  });
+  const { data: shopsData, isFetching: isFetchingShops, refetch: refetchShops } =
+    useGetAllShopsQuery(undefined);
+  const shops = Array.isArray(shopsData?.data)
+    ? shopsData.data
+    : Array.isArray(shopsData)
+    ? shopsData
+    : [];
+  const myShop = shops.find(
+    (s: any) => s.vendorId?._id === userId || s.vendorId === userId
+  );
 
-  const { data: shopsData } = useGetAllShopsQuery(undefined);
-  const shops = Array.isArray(shopsData?.data) ? shopsData.data : Array.isArray(shopsData) ? shopsData : [];
-  const myShop = shops.find((s: any) => s.vendorId?._id === userId || s.vendorId === userId);
+  const {
+    data: productsData,
+    isLoading: isLoadingProducts,
+    isFetching: isFetchingProducts,
+    refetch: refetchProducts,
+  } = useGetAllProductsLimitedQuery({ limit: 100 });
 
-  const { data: productsData } = useGetAllProductsLimitedQuery({ limit: 50 });
-  const allProducts = Array.isArray(productsData?.data) ? productsData.data : [];
-  const myProducts = myShop ? allProducts.filter((p: any) => p.shopId === myShop._id || p.shopId?._id === myShop._id) : [];
+  const allProducts = Array.isArray((productsData as any)?.data)
+    ? (productsData as any).data
+    : Array.isArray(productsData)
+    ? productsData
+    : [];
+
+  const myProducts = myShop
+    ? allProducts.filter(
+        (p: any) => p.shopId === myShop._id || p.shopId?._id === myShop._id
+      )
+    : [];
+
+  const totalProducts = myProducts.length;
+  const publishedProducts = myProducts.filter(
+    (p: any) => p.description?.status === "publish"
+  ).length;
+  const draftProducts = myProducts.filter(
+    (p: any) => p.description?.status === "draft"
+  ).length;
+  const pendingProducts = myProducts.filter((p: any) =>
+    ["pending", "pending-approval"].includes(p.description?.status)
+  ).length;
 
   const tier = myShop?.tier || "Standard";
   const maxProducts = myShop?.maxProductsLimit || 10;
-  const productCount = myProducts.length;
+  const isFetching = isFetchingShops || isFetchingProducts;
+
+  const handleRefresh = () => {
+    refetchShops();
+    refetchProducts();
+  };
+
+  const formatDate = (dateStr: string) => {
+    try {
+      return new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    } catch {
+      return dateStr || "N/A";
+    }
+  };
+
+  const productCards = [
+    {
+      title: "Total Products",
+      value: totalProducts,
+      icon: <Package className="w-5 h-5 text-blue-600" />,
+      bg: "bg-blue-50 text-blue-700 border-blue-200",
+      description: `Limit: ${totalProducts} / ${maxProducts} products`,
+    },
+    {
+      title: "Published Products",
+      value: publishedProducts,
+      icon: <CheckCircle2 className="w-5 h-5 text-emerald-600" />,
+      bg: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      description: "Live in public wholesale catalog",
+    },
+    {
+      title: "Draft Products",
+      value: draftProducts,
+      icon: <FileText className="w-5 h-5 text-slate-600" />,
+      bg: "bg-slate-50 text-slate-700 border-slate-200",
+      description: "Saved as draft",
+    },
+  ];
+
+  const inquiryCards = [
+    {
+      title: "Total Inquiries",
+      value: rfqs.length,
+      icon: <MessageSquare className="w-5 h-5 text-cyan-600" />,
+      bg: "bg-cyan-50 text-cyan-700 border-cyan-200",
+      description: "Buyer RFQs & direct inquiries",
+    },
+    {
+      title: "New Inquiries",
+      value: rfqs.filter((r) => (r.proposalsCount || 0) === 0).length,
+      icon: <Sparkles className="w-5 h-5 text-rose-600" />,
+      bg: "bg-rose-50 text-rose-700 border-rose-200",
+      description: "Fresh inquiries awaiting quote",
+    },
+    {
+      title: "Pending Inquiries",
+      value: rfqs.filter((r) => r.status === "open" || r.status === "in-negotiation").length,
+      icon: <Inbox className="w-5 h-5 text-orange-600" />,
+      bg: "bg-orange-50 text-orange-700 border-orange-200",
+      description: "In negotiation",
+    },
+    {
+      title: "Responded Inquiries",
+      value: rfqs.filter((r) => (r.proposalsCount || 0) > 0 || r.status === "closed").length,
+      icon: <Send className="w-5 h-5 text-green-600" />,
+      bg: "bg-green-50 text-green-700 border-green-200",
+      description: "Quotes submitted",
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="bg-white rounded-2xl border border-gray-200/90 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-8 max-w-[1600px] mx-auto">
+      {/* ── Top Header & Filter Row (Matches AdminDashboard) ── */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/90 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-red-50 text-[#eb1c24] border border-red-200">
-              👑 {tier.toUpperCase()} TIER MERCHANT
+            <span className="text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
+              {tier.toUpperCase()} TIER • LIFETIME ACTIVE
             </span>
-            <span className="text-xs text-gray-400 font-medium">Lifetime Activated</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight mt-1.5">
-            {myShop?.basicInfo?.name || `${userName}'s Wholesale Store`}
+          <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight mt-0.5">
+            {myShop?.basicInfo?.name || `${userName}'s Vendor Dashboard`}
           </h1>
           <p className="text-xs text-gray-500 mt-0.5">
-            Manage your B2B wholesale catalog, respond to buyer RFQs, and monitor sourcing leads
+            Real-time overview of your wholesale products, buyer inquiries, and storefront
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          {myShop?._id && (
-            <Link
-              href={`/shops/shop/${myShop._id}`}
-              className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl transition flex items-center gap-1.5"
+        {/* Date Filter Controls & Actions */}
+        <div className="flex flex-wrap items-center gap-2">
+          {["all", "daily", "weekly", "monthly", "yearly", "custom"].map((f) => (
+            <Button
+              key={f}
+              size="sm"
+              variant={filter === f ? "default" : "outline"}
+              className={`capitalize text-xs font-bold ${
+                filter === f
+                  ? "bg-[#eb1c24] hover:bg-[#c71118] text-white"
+                  : "text-gray-700 hover:text-gray-900"
+              }`}
+              onClick={() => setFilter(f)}
             >
-              <span>View Storefront</span>
-              <ExternalLink size={13} />
-            </Link>
+              {f}
+            </Button>
+          ))}
+
+          {filter === "custom" && (
+            <div className="flex items-center gap-1.5 text-xs bg-gray-50 p-1 rounded-lg border border-gray-200">
+              <input
+                type="date"
+                className="border border-gray-300 rounded px-2 py-1 text-xs bg-white text-gray-800"
+                value={customRange.start}
+                onChange={(e) =>
+                  setCustomRange((prev) => ({ ...prev, start: e.target.value }))
+                }
+              />
+              <span className="text-gray-400 font-bold">to</span>
+              <input
+                type="date"
+                className="border border-gray-300 rounded px-2 py-1 text-xs bg-white text-gray-800"
+                value={customRange.end}
+                onChange={(e) =>
+                  setCustomRange((prev) => ({ ...prev, end: e.target.value }))
+                }
+              />
+            </div>
           )}
-          <Link
-            href="/product-listing"
-            className="px-4 py-2 bg-[#eb1c24] hover:bg-[#c71118] text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-xs"
+
+          <Button
+            size="sm"
+            variant="outline"
+            className="text-gray-600 hover:text-gray-900 ml-1"
+            onClick={handleRefresh}
+            disabled={isFetching}
           >
-            <PlusCircle size={14} />
-            <span>List New Product</span>
-          </Link>
-        </div>
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-600">Listed Products</span>
-            <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
-              <Package size={18} />
-            </div>
-          </div>
-          <div className="text-2xl font-black text-gray-900 mt-2">
-            {productCount} <span className="text-xs font-bold text-gray-400">/ {maxProducts}</span>
-          </div>
-          <div className="w-full bg-gray-100 h-1.5 rounded-full mt-2 overflow-hidden">
-            <div
-              className="bg-[#eb1c24] h-full rounded-full transition-all"
-              style={{ width: `${Math.min(100, (productCount / maxProducts) * 100)}%` }}
+            <RefreshCw
+              size={14}
+              className={`${isFetching ? "animate-spin text-[#eb1c24]" : ""}`}
             />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-600">Buyer Inquiries</span>
-            <div className="p-2 bg-cyan-50 text-cyan-600 rounded-lg">
-              <MessageSquare size={18} />
-            </div>
-          </div>
-          <div className="text-2xl font-black text-gray-900 mt-2">12</div>
-          <p className="text-[11px] text-gray-400 mt-0.5">Quotes & RFQ messages received</p>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-600">Verified Factory Status</span>
-            <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
-              <ShieldCheck size={18} />
-            </div>
-          </div>
-          <div className="text-xl font-black text-emerald-600 mt-2">Active</div>
-          <p className="text-[11px] text-gray-400 mt-0.5">Visible to corporate buyers</p>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-600">Membership Tier</span>
-            <div className="p-2 bg-purple-50 text-purple-600 rounded-lg">
-              <Sparkles size={18} />
-            </div>
-          </div>
-          <div className="text-xl font-black text-gray-900 mt-2 capitalize">{tier}</div>
-          <p className="text-[11px] text-gray-400 mt-0.5">Lifetime storefront benefits</p>
+          </Button>
         </div>
       </div>
 
-      {/* Quick Action Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Recent Inquiries Panel */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-3">
-          <div className="flex items-center justify-between border-b pb-2">
-            <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2">
-              <MessageSquare size={16} className="text-[#eb1c24]" />
-              <span>Latest Buyer Sourcing Inquiries (RFQ)</span>
-            </h3>
-            <Link href="/rfq-feed" className="text-xs font-bold text-[#eb1c24] hover:underline">
-              Browse RFQs
-            </Link>
-          </div>
+      {/* ── 1. PRODUCT STATISTICS ── */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <div className="w-2 h-2 rounded-full bg-blue-600" />
+          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+            Product Sourcing Statistics
+          </h3>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {productCards.map((card, i) => (
+            <div
+              key={i}
+              className="bg-white rounded-xl border border-gray-200/90 p-4.5 shadow-xs hover:shadow-md transition-shadow duration-200 flex flex-col justify-between space-y-2"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-gray-600">
+                  {card.title}
+                </span>
+                <div className={`p-2 rounded-lg border ${card.bg}`}>
+                  {card.icon}
+                </div>
+              </div>
+              <div>
+                {isLoadingProducts ? (
+                  <div className="h-8 w-20 bg-gray-100 rounded animate-pulse my-1" />
+                ) : (
+                  <div className="text-2xl font-black text-gray-900 tracking-tight">
+                    {Number(card.value).toLocaleString()}
+                  </div>
+                )}
+                <p className="text-[11px] text-gray-400 font-medium truncate mt-0.5">
+                  {card.description}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
 
-          <div className="divide-y divide-gray-100 text-xs">
-            <div className="py-2.5 flex items-center justify-between">
-              <div>
-                <p className="font-bold text-gray-800">5,000 pcs 100% Combed Cotton T-Shirts</p>
-                <span className="text-gray-400 text-[11px]">Apex International • 20 mins ago</span>
+      {/* ── 2. INQUIRY STATISTICS ── */}
+      <div>
+        <div className="flex items-center gap-2 mb-3">
+          <div className="w-2 h-2 rounded-full bg-cyan-600" />
+          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+            Inquiry & RFQ Operations
+          </h3>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {inquiryCards.map((card, i) => (
+            <div
+              key={i}
+              className="bg-white rounded-xl border border-gray-200/90 p-4.5 shadow-xs hover:shadow-md transition-shadow duration-200 flex flex-col justify-between space-y-2"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-gray-600">
+                  {card.title}
+                </span>
+                <div className={`p-2 rounded-lg border ${card.bg}`}>
+                  {card.icon}
+                </div>
               </div>
-              <Link href="/rfq-feed" className="px-3 py-1 bg-red-50 text-[#eb1c24] rounded-lg font-bold">
-                Quote
-              </Link>
-            </div>
-            <div className="py-2.5 flex items-center justify-between">
               <div>
-                <p className="font-bold text-gray-800">Natural Drum Dyed Cow Crust Leather 1.2mm</p>
-                <span className="text-gray-400 text-[11px]">Footwear Enterprise • 1 hour ago</span>
+                <div className="text-2xl font-black text-gray-900 tracking-tight">
+                  {Number(card.value).toLocaleString()}
+                </div>
+                <p className="text-[11px] text-gray-400 font-medium truncate mt-0.5">
+                  {card.description}
+                </p>
               </div>
-              <Link href="/rfq-feed" className="px-3 py-1 bg-red-50 text-[#eb1c24] rounded-lg font-bold">
-                Quote
-              </Link>
             </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── 3. RECENT ACTIVITY LISTS (Matches AdminDashboard) ── */}
+      <div className="space-y-6">
+        <div className="flex items-center justify-between border-b pb-3">
+          <div>
+            <h2 className="text-lg font-black text-gray-900 tracking-tight">
+              Recent Storefront Activity
+            </h2>
+            <p className="text-xs text-gray-500">
+              Your recently listed wholesale products and buyer RFQ inquiries
+            </p>
           </div>
         </div>
 
-        {/* Storefront Overview Panel */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-3">
-          <div className="flex items-center justify-between border-b pb-2">
-            <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2">
-              <Store size={16} className="text-indigo-600" />
-              <span>Wholesale Store Information</span>
-            </h3>
-            <Link href="/dashboard/profile" className="text-xs font-bold text-indigo-600 hover:underline">
-              Edit Profile
-            </Link>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Recent Products */}
+          <div className="bg-white rounded-xl border border-gray-200/90 shadow-xs flex flex-col justify-between overflow-hidden">
+            <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
+                  <Package size={16} />
+                </div>
+                <h3 className="font-bold text-sm text-gray-900">
+                  Recently Added Products
+                </h3>
+              </div>
+              <Link
+                href="/product-listing"
+                className="text-xs text-emerald-600 hover:underline font-semibold flex items-center gap-0.5"
+              >
+                <span>View All</span>
+                <ChevronRight size={13} />
+              </Link>
+            </div>
+
+            <div className="divide-y divide-gray-100 flex-1">
+              {isLoadingProducts ? (
+                <div className="p-6 text-center text-xs text-gray-400">
+                  Loading products...
+                </div>
+              ) : myProducts.length === 0 ? (
+                <div className="p-8 text-center text-xs text-gray-400">
+                  No products listed yet
+                </div>
+              ) : (
+                myProducts.slice(0, 5).map((prod: any) => (
+                  <div
+                    key={prod._id}
+                    className="p-3 hover:bg-gray-50/80 transition flex items-center gap-3"
+                  >
+                    <div className="w-11 h-11 rounded-lg bg-gray-100 border overflow-hidden shrink-0 relative">
+                      {prod.featuredImg ? (
+                        <Image
+                          src={prod.featuredImg}
+                          alt={prod.description?.name || "Product"}
+                          fill
+                          className="object-cover"
+                          unoptimized
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-gray-300">
+                          <Package size={16} />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex-1 min-w-0 space-y-0.5">
+                      <div className="flex items-center justify-between gap-1">
+                        <h4 className="text-xs font-bold text-gray-900 truncate">
+                          {prod.description?.name || "Product Item"}
+                        </h4>
+                        <span
+                          className={`text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded shrink-0 ${
+                            prod.description?.status === "publish"
+                              ? "bg-emerald-50 text-emerald-600 border border-emerald-200"
+                              : "bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          {prod.description?.status || "draft"}
+                        </span>
+                      </div>
+
+                      <div className="text-[10px] text-gray-400 flex items-center justify-between">
+                        <span>MOQ: {prod.productInfo?.moq || 1}</span>
+                        <span className="flex items-center gap-1">
+                          <Calendar size={10} /> {formatDate(prod.createdAt)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
 
-          <div className="space-y-2 text-xs">
-            <div className="flex justify-between py-1 border-b border-gray-100">
-              <span className="text-gray-500">Business Name:</span>
-              <strong className="text-gray-900">{myShop?.basicInfo?.name || "Not Set"}</strong>
+          {/* Storefront & Tier Summary */}
+          <div className="bg-white rounded-xl border border-gray-200/90 shadow-xs flex flex-col justify-between overflow-hidden">
+            <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 rounded-lg bg-red-50 text-[#eb1c24]">
+                  <Store size={16} />
+                </div>
+                <h3 className="font-bold text-sm text-gray-900">
+                  Storefront & Membership Details
+                </h3>
+              </div>
+              <Link
+                href="/rfq-feed"
+                className="text-xs text-[#eb1c24] hover:underline font-semibold flex items-center gap-0.5"
+              >
+                <span>Browse RFQs</span>
+                <ChevronRight size={13} />
+              </Link>
             </div>
-            <div className="flex justify-between py-1 border-b border-gray-100">
-              <span className="text-gray-500">Registered Email:</span>
-              <strong className="text-gray-900">{userEmail}</strong>
-            </div>
-            <div className="flex justify-between py-1 border-b border-gray-100">
-              <span className="text-gray-500">Location:</span>
-              <strong className="text-gray-900">{myShop?.shopAddress?.city || "Dhaka, Bangladesh"}</strong>
-            </div>
-            <div className="flex justify-between py-1">
-              <span className="text-gray-500">Membership:</span>
-              <strong className="text-[#eb1c24] uppercase">{tier} (Lifetime Active)</strong>
+
+            <div className="p-4 space-y-3 text-xs flex-1">
+              <div className="flex justify-between py-1.5 border-b border-gray-100">
+                <span className="text-gray-500">Store Name:</span>
+                <strong className="text-gray-900">
+                  {myShop?.basicInfo?.name || "Not Configured"}
+                </strong>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-gray-100">
+                <span className="text-gray-500">Membership Tier:</span>
+                <strong className="text-[#eb1c24] uppercase">
+                  {tier} (Lifetime Active)
+                </strong>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-gray-100">
+                <span className="text-gray-500">Product Upload Quota:</span>
+                <strong className="text-gray-900">
+                  {totalProducts} / {maxProducts} Products
+                </strong>
+              </div>
+              <div className="flex justify-between py-1.5">
+                <span className="text-gray-500">Location:</span>
+                <strong className="text-gray-900">
+                  {myShop?.shopAddress?.city || "Bangladesh"}
+                </strong>
+              </div>
             </div>
           </div>
         </div>

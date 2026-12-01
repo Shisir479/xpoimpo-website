@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useEffect, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useGetAllShopsQuery } from "@/redux/featured/shop/shopApi";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -65,12 +66,18 @@ function ProductListingContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const categoryFromUrl = searchParams.get("category")?.toLowerCase() || "";
+  const shopIdFromUrl = searchParams.get("shopId") || "";
+  const shopNameFromUrl = searchParams.get("shopName") || "";
   const isApplyingCategoryFromUrl = useRef(false);
 
   // ─── Data Fetching ──────────────────────────────────────────────────────────
   const { data: rawProducts, isLoading: isProductsLoading } = useGetAllProductsQuery();
   const { data: rawCategories, isLoading: isCategoriesLoading } = useGetAllCategoryQuery();
   const { data: rawBrands, isLoading: isBrandsLoading } = useGetAllBrandsQuery();
+  const { data: rawShops } = useGetAllShopsQuery(undefined);
+  const shopsList = Array.isArray(rawShops?.data) ? rawShops.data : Array.isArray(rawShops) ? rawShops : [];
+  const matchedShop = shopIdFromUrl ? shopsList.find((s: any) => String(s._id) === String(shopIdFromUrl)) : null;
+  const resolvedShopName = shopNameFromUrl || matchedShop?.basicInfo?.name || "";
 
   // ─── Filter State Management ────────────────────────────────────────────────
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
@@ -140,6 +147,8 @@ function ProductListingContent() {
     }
 
     const params = new URLSearchParams();
+    if (shopIdFromUrl) params.set("shopId", shopIdFromUrl);
+    if (shopNameFromUrl) params.set("shopName", shopNameFromUrl);
     if (searchQuery) params.set("search", searchQuery);
     if (selectedCategories.length === 1) params.set("category", selectedCategories[0]);
     if (selectedBrands.length === 1) params.set("brand", selectedBrands[0]);
@@ -320,6 +329,15 @@ function ProductListingContent() {
   // ─── Filter & Search Logic ──────────────────────────────────────────────────
   const filteredProducts = useMemo(() => {
     let result = [...normalizedProducts];
+
+    // 0. Shop Filter from URL
+    if (shopIdFromUrl) {
+      result = result.filter((p: any) => {
+        const raw = (rawProducts as any[])?.find((rp: any) => rp._id === p.id);
+        const sId = raw?.shopId?._id || raw?.shopId || "";
+        return String(sId) === String(shopIdFromUrl);
+      });
+    }
 
     // 1. Search Query
     if (searchQuery.trim()) {
@@ -1023,7 +1041,7 @@ function ProductListingContent() {
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
             <span className="font-semibold text-gray-800">
-              {selectedCategoryName || "All Products"}
+              {resolvedShopName || selectedCategoryName || "All Products"}
             </span>
           </div>
 
@@ -1031,7 +1049,7 @@ function ProductListingContent() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-baseline gap-3">
               <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight font-sans">
-                {selectedCategoryName ? `${selectedCategoryName} Collection` : "Product Collection"}
+                {resolvedShopName ? resolvedShopName : selectedCategoryName ? `${selectedCategoryName} Collection` : "Product Collection"}
               </h1>
               <span className="text-xs sm:text-sm font-bold text-gray-500">
                 ({totalItems} {totalItems === 1 ? "Product" : "Products"})
