@@ -63,7 +63,7 @@ export default function BuyerRegisterPage() {
       };
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5000/api/v1"}/auth/register-buyer`,
+        `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/auth/register-buyer`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

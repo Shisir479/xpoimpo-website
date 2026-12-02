@@ -65,7 +65,7 @@ export default function VendorRegisterPage() {
     async function fetchTiers() {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5000/api/v1"}/vendor-tiers?active=true`
+          `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/vendor-tiers?active=true`
         );
         const data = await res.json();
         if (data.success && Array.isArray(data.data) && data.data.length > 0) {
@@ -193,7 +193,7 @@ export default function VendorRegisterPage() {
       );
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5000/api/v1"}/auth/register-vendor`,
+        `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/auth/register-vendor`,
         {
           method: "POST",
           body: formData,
