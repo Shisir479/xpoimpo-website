@@ -8,9 +8,10 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
-  Heart, Minus, Plus, Shield, Truck, Undo2, Star, ShoppingCart, Copy, CheckCircle, Zap, ThumbsUp, Award, Send
+  Heart, Minus, Plus, Shield, Truck, Undo2, Star, ShoppingCart, Copy, CheckCircle, Zap, ThumbsUp, Award, Send, Store, ShieldCheck
 } from 'lucide-react';
 import { useGetAllProductsQuery } from '@/redux/featured/product/productApi';
+import { useGetSingleShopQuery } from '@/redux/featured/shop/shopApi';
 import { useSession } from 'next-auth/react';
 import { selectCurrentUser } from '@/redux/featured/auth/authSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
@@ -106,9 +107,35 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
     ""
   ).toLowerCase();
   const isVendorUser = userRole === "vendor" || userRole === "seller";
+  const rawShop = (product as any)?.shopId;
+  const shopObj = typeof rawShop === "object" && rawShop !== null ? rawShop : null;
+  const shopIdStr = shopObj?._id
+    ? String(shopObj._id)
+    : shopObj?.id
+    ? String(shopObj.id)
+    : typeof rawShop === "string"
+    ? rawShop
+    : "";
+  const directVendorName =
+    shopObj?.basicInfo?.name ||
+    shopObj?.name ||
+    (product as any)?.shopName ||
+    (product as any)?.vendorName ||
+    "";
+  const { data: singleShopRes } = useGetSingleShopQuery(shopIdStr, {
+    skip: Boolean(directVendorName || !shopIdStr),
+  });
+  const resolvedShop = shopObj || singleShopRes?.data || singleShopRes || null;
+  const vendorName =
+    directVendorName ||
+    resolvedShop?.basicInfo?.name ||
+    resolvedShop?.name ||
+    "";
+  const vendorLogo = resolvedShop?.logo || "";
+
   const productVendorId =
-    (product as any)?.shopId?.vendorId?._id ||
-    (product as any)?.shopId?.vendorId ||
+    resolvedShop?.vendorId?._id ||
+    resolvedShop?.vendorId ||
     (product as any)?.vendorId?._id ||
     (product as any)?.vendorId;
   const isOwnProduct = Boolean(
@@ -484,6 +511,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
         id: p._id,
         name: p.description?.name || 'Untitled Product',
         image: p.featuredImg || '/placeholder.png',
+        shopId: p.shopId,
         price: `${p.productInfo?.salePrice === 0 ? p.productInfo?.price || 0 : p.productInfo?.salePrice || 0}`,
         oldPrice: p.productInfo?.price && p.productInfo.price > (p.productInfo.salePrice || 0)
           ? `${p.productInfo.price}`
@@ -500,6 +528,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
         id: p._id,
         name: p.description?.name || 'Untitled Product',
         image: p.featuredImg || '/placeholder.png',
+        shopId: p.shopId,
         price: `${p.productInfo?.salePrice === 0 ? p.productInfo?.price || 0 : p.productInfo?.salePrice || 0}`,
         oldPrice:
           p.productInfo?.price && p.productInfo.price > (p.productInfo.salePrice || 0)
@@ -660,7 +689,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
         {/* RIGHT: details */}
         <div>
           {/* Badges */}
-          <div className="flex flex-wrap gap-2 mb-2">
+          {/* <div className="flex flex-wrap gap-2 mb-2">
             {productView.badges.includes('SALE') && (
               <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-500 text-white">SALE</span>
             )}
@@ -673,7 +702,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
             {productView.badges.includes('Limited Edition') && (
               <span className="text-xs font-semibold px-2 py-0.5 rounded-full border border-amber-400 text-amber-400">Limited Edition</span>
             )}
-          </div>
+          </div> */}
 
           <h1 className="text-3xl md:text-3xl font-bold">{productView.title}</h1>
 
@@ -688,12 +717,53 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
             </div>
           )}
 
+          {/* Supplier / Vendor Info */}
+          {vendorName && (
+            <div className="mt-3 p-3 bg-white border border-gray-200 rounded-xl flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-gray-50 border border-gray-200 overflow-hidden relative shrink-0 flex items-center justify-center">
+                  {vendorLogo ? (
+                    <Image
+                      src={vendorLogo}
+                      alt={vendorName}
+                      fill
+                      className="object-cover"
+                      unoptimized
+                    />
+                  ) : (
+                    <Store className="w-4 h-4 text-gray-500" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-gray-500 font-medium leading-none">
+                    Supplier / Vendor
+                  </p>
+                  <div className="flex items-center gap-1.5 mt-1">
+                    <span className="text-sm font-bold text-gray-900 truncate">
+                      {vendorName}
+                    </span>
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  </div>
+                </div>
+              </div>
+
+              {shopIdStr && (
+                <Link
+                  href={`/product-listing?shopId=${encodeURIComponent(shopIdStr)}&shopName=${encodeURIComponent(vendorName)}`}
+                  className="shrink-0 text-xs font-semibold text-[#eb1c24] hover:text-[#c71118] bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-colors"
+                >
+                  Visit Shop
+                </Link>
+              )}
+            </div>
+          )}
+
           {/* rating row */}
-          <div className="flex items-center gap-2 mt-3">
+          {/* <div className="flex items-center gap-2 mt-3">
             <Stars value={productView.rating} />
             <span className="text-sm text-gray-600">({productView.reviews} reviews)</span>
             <span className="text-sm text-green-600">• {productView.sold.toLocaleString()} sold</span>
-          </div>
+          </div> */}
 
           {/* B2B Price & Sourcing Terms Display */}
           <div className="bg-gray-50 border border-gray-200/80 p-4 rounded-xl mt-4 space-y-2">
@@ -1284,6 +1354,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                 _id: String(p._id || p.id),
                 name: p.name,
                 image: p.image || p.featuredImg,
+                shopId: p.shopId,
                 price: p.price,
                 mrp: p.oldPrice || p.price,
               };

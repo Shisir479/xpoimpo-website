@@ -28,12 +28,12 @@ export default function PrivacyPolicyPage() {
     settings?.privacyPolicy?.title || "Privacy & Data Protection Policy";
   const description =
     settings?.privacyPolicy?.description ||
-    "At Rong Maya, we prioritize the protection and confidentiality of your personal information. This Privacy Policy details how we collect, use, and safeguard your data when you visit our website, mobile platform, or purchase our products.";
+    "At Xpoimpo, we prioritize the protection and confidentiality of your business and account information. This Privacy Policy details how we collect, use, and safeguard your data when you browse wholesale catalogs, submit RFQs, or manage your supplier storefront.";
 
   const phoneNumber =
     settings?.contactAndSocial?.phone || "+880 1886-068412";
   const emailAddress =
-    settings?.contactAndSocial?.email || "support@milkomart.com";
+    settings?.contactAndSocial?.email || "support@xpoimpo.com";
 
   return (
     <div className="min-h-screen bg-slate-50/70 text-slate-900 pb-20 font-sans">
@@ -71,7 +71,7 @@ export default function PrivacyPolicyPage() {
                 {title}
               </h1>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Clear and transparent information regarding your personal data rights, encryption standards, and browsing safety on Rong Maya.
+                Clear and transparent information regarding your business data rights, encryption standards, and platform safety on Xpoimpo.
               </p>
             </div>
 

@@ -2,7 +2,6 @@
 
 import Footer from "@/components/footer/footer";
 import Navbar from "@/components/modules/Navbar/Navbar";
-import MobileBottomNav from "@/components/home/MobileBottomNav";
 import TrustFeaturesBar from "@/components/shared/TrustFeaturesBar";
 
 const UserLayout = ({ children }: { children: React.ReactNode }) => {
@@ -16,7 +15,6 @@ const UserLayout = ({ children }: { children: React.ReactNode }) => {
       
       <TrustFeaturesBar />
       <Footer />
-      <MobileBottomNav />
     </div>
   );
 };

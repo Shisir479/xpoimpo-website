@@ -1,14 +1,26 @@
 "use client";
 
-import { Heart, MessageSquareText, ShieldCheck } from "lucide-react";
+import { Heart, MessageSquareText, ShieldCheck, Store } from "lucide-react";
 import SmartImage from "@/components/shared/SmartImage";
 import {
   toggleWishlistItem,
   selectIsInWishlist,
 } from "@/redux/featured/wishlist/wishlistSlice";
+import { useGetAllShopsQuery } from "@/redux/featured/shop/shopApi";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import toast from "react-hot-toast";
 import Link from "next/link";
+
+type PopulatedShop = {
+  _id?: string;
+  id?: string;
+  name?: string;
+  basicInfo?: {
+    name?: string;
+  };
+  tier?: string;
+  logo?: string;
+};
 
 type RemoteProduct = {
   _id?: string;
@@ -17,6 +29,9 @@ type RemoteProduct = {
   name?: string;
   title?: string;
   label?: string;
+  shopId?: string | PopulatedShop;
+  shopName?: string;
+  vendorName?: string;
   featuredImg?: string | string[];
   image?: string;
   price?: number | string;
@@ -64,6 +79,38 @@ const ProductCard = ({ product }: ProductCardProps) => {
 
   const productIdStr = String(product?._id || product?.id || "");
   const productUrl = `/product-details?id=${encodeURIComponent(productIdStr)}`;
+
+  const shopObj =
+    typeof product?.shopId === "object" && product?.shopId !== null
+      ? product.shopId
+      : null;
+  const shopIdStr = shopObj?._id
+    ? String(shopObj._id)
+    : shopObj?.id
+    ? String(shopObj.id)
+    : typeof product?.shopId === "string"
+    ? product.shopId
+    : "";
+  const directVendorName =
+    shopObj?.basicInfo?.name ||
+    shopObj?.name ||
+    product?.shopName ||
+    product?.vendorName ||
+    "";
+
+  const { data: shopsData } = useGetAllShopsQuery(undefined, {
+    skip: Boolean(directVendorName || !shopIdStr),
+  });
+  const shopsList = Array.isArray(shopsData)
+    ? shopsData
+    : Array.isArray((shopsData as any)?.data)
+    ? (shopsData as any).data
+    : [];
+  const matchedShop =
+    !directVendorName && shopIdStr
+      ? shopsList.find((s: any) => String(s?._id || s?.id) === shopIdStr)
+      : null;
+  const vendorName = directVendorName || matchedShop?.basicInfo?.name || "";
 
   const isInWishlist = useAppSelector(selectIsInWishlist(productIdStr));
 
@@ -152,7 +199,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
           </Link>
         </div>
 
-        {/* Product Title Section */}
+        {/* Product Title & Vendor Section */}
         <div className="mt-3 text-left px-1">
           <Link
             href={productUrl}
@@ -163,6 +210,20 @@ const ProductCard = ({ product }: ProductCardProps) => {
               {productName}
             </h3>
           </Link>
+          {vendorName && (
+            <Link
+              href={
+                shopIdStr
+                  ? `/product-listing?shopId=${encodeURIComponent(shopIdStr)}&shopName=${encodeURIComponent(vendorName)}`
+                  : "/shops"
+              }
+              className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-gray-500 hover:text-[#eb1c24] transition-colors max-w-full"
+              title={vendorName}
+            >
+              <Store className="w-3 h-3 text-gray-400 shrink-0" />
+              <span className="truncate">{vendorName}</span>
+            </Link>
+          )}
         </div>
       </div>
 

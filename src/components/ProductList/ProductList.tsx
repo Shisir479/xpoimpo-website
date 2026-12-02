@@ -26,6 +26,7 @@ import {
   ChevronRight,
   PackageX,
   CheckCircle2,
+  Store,
 } from "lucide-react";
 import { useGetAllProductsQuery } from "@/redux/featured/product/productApi";
 import { useGetAllCategoryQuery } from "@/redux/featured/category/categoryApi";
@@ -230,6 +231,25 @@ function ProductListingContent() {
       const brandRaw = p.brandAndCategories?.brand;
       const brandName = typeof brandRaw === "string" ? brandRaw : brandRaw?.name || "";
 
+      // Shop / Vendor token
+      const rawShop = p.shopId;
+      const shopIdStr =
+        typeof rawShop === "object" && rawShop !== null
+          ? String(rawShop._id || rawShop.id || "")
+          : typeof rawShop === "string"
+          ? rawShop
+          : "";
+      const matchedShopObj =
+        typeof rawShop === "object" && rawShop !== null && rawShop?.basicInfo?.name
+          ? rawShop
+          : shopsList.find((s: any) => String(s?._id || s?.id) === shopIdStr);
+      const vendorName =
+        matchedShopObj?.basicInfo?.name ||
+        matchedShopObj?.name ||
+        p.shopName ||
+        p.vendorName ||
+        "";
+
       // Flags
       const isFeatured = Boolean(p.isFeatured);
       const isTopProduct = Boolean(p.isTopProduct);
@@ -245,6 +265,8 @@ function ProductListingContent() {
         discount,
         rating,
         brand: brandName,
+        shopIdStr,
+        vendorName,
         tags,
         categoryTokens,
         isFeatured,
@@ -254,7 +276,7 @@ function ProductListingContent() {
         createdAt: p.createdAt ? new Date(p.createdAt).getTime() : 0,
       };
     });
-  }, [rawProducts]);
+  }, [rawProducts, shopsList]);
 
   // ─── Process Categories from API + Counts ───────────────────────────────────
   const categoriesList = useMemo(() => {
@@ -1274,6 +1296,19 @@ function ProductListingContent() {
                       >
                         {p.name}
                       </Link>
+                      {p.vendorName && (
+                        <Link
+                          href={
+                            p.shopIdStr
+                              ? `/product-listing?shopId=${encodeURIComponent(p.shopIdStr)}&shopName=${encodeURIComponent(p.vendorName)}`
+                              : "/shops"
+                          }
+                          className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-[#eb1c24] transition-colors"
+                        >
+                          <Store className="w-3.5 h-3.5 text-gray-400" />
+                          <span>{p.vendorName}</span>
+                        </Link>
+                      )}
 
                       <div className="flex items-center justify-center sm:justify-start gap-2">
                         <span className="text-[#eb1c24] font-black text-base sm:text-lg">

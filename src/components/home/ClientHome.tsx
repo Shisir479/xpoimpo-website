@@ -97,7 +97,7 @@ export default function ClientHome({
         <BannerSlider ssrSettings={ssrSettings} />
 
         {/* Global Search Overlay Box */}
-        <div className="max-w-4xl mx-auto px-4 -mt-8 relative z-20">
+        {/* <div className="max-w-4xl mx-auto px-4 -mt-8 relative z-20">
           <div className="bg-white rounded-2xl shadow-xl border border-gray-200/80 p-3 sm:p-4 flex flex-col sm:flex-row items-center gap-2">
             <div className="flex-1 flex items-center gap-2 px-3 w-full">
               <Search className="text-gray-400 shrink-0" size={18} />
@@ -116,7 +116,7 @@ export default function ClientHome({
               </Link>
             </div>
           </div>
-        </div>
+        </div> */}
       </section>
 
       {/* ── 3. JOIN AS BUYER / BECOME A SUPPLIER ── */}
@@ -294,7 +294,7 @@ export default function ClientHome({
             {suppliers.slice(0, 8).map((shop: any, idx: number) => {
               const shopId = shop._id || shop.id || idx;
               const shopName = shop.basicInfo?.name || "Verified Supplier";
-              const shopDesc = shop.basicInfo?.description || "Wholesale manufacturer and exporter on RongMaya";
+              const shopDesc = shop.basicInfo?.description || "Wholesale manufacturer and exporter on Xpoimpo";
               const rawCity = shop.shopAddress?.city;
               let city = "Bangladesh";
               if (rawCity) {
@@ -312,58 +312,93 @@ export default function ClientHome({
                 }
               }
               const logo = shop.logo;
-              const tier = shop.tier || "Verified";
+              const cover = shop.bannerImg || shop.coverImg || shop.coverImage;
+              const tier = String(shop.tier || "Verified");
+              const tierLower = tier.toLowerCase();
+              const tierStyle =
+                tierLower === "gold"
+                  ? "bg-amber-50 text-amber-700 border-amber-200"
+                  : tierLower === "silver"
+                  ? "bg-slate-100 text-slate-700 border-slate-200"
+                  : "bg-emerald-50 text-emerald-700 border-emerald-200";
+              const sinceYear = shop.createdAt
+                ? new Date(shop.createdAt).getFullYear()
+                : null;
+              const shopHref = `/product-listing?shopId=${shopId}&shopName=${encodeURIComponent(shopName)}`;
 
               return (
-                <div
+                <Link
                   key={shopId}
-                  className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs hover:border-[#eb1c24]/50 hover:shadow-md transition space-y-3 flex flex-col justify-between"
+                  href={shopHref}
+                  className="group bg-white rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col justify-between"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="w-12 h-12 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center overflow-hidden relative shrink-0">
+                  <div>
+                    {/* Subtle Storefront Header */}
+                    <div className="h-12 relative bg-gradient-to-r from-gray-100 via-gray-50 to-gray-100 border-b border-gray-100 overflow-hidden">
+                      {cover && (
+                        <Image
+                          src={cover}
+                          alt={`${shopName} cover`}
+                          fill
+                          className="object-cover"
+                          unoptimized
+                        />
+                      )}
+                    </div>
+
+                    {/* Overlapping Logo & Tier Badge */}
+                    <div className="px-4 -mt-6 relative z-10 flex items-end justify-between gap-2">
+                      <div className="w-12 h-12 rounded-xl bg-white border border-gray-200 shadow-xs flex items-center justify-center overflow-hidden relative shrink-0">
                         {logo ? (
                           <Image
                             src={logo}
                             alt={shopName}
                             fill
-                            className="object-cover"
+                            className="object-contain"
                             unoptimized
                           />
                         ) : (
-                          <div className="w-full h-full bg-red-50 text-[#eb1c24] flex items-center justify-center font-bold">
-                            <Store size={22} />
+                          <div className="w-full h-full bg-gray-50 text-gray-600 flex items-center justify-center">
+                            <Store size={20} />
                           </div>
                         )}
                       </div>
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-red-50 text-[#eb1c24] border border-red-200">
-                        ⭐ {tier}
+
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide border ${tierStyle}`}
+                      >
+                        <ShieldCheck size={11} />
+                        {tier}
                       </span>
                     </div>
 
-                    <div>
-                      <h4 className="font-bold text-sm text-gray-900 hover:text-[#eb1c24] transition line-clamp-1">
+                    {/* Store Name, Location & Description */}
+                    <div className="px-4 pt-2.5">
+                      <h4 className="font-bold text-[15px] text-gray-900 group-hover:text-[#eb1c24] transition-colors line-clamp-1">
                         {shopName}
                       </h4>
-                      <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mt-1">
+                      <p className="text-[11px] text-gray-500 flex items-center gap-1 mt-0.5 line-clamp-1">
+                        <MapPin size={11} className="text-gray-400 shrink-0" />
+                        <span className="truncate">{city}</span>
+                      </p>
+                      <p className="text-xs text-gray-600 line-clamp-2 leading-relaxed mt-2">
                         {shopDesc}
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
-                    <span className="text-gray-400 flex items-center gap-1 text-[11px]">
-                      <MapPin size={11} className="text-gray-400" /> {city}
+                  <div className="px-4 pb-4 pt-3 mt-3 border-t border-gray-100 flex items-center justify-between text-xs">
+                    <span className="text-[11px] font-medium text-gray-500">
+                      {sinceYear && !Number.isNaN(sinceYear)
+                        ? `Member since ${sinceYear}`
+                        : "Verified Store"}
                     </span>
-                    <Link
-                      href={`/product-listing?shopId=${shopId}&shopName=${encodeURIComponent(shopName)}`}
-                      className="font-bold text-[#eb1c24] hover:text-[#c71118] flex items-center gap-1 transition text-xs"
-                    >
+                    <span className="px-2.5 py-1 rounded-md bg-gray-100 text-gray-800 group-hover:bg-[#eb1c24] group-hover:text-white font-semibold flex items-center gap-1 transition-colors text-xs">
                       <span>Visit Shop</span>
-                      <ArrowRight size={13} />
-                    </Link>
+                      <ArrowRight size={12} />
+                    </span>
                   </div>
-                </div>
+                </Link>
               );
             })}
           </div>
@@ -380,7 +415,7 @@ export default function ClientHome({
               Ready to Sell Your Wholesale Products to Global Buyers?
             </h2>
             <p className="text-xs sm:text-sm text-red-100">
-              Join hundreds of manufacturers and suppliers on RongMaya. Choose a membership plan, publish your catalog, and receive instant RFQ inquiries.
+              Join hundreds of manufacturers and suppliers on Xpoimpo. Choose a membership plan, publish your catalog, and receive instant RFQ inquiries.
             </p>
           </div>
 

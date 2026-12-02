@@ -243,7 +243,7 @@ export default function Navbar() {
       {/* ═══════════════════════════════════════════════════════════════
           STICKY HEADER (Tier 2 & Tier 3 stick to top of page on scroll)
       ═══════════════════════════════════════════════════════════════ */}
-      <header className="sticky top-0 z-50 w-full bg-white shadow-md select-none">
+      <header className="sticky top-0 z-50 w-full bg-white shadow-[8px] select-none">
         {/* ═══════════════════════════════════════════════════════════════
             TIER 2 ▸ Middle White Nav Bar (Logo + Links + Wishlist + Cart)
         ═══════════════════════════════════════════════════════════════ */}
@@ -291,16 +291,6 @@ export default function Navbar() {
                 Home
               </Link>
 
-              {/* Categories */}
-              <Link
-                href="/category"
-                className={`text-[15px] font-semibold transition-colors ${
-                  pathname === "/category" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
-                }`}
-              >
-                Categories
-              </Link>
-
               {/* Products */}
               <Link
                 href="/product-listing"
@@ -335,7 +325,9 @@ export default function Navbar() {
               {/* Become a Supplier */}
               <Link
                 href="/auth/register-vendor"
-                className="text-[14px] font-bold text-[] px-3.5 py-1.5 rounded-full transition shadow-xs"
+                className={`text-[15px] font-semibold transition-colors ${
+                  pathname === "/auth/register-vendor" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
+                }`}
               >
                 Become a Supplier
               </Link>
@@ -348,7 +340,7 @@ export default function Navbar() {
             <div className="flex items-center gap-3 sm:gap-4">
               {/* Tier 2 Profile Dropdown (Medium & Large screens) */}
               {isLoggedIn ? (
-                <div ref={tier2UserDropdownRef} className="relative hidden md:block">
+                <div ref={tier2UserDropdownRef} className="relative">
                   <button
                     type="button"
                     onClick={() => setIsTier2UserDropdownOpen(!isTier2UserDropdownOpen)}
@@ -441,7 +433,7 @@ export default function Navbar() {
               ) : (
                 <Link
                   href="/auth/login"
-                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-gray-700 hover:text-[#eb1c24] hover:bg-gray-50 transition-colors border border-gray-200"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-gray-700 hover:text-[#eb1c24] hover:bg-gray-50 transition-colors border border-gray-200"
                 >
                   <UserIcon className="w-3.5 h-3.5" />
                   <span>Sign In</span>
@@ -488,8 +480,8 @@ export default function Navbar() {
                 className="h-18  w-auto object-contain"
               />
             ) : (
-              <span className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 font-sans">
-                milkomart<span className="text-[#eb1c24]">.</span>
+              <span className="text-2xl font-black tracking-tight text-red-600 font-sans">
+                Xpoimpo
               </span>
             )}
           </Link>
@@ -518,21 +510,54 @@ export default function Navbar() {
                     <p className="text-xs text-gray-500 truncate">{userEmail}</p>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <Link
-                    href="/dashboard/user-dashboard"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="py-2 text-center text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:text-[#eb1c24] transition-colors"
-                  >
-                    Dashboard
-                  </Link>
-                  <Link
-                    href="/dashboard/profile"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="py-2 text-center text-xs font-semibold text-white bg-[#eb1c24] rounded-lg hover:bg-[#d0171f] transition-colors"
-                  >
-                    My Profile
-                  </Link>
+                <div className="space-y-2 pt-1">
+                  {(userRole === "vendor" || userRole === "seller") ? (
+                    <Link
+                      href="/dashboard/vendor-dashboard"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="flex items-center justify-center gap-2 w-full py-2 px-3 text-xs font-bold text-[#eb1c24] bg-red-50/80 border border-red-200 rounded-lg hover:bg-red-100 transition-colors"
+                    >
+                      <LayoutDashboard className="w-3.5 h-3.5" />
+                      Merchant / Vendor Dashboard
+                    </Link>
+                  ) : (userRole === "admin" || userRole === "super-admin") ? (
+                    <a
+                      href="http://localhost:3001/admin"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="flex items-center justify-center gap-2 w-full py-2 px-3 text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors"
+                    >
+                      <LayoutDashboard className="w-3.5 h-3.5" />
+                      Super Admin Panel
+                    </a>
+                  ) : (
+                    <Link
+                      href="/dashboard/buyer-dashboard"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="flex items-center justify-center gap-2 w-full py-2 px-3 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:text-[#eb1c24] transition-colors"
+                    >
+                      <LayoutDashboard className="w-3.5 h-3.5" />
+                      My Dashboard
+                    </Link>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      href="/dashboard/profile"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="py-2 text-center text-xs font-semibold text-white bg-[#eb1c24] rounded-lg hover:bg-[#d0171f] transition-colors"
+                    >
+                      My Profile
+                    </Link>
+                    {currentUser?.role !== "vendor" && (
+                      <Link
+                        href="/rfq-feed"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="py-2 text-center text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:text-[#eb1c24] transition-colors"
+                      >
+                        My RFQs
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
             ) : (
@@ -555,61 +580,66 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Navigation Links */}
-          <div className="py-3 px-2">
+          {/* Navigation Links (Synced with Desktop) */}
+          <div className="py-3 px-2 space-y-0.5">
             <p className="px-3 pb-2 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
               Navigation
             </p>
             <Link
               href="/"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
+              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-semibold rounded-md transition-colors ${
+                pathname === "/" ? "bg-red-50 text-[#eb1c24]" : "text-gray-800 hover:bg-red-50 hover:text-[#eb1c24]"
+              }`}
             >
               Home
             </Link>
             <Link
+              href="/category"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-semibold rounded-md transition-colors ${
+                pathname === "/category" ? "bg-red-50 text-[#eb1c24]" : "text-gray-800 hover:bg-red-50 hover:text-[#eb1c24]"
+              }`}
+            >
+              Categories
+            </Link>
+            <Link
               href="/product-listing"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
+              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-semibold rounded-md transition-colors ${
+                pathname === "/product-listing" ? "bg-red-50 text-[#eb1c24]" : "text-gray-800 hover:bg-red-50 hover:text-[#eb1c24]"
+              }`}
             >
-              Shop All
+              Products
             </Link>
             <Link
-              href="/deals"
+              href="/shops"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
+              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-semibold rounded-md transition-colors ${
+                pathname === "/shops" ? "bg-red-50 text-[#eb1c24]" : "text-gray-800 hover:bg-red-50 hover:text-[#eb1c24]"
+              }`}
             >
-              Flash Deals & Blogs
-            </Link>
-            {/* <Link
-              href="/all-product-brand"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
-            >
-              Brands
-            </Link> */}
-            <Link
-              href="/track-order"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
-            >
-              Track Order
+              Suppliers
             </Link>
             <Link
-              href="/about"
+              href="/rfq-feed"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
+              className={`flex items-center gap-2 px-3 py-2.5 text-sm font-bold rounded-md transition-colors ${
+                pathname === "/rfq-feed" ? "bg-red-50 text-[#eb1c24]" : "text-orange-600 hover:bg-red-50 hover:text-[#eb1c24]"
+              }`}
             >
-              About
+              <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+              Buying Requests / RFQ
             </Link>
             <Link
-              href="/contact-us"
+              href="/auth/register-vendor"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
+              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-semibold rounded-md transition-colors ${
+                pathname === "/auth/register-vendor" ? "bg-red-50 text-[#eb1c24]" : "text-gray-800 hover:bg-red-50 hover:text-[#eb1c24]"
+              }`}
             >
-              Contact
+              Become a Supplier
             </Link>
-            
           </div>
 
           {/* Categories */}

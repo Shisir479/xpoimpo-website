@@ -29,11 +29,11 @@ export default function ReturnPolicyPage() {
     settings?.returnPolicy?.title || "Return & Refund Policy";
   const description =
     settings?.returnPolicy?.description ||
-    "At Rong Maya, your satisfaction and safety are our top priorities. If you receive any damaged, spoiled, or incorrect items, we provide a smooth, fast, and transparent return and refund process.";
+    "At Xpoimpo, transparent trade terms and buyer protection are core priorities. If a wholesale shipment arrives damaged, defective, or outside agreed specifications, we provide a clear return and resolution process.";
 
   const phoneNumber = settings?.contactAndSocial?.phone || "+880 1886-068412";
   const emailAddress =
-    settings?.contactAndSocial?.email || "support@milkomart.com";
+    settings?.contactAndSocial?.email || "support@xpoimpo.com";
 
   return (
     <div className="min-h-screen bg-slate-50/70 text-slate-900 pb-20 font-sans">
@@ -73,7 +73,7 @@ export default function ReturnPolicyPage() {
                 {title}
               </h1>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Simple, fair, and transparent guidelines for product returns, replacements, and refunds on Rong Maya.
+                Simple, fair, and transparent guidelines for order disputes, replacements, and refunds on Xpoimpo.
               </p>
             </div>
 

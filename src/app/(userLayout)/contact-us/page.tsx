@@ -140,7 +140,7 @@ export default function ContactUs() {
             allowFullScreen
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            title="Pyramid Multi Products Industries Ltd. Location"
+            title="Xpoimpo Office Location"
           />
         </div>
         <div className="bg-background flex items-center justify-center p-4 mt-8">

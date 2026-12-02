@@ -2,7 +2,6 @@
 
 import { useMemo, useRef } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useGetAllProductsLimitedQuery } from "@/redux/featured/product/productApi";
 import type { IProduct } from "@/types/product";
 import ProductCard from "@/components/product/ProductCard";
@@ -105,26 +104,12 @@ export default function FeaturedProductCards({
     return featured.length > 0 ? featured : allProducts;
   }, [allProducts]);
 
-  const scrollPrev = () => {
-    if (sliderRef.current) {
-      const cardWidth = sliderRef.current.clientWidth * 0.75;
-      sliderRef.current.scrollBy({ left: -cardWidth, behavior: "smooth" });
-    }
-  };
-
-  const scrollNext = () => {
-    if (sliderRef.current) {
-      const cardWidth = sliderRef.current.clientWidth * 0.75;
-      sliderRef.current.scrollBy({ left: cardWidth, behavior: "smooth" });
-    }
-  };
-
   if (matched.length === 0) {
     return null;
   }
 
   return (
-    <section className="w-full bg-white">
+    <section className="w-full ">
       {/* Header Row: Left Title & Right 'View all' + Slider Controls */}
       <div className="flex items-center justify-between mb-4 px-1">
         {/* Left Side: Title */}
@@ -133,49 +118,32 @@ export default function FeaturedProductCards({
         </h2>
 
         {/* Right Side: View All Link + Slider Arrows */}
-        <div className="flex items-center gap-3">
+        <div className="">
           <Link
             href="/product-listing"
             className="text-sm font-semibold text-gray-500 hover:text-red-500 transition-colors"
           >
             View all
           </Link>
-
-          {/* Navigation Arrows */}
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={scrollPrev}
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-gray-200 hover:border-gray-400 bg-white flex items-center justify-center text-gray-500 hover:text-gray-900 transition-colors shadow-xs"
-              aria-label="Previous Products"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={scrollNext}
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-gray-200 hover:border-gray-400 bg-white flex items-center justify-center text-gray-500 hover:text-gray-900 transition-colors shadow-xs"
-              aria-label="Next Products"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
         </div>
       </div>
 
-      {/* Horizontal Slider Track showing 5 cards on desktop */}
+      {/* Mobile: 2-column grid (max 8); Desktop: horizontal track showing up to 5 cards */}
       <div
         ref={sliderRef}
-        className="flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth no-scrollbar py-2 px-1"
+        className="grid grid-cols-2 gap-3 sm:flex sm:gap-4 sm:overflow-x-auto sm:scroll-smooth no-scrollbar py-2 px-1"
         style={{
           scrollbarWidth: "none",
           msOverflowStyle: "none",
         }}
       >
-        {matched.map((p) => {
+        {matched.map((p, idx) => {
           const pid = productId(p);
           const transformedProduct = {
             _id: pid,
             name: productTitle(p),
             image: productImage(p),
+            shopId: (p as unknown as Record<string, unknown>).shopId as any,
             price:
               (isRecord(p.productInfo) && p.productInfo?.salePrice) ||
               (isRecord(p.productInfo) && p.productInfo?.price) ||
@@ -186,7 +154,9 @@ export default function FeaturedProductCards({
           return (
             <div
               key={pid}
-              className="flex-shrink-0 w-[calc(50%-6px)] sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] lg:w-[calc(20%-13px)]"
+              className={`w-full sm:flex-shrink-0 sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] lg:w-[calc(20%-13px)] ${
+                idx >= 8 ? "hidden sm:block" : ""
+              }`}
             >
               <ProductCard product={transformedProduct} />
             </div>

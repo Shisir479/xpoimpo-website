@@ -1,27 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
+  Building2,
   Package,
-  ShoppingBag,
-  Users,
   Store,
-  Leaf,
+  Layers,
   ShieldCheck,
-  Rocket,
-  Smile,
-  Heart,
-  Sparkles,
-  CheckCircle2,
+  FileText,
+  Truck,
+  Check,
   ChevronDown,
   ArrowRight,
   Phone,
   Mail,
   MapPin,
-  Clock,
-  Award,
   ChevronRight,
   Home,
 } from "lucide-react";
@@ -29,61 +23,56 @@ import { Button } from "@/components/ui/button";
 import { useGetSettingsQuery } from "@/redux/featured/settings/settingsApi";
 import { useGetAllProductsQuery } from "@/redux/featured/product/productApi";
 import { useGetAllCategoryQuery } from "@/redux/featured/category/categoryApi";
+import { useGetAllShopsQuery } from "@/redux/featured/shop/shopApi";
 import { useGetAllFaqQuery } from "@/redux/featured/faq/faqApi";
 
-// ─── Core Values Data ─────────────────────────────────────────────────────────
-const CORE_VALUES = [
+const B2B_PILLARS = [
   {
     icon: ShieldCheck,
-    title: "Quality & Safety",
+    title: "Verified Suppliers & Factories",
     description:
-      "Strict food safety standards, certified hygienic preparation, and tamper-proof packaging for every order.",
-    color: "text-red-600 bg-red-50 border-red-100",
+      "Every storefront goes through supplier onboarding and verification so buyers know exactly which manufacturer or distributor they are dealing with.",
   },
   {
-    icon: Leaf,
-    title: "100% Fresh Ingredients",
+    icon: Package,
+    title: "Transparent MOQ & Bulk Terms",
     description:
-      "Made-to-order beverages and food using premium, sustainably sourced ingredients directly from trusted farms.",
-    color: "text-emerald-600 bg-emerald-50 border-emerald-100",
+      "Product listings display clear Minimum Order Quantities (MOQ), wholesale pricing, and supply capacity upfront to speed up procurement decisions.",
   },
   {
-    icon: Rocket,
-    title: "Superfast Delivery",
+    icon: FileText,
+    title: "Direct RFQ & Quotation System",
     description:
-      "Quick preparation and prompt delivery network ensuring your orders arrive hot, crisp, and refreshing in 30-45 mins.",
-    color: "text-blue-600 bg-blue-50 border-blue-100",
+      "Need custom specs or volume discounts? Post a Buying Request (RFQ) once and review competitive quotations directly from relevant suppliers.",
   },
   {
-    icon: Smile,
-    title: "Authentic Taste",
+    icon: Truck,
+    title: "Built for Trade Fulfillment",
     description:
-      "Time-honored recipes perfected with contemporary taste—delivering the genuine warmth of homemade flavors.",
-    color: "text-amber-600 bg-amber-50 border-amber-100",
+      "From sample inquiries to full commercial bulk dispatches across Bangladesh, Xpoimpo connects buyers and suppliers on one structured platform.",
   },
 ];
 
-// ─── Default Fallback FAQs ───────────────────────────────────────────────────
 const FALLBACK_FAQS = [
   {
-    question: "What products can I find at Rong Maya?",
+    question: "What is Xpoimpo and who can use it?",
     answer:
-      "Rong Maya offers a wide selection of women's fashion, kids' clothing, footwear, cosmetics, accessories, and more. From everyday styles to special occasion wear, you can explore everything in one convenient place.",
+      "Xpoimpo is a B2B wholesale and sourcing marketplace connecting retailers, corporate procurement teams, and bulk buyers with verified manufacturers, factories, and wholesale suppliers.",
   },
   {
-    question: "How long does delivery usually take?",
+    question: "How do MOQ and wholesale pricing work on Xpoimpo?",
     answer:
-      "We deliver your favorite items within 30 to 45 minutes of order confirmation. Our dedicated riders use insulated delivery bags to keep cold drinks chilled and hot food steaming fresh.",
+      "Each product lists the supplier's Minimum Order Quantity (MOQ) and wholesale unit rate. For larger order volumes, custom packaging, or negotiable pricing, you can send a direct inquiry from the product page.",
   },
   {
-    question: "What sizes are available for women’s and kids’ clothing?",
+    question: "How do I post a Buying Request (RFQ)?",
     answer:
-      "We offer a variety of sizes depending on the product. Women’s clothing generally comes in S, M, L, XL, and XXL, while kids’ clothing is available in different age-based and size options. Please check the individual product page for the exact available sizes and measurements.",
+      "Sign in as a buyer, visit the Buying Requests / RFQ page, and submit your product specifications, required quantity, target price, and delivery location. Verified suppliers can then send you quotations directly.",
   },
   {
-    question: "Can I exchange or return a product?",
+    question: "How can my factory or wholesale business become a supplier?",
     answer:
-      "Yes, eligible products can be exchanged or returned according to our return policy. Items should generally be unused, unworn, and in their original condition with tags and packaging intact. Please contact our support team for assistance.",
+      "Click Become a Supplier in the navigation bar to register your vendor account, submit your business and shop details, and list your wholesale catalog once approved.",
   },
 ];
 
@@ -91,43 +80,46 @@ export default function AboutPage() {
   const { data: settings } = useGetSettingsQuery();
   const { data: products } = useGetAllProductsQuery();
   const { data: categories } = useGetAllCategoryQuery();
+  const { data: shopsData } = useGetAllShopsQuery();
   const { data: faqsData } = useGetAllFaqQuery();
 
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  // ─── Dynamic Counts ────────────────────────────────────────────────────────
-  const totalProductsCount = Array.isArray(products) && products.length > 0 ? products.length : 150;
-  const totalCategoriesCount = Array.isArray(categories) && categories.length > 0 ? categories.length : 20;
+  const shopsList = Array.isArray(shopsData?.data)
+    ? shopsData.data
+    : Array.isArray(shopsData)
+    ? shopsData
+    : [];
 
-  // ─── Dynamic FAQs ──────────────────────────────────────────────────────────
+  const totalProductsCount = Array.isArray(products) ? products.length : 0;
+  const totalCategoriesCount = Array.isArray(categories) ? categories.length : 0;
+  const totalShopsCount = shopsList.length;
+
   const faqs = useMemo(() => {
     if (Array.isArray(faqsData) && faqsData.length > 0) {
       return faqsData.map((f: any) => ({
-        question: f.question || f.title || "FAQ Question",
-        answer: f.answer || f.description || "FAQ Answer",
+        question: f.question || f.title || "Question",
+        answer: f.answer || f.description || "",
       }));
     }
     return FALLBACK_FAQS;
   }, [faqsData]);
 
-  const contactPhone = settings?.contactAndSocial?.phone || "+880 1800-000000";
-  const contactEmail = settings?.contactAndSocial?.email || "support@milkomart.com";
-  const contactAddress = settings?.contactAndSocial?.address || "Dhaka, Bangladesh";
+  const contactPhone = settings?.contactAndSocial?.phone || "+880 1810-185636";
+  const contactEmail = settings?.contactAndSocial?.email || "support@xpoimpo.com";
+  const contactAddress =
+    settings?.contactAndSocial?.address || "Dhaka, Bangladesh";
 
   return (
-    <div className="w-full bg-white min-h-screen select-none">
-      {/* ═══════════════════════════════════════════════════════════════
-          1. BREADCRUMB & HERO SECTION
-      ═══════════════════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF5F5] via-[#FFF9F9] to-white border-b border-gray-100">
-        {/* Background decorative circles */}
-        <div className="absolute top-0 right-0 -mt-16 -mr-16 w-96 h-96 bg-red-100/40 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -mb-16 -ml-16 w-80 h-80 bg-amber-100/40 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-14 sm:pb-20 relative z-10">
-          {/* Breadcrumbs */}
+    <div className="w-full bg-[#f8f9fa] min-h-screen">
+      {/* 1. Header & Overview */}
+      <section className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 sm:pb-16">
           <div className="flex items-center gap-2 text-xs text-gray-500 mb-6">
-            <Link href="/" className="flex items-center gap-1 hover:text-[#eb1c24] transition-colors">
+            <Link
+              href="/"
+              className="flex items-center gap-1 hover:text-[#eb1c24] transition-colors"
+            >
               <Home className="w-3.5 h-3.5" />
               <span>Home</span>
             </Link>
@@ -135,90 +127,96 @@ export default function AboutPage() {
             <span className="font-semibold text-gray-800">About Us</span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            {/* Left Content */}
-            <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
-              {/* Pill Badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200/80 text-[#eb1c24] text-xs font-bold shadow-2xs">
-                <span>ABOUT Rong Maya</span>
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-7 space-y-5">
+              <span className="inline-block text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
+                About Xpoimpo
+              </span>
 
-              {/* Main Headline */}
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-black text-gray-950 tracking-tight leading-[1.12] font-sans">
-                Fashion that makes <br />
-                <span className="text-[#eb1c24]">every moment special.</span> to your door.
+              <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-black text-gray-950 tracking-tight leading-[1.15]">
+                Direct B2B Wholesale &amp; Factory Sourcing on One Platform.
               </h1>
 
-              {/* Subtitle */}
-              <p className="text-sm sm:text-base md:text-lg text-gray-600 max-w-2xl leading-relaxed font-normal mx-auto lg:mx-0">
-                Discover stylish women’s fashion, adorable kids’ clothing, footwear, cosmetics, and accessories — carefully selected to bring quality, comfort, and confidence to every look.
+              <p className="text-sm sm:text-base text-gray-600 leading-relaxed max-w-2xl">
+                Xpoimpo connects businesses, retailers, and bulk buyers directly
+                with verified manufacturers, factories, and wholesale suppliers.
+                Instead of fragmented phone calls and broker markups, buyers can
+                compare wholesale catalogs, check MOQ terms, and request custom
+                quotations in one place.
               </p>
 
-              {/* CTAs */}
-              <div className="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4">
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <Link href="/product-listing">
-                  <Button className="h-12 px-7 bg-[#eb1c24] hover:bg-[#d0171f] text-white font-bold text-sm rounded-lg shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer">
-                    <span>Explore Products</span>
+                  <Button className="h-11 px-6 bg-[#eb1c24] hover:bg-[#c71118] text-white font-bold text-sm rounded-lg cursor-pointer">
+                    <span>Browse Wholesale Catalog</span>
                     <ArrowRight className="w-4 h-4 ml-1.5" />
                   </Button>
                 </Link>
 
-                <Link
-                  href="https://admin.milkomart.com/auth/register"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <Link href="/auth/register-vendor">
                   <Button
                     variant="outline"
-                    className="h-12 px-7 bg-white hover:bg-gray-50 border-gray-300 text-gray-800 font-bold text-sm rounded-lg shadow-xs transition-all cursor-pointer"
+                    className="h-11 px-6 bg-white hover:bg-gray-50 border-gray-300 text-gray-800 font-bold text-sm rounded-lg cursor-pointer"
                   >
-                    Partner With Us
+                    Become a Supplier
                   </Button>
                 </Link>
               </div>
-
-              {/* Mini Highlights */}
-              <div className="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs sm:text-sm text-gray-600 font-semibold border-t border-gray-200/70">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#eb1c24]" />
-                  <span>100% Quality Certified</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#eb1c24]" />
-                  <span>Prompt Home Delivery</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#eb1c24]" />
-                  <span>Best Market Prices</span>
-                </div>
-              </div>
             </div>
 
-            {/* Right Visual Image Card */}
-            <div className="lg:col-span-5 relative flex items-center justify-center">
-              <div className="relative w-full max-w-[480px] aspect-square rounded-3xl overflow-hidden border border-gray-200 shadow-xl bg-amber-50/20 p-2 group">
-                <Image
-                  src="https://res.cloudinary.com/duqlhfshv/image/upload/v1789812988/ChatGPT_Image_Sep_19_2026_04_15_41_PM_de0s7b.png"
-                  alt="Rong Maya refreshing drinks and treats"
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                  sizes="(max-width: 1024px) 100vw, 500px"
-                  priority
-                />
+            {/* Live Marketplace Snapshot */}
+            <div className="lg:col-span-5 bg-[#f8f9fa] border border-gray-200 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-gray-200 pb-3">
+                <div>
+                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                    Marketplace Snapshot
+                  </p>
+                  <h2 className="text-base font-bold text-gray-900 mt-0.5">
+                    Live Xpoimpo Directory
+                  </h2>
+                </div>
+                <Building2 className="w-5 h-5 text-[#eb1c24]" />
+              </div>
 
-                {/* Floating Experience Badge */}
-                <div className="absolute bottom-4 left-4 right-4 sm:right-auto bg-white/95 backdrop-blur-md px-4 py-3 rounded-2xl border border-gray-200/80 shadow-xl flex items-center gap-3 z-10">
-                  <div className="w-10 h-10 rounded-xl bg-[#eb1c24] text-white flex items-center justify-center font-black text-sm shadow-sm">
-                    5★
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-white p-4 rounded-xl border border-gray-200">
+                  <div className="flex items-center gap-2 text-gray-500 text-xs font-semibold">
+                    <Store className="w-4 h-4 text-[#eb1c24]" />
+                    <span>Suppliers</span>
                   </div>
-                  <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-gray-900 leading-tight">
-                      Trusted by 50,000+ Customers
-                    </h4>
-                    <p className="text-[11px] text-gray-500 font-medium">
-                      Over 500,000+ orders served nationwide
-                    </p>
+                  <p className="text-2xl font-black text-gray-900 mt-1.5">
+                    {totalShopsCount > 0 ? totalShopsCount : "Verified"}
+                  </p>
+                </div>
+
+                <div className="bg-white p-4 rounded-xl border border-gray-200">
+                  <div className="flex items-center gap-2 text-gray-500 text-xs font-semibold">
+                    <Package className="w-4 h-4 text-[#eb1c24]" />
+                    <span>Products</span>
                   </div>
+                  <p className="text-2xl font-black text-gray-900 mt-1.5">
+                    {totalProductsCount > 0 ? `${totalProductsCount}+` : "Bulk"}
+                  </p>
+                </div>
+
+                <div className="bg-white p-4 rounded-xl border border-gray-200">
+                  <div className="flex items-center gap-2 text-gray-500 text-xs font-semibold">
+                    <Layers className="w-4 h-4 text-[#eb1c24]" />
+                    <span>Categories</span>
+                  </div>
+                  <p className="text-2xl font-black text-gray-900 mt-1.5">
+                    {totalCategoriesCount > 0 ? totalCategoriesCount : "Multi"}
+                  </p>
+                </div>
+
+                <div className="bg-white p-4 rounded-xl border border-gray-200">
+                  <div className="flex items-center gap-2 text-gray-500 text-xs font-semibold">
+                    <FileText className="w-4 h-4 text-[#eb1c24]" />
+                    <span>Sourcing</span>
+                  </div>
+                  <p className="text-base font-bold text-gray-900 mt-2">
+                    Direct RFQ
+                  </p>
                 </div>
               </div>
             </div>
@@ -226,189 +224,104 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          2. DYNAMIC IMPACT NUMBERS & METRICS
-      ═══════════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
-          {/* Stat 1 */}
-          <div className="bg-white p-5 sm:p-6 rounded-xl border border-gray-200/90 shadow-sm flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3.5 hover:border-red-200 transition-all">
-            <div className="w-12 h-12 rounded-xl bg-red-50 text-[#eb1c24] flex items-center justify-center shrink-0">
-              <Store className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">
-                25+
-              </div>
-              <div className="text-xs sm:text-sm font-semibold text-gray-500 mt-0.5">
-                Outlets & Hubs
-              </div>
-            </div>
-          </div>
-
-          {/* Stat 2 */}
-          <div className="bg-white p-5 sm:p-6 rounded-xl border border-gray-200/90 shadow-sm flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3.5 hover:border-red-200 transition-all">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-              <Package className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">
-                {totalProductsCount}+
-              </div>
-              <div className="text-xs sm:text-sm font-semibold text-gray-500 mt-0.5">
-                Menu & Products
-              </div>
-            </div>
-          </div>
-
-          {/* Stat 3 */}
-          <div className="bg-white p-5 sm:p-6 rounded-xl border border-gray-200/90 shadow-sm flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3.5 hover:border-red-200 transition-all">
-            <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <Users className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">
-                50K+
-              </div>
-              <div className="text-xs sm:text-sm font-semibold text-gray-500 mt-0.5">
-                Happy Customers
-              </div>
-            </div>
-          </div>
-
-          {/* Stat 4 */}
-          <div className="bg-white p-5 sm:p-6 rounded-xl border border-gray-200/90 shadow-sm flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3.5 hover:border-red-200 transition-all">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <ShoppingBag className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">
-                500K+
-              </div>
-              <div className="text-xs sm:text-sm font-semibold text-gray-500 mt-0.5">
-                Orders Delivered
-              </div>
-            </div>
-          </div>
+      {/* 2. How Xpoimpo Works for Buyers & Suppliers */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div className="mb-8">
+          <span className="text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
+            How It Works
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-black text-gray-950 tracking-tight mt-1">
+            Built for Both Sides of B2B Trade
+          </h2>
         </div>
-      </section>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          3. OUR STORY & HERITAGE
-      ═══════════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Left Image Showcase */}
-          <div className="lg:col-span-6 relative flex items-center justify-center">
-            <div className="relative w-full max-w-[500px] aspect-square rounded-3xl overflow-hidden border border-gray-200 shadow-xl bg-gray-50 group">
-              <Image
-                src="https://res.cloudinary.com/duqlhfshv/image/upload/v1789813217/ChatGPT_Image_Sep_19_2026_04_20_09_PM_g6yw8t.png"
-                alt="Rong Maya kitchen and preparation craftsmanship"
-                fill
-                className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                sizes="(max-width: 1024px) 100vw, 600px"
-              />
-              <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-black/70 via-black/30 to-transparent text-white rounded-b-3xl">
-                <span className="text-xs font-bold uppercase tracking-wider text-red-300">
-                  Our Mission
-                </span>
-                <p className="text-xs sm:text-sm font-medium mt-1 drop-shadow-sm">
-                  &ldquo;Making delicious, hygienic food and beverage accessible to every doorstep.&rdquo;
-                </p>
-              </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-gray-100 text-gray-800 text-xs font-bold uppercase tracking-wide">
+              For Bulk Buyers &amp; Retailers
             </div>
-          </div>
-
-          {/* Right Story Text */}
-          <div className="lg:col-span-6 space-y-5">
-            <div className="relative">
-              <span className="text-xs font-bold text-[#eb1c24] tracking-widest uppercase font-sans">
-                OUR JOURNEY
-              </span>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-gray-950 tracking-tight mt-1 font-sans">
-                From a single street cart to a loved national brand.
-              </h2>
-            </div>
-
-            <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
-              Rong Maya began with a clear and honest vision: <strong className="text-gray-950 font-bold">everyone deserves authentic, high-quality, fresh refreshments without compromise</strong>. What started with local street carts serving crafted milk tea and signature drinks has today evolved into an expansive platform serving thousands of households daily.
+            <h3 className="text-xl font-bold text-gray-900">
+              Source Directly with Clear Terms
+            </h3>
+            <p className="text-sm text-gray-600 leading-relaxed">
+              Find manufacturers and wholesale distributors across garments,
+              packaging, electronics, food processing, and everyday commercial
+              goods.
             </p>
+            <ul className="space-y-2.5 pt-1 text-sm text-gray-700">
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-[#eb1c24] shrink-0 mt-0.5" />
+                <span>View wholesale unit pricing and MOQ before reaching out.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-[#eb1c24] shrink-0 mt-0.5" />
+                <span>Send product-specific inquiries straight to the supplier.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-[#eb1c24] shrink-0 mt-0.5" />
+                <span>Post private RFQs to collect competitive quotes for bulk runs.</span>
+              </li>
+            </ul>
+          </div>
 
-            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-              Today, Rong Maya delivers an extensive range of goods: from instant flavored drink powders and tea blends to mouth-watering crispy snacks, waffles, and household essentials. We source ingredients directly from ethical growers, maintain stringent kitchen cleanliness, and prioritize swift delivery.
-            </p>
-
-            {/* 3 Value bullets */}
-            <div className="pt-2 space-y-2.5">
-              <div className="flex items-start gap-3">
-                <div className="w-5 h-5 rounded-full bg-red-100 text-[#eb1c24] flex items-center justify-center shrink-0 mt-0.5">
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
-                </div>
-                <p className="text-xs sm:text-sm text-gray-700">
-                  <strong className="text-gray-900 font-bold">Uncompromising Quality:</strong> Certified ingredients & daily fresh production.
-                </p>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="w-5 h-5 rounded-full bg-red-100 text-[#eb1c24] flex items-center justify-center shrink-0 mt-0.5">
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
-                </div>
-                <p className="text-xs sm:text-sm text-gray-700">
-                  <strong className="text-gray-900 font-bold">Community Centric:</strong> Supporting local vendors and empowering entrepreneurs.
-                </p>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="w-5 h-5 rounded-full bg-red-100 text-[#eb1c24] flex items-center justify-center shrink-0 mt-0.5">
-                  <Check className="w-3.5 h-3.5 stroke-[3]" />
-                </div>
-                <p className="text-xs sm:text-sm text-gray-700">
-                  <strong className="text-gray-900 font-bold">Affordable Excellence:</strong> Premium flavors at reasonable everyday prices.
-                </p>
-              </div>
+          <div className="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-red-50 text-[#eb1c24] text-xs font-bold uppercase tracking-wide">
+              For Suppliers &amp; Manufacturers
             </div>
+            <h3 className="text-xl font-bold text-gray-900">
+              Reach Verified Wholesale Buyers
+            </h3>
+            <p className="text-sm text-gray-600 leading-relaxed">
+              Showcase your factory capacity and product line to active buyers
+              looking for dependable local and national supply partners.
+            </p>
+            <ul className="space-y-2.5 pt-1 text-sm text-gray-700">
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-[#eb1c24] shrink-0 mt-0.5" />
+                <span>Set up a dedicated supplier storefront with your brand &amp; tier.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-[#eb1c24] shrink-0 mt-0.5" />
+                <span>List products with MOQ, supply capacity, and wholesale rates.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-[#eb1c24] shrink-0 mt-0.5" />
+                <span>Browse live buyer RFQs and submit quotations from your dashboard.</span>
+              </li>
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          4. OUR CORE VALUES (Interactive Cards)
-      ═══════════════════════════════════════════════════════════════ */}
-      <section className="bg-[#fcfcfd] border-y border-gray-200/70 py-16 sm:py-20">
+      {/* 3. Core B2B Pillars */}
+      <section className="bg-white border-y border-gray-200 py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-bold text-[#eb1c24] tracking-widest uppercase">
-              GUIDING PRINCIPLES
+          <div className="max-w-2xl mb-10">
+            <span className="text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
+              Why Xpoimpo
             </span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-gray-950 tracking-tight mt-1 font-sans">
-              Our Core Values
+            <h2 className="text-2xl sm:text-3xl font-black text-gray-950 tracking-tight mt-1">
+              Practical Infrastructure for Wholesale Trade
             </h2>
-            <p className="text-xs sm:text-sm md:text-base text-gray-600 mt-2">
-              Four fundamental values guide every single recipe, order, and customer interaction.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {CORE_VALUES.map((val, idx) => {
-              const IconComp = val.icon;
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {B2B_PILLARS.map((item, idx) => {
+              const IconComp = item.icon;
               return (
                 <div
                   key={idx}
-                  className="bg-white p-6 sm:p-7 rounded-2xl border border-gray-200/90 shadow-xs hover:shadow-md hover:border-red-200 transition-all duration-300 flex flex-col justify-between group"
+                  className="bg-[#f8f9fa] p-6 rounded-xl border border-gray-200 space-y-3"
                 >
-                  <div className="space-y-4">
-                    <div
-                      className={`w-12 h-12 rounded-xl flex items-center justify-center border transition-transform duration-300 group-hover:scale-110 ${val.color}`}
-                    >
-                      <IconComp className="w-6 h-6" />
-                    </div>
-                    <h3 className="text-base sm:text-lg font-bold text-gray-900 font-sans">
-                      {val.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-normal">
-                      {val.description}
-                    </p>
+                  <div className="w-10 h-10 rounded-lg bg-white border border-gray-200 text-[#eb1c24] flex items-center justify-center">
+                    <IconComp className="w-5 h-5" />
                   </div>
+                  <h3 className="text-base font-bold text-gray-900">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                    {item.description}
+                  </p>
                 </div>
               );
             })}
@@ -416,19 +329,17 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          5. DYNAMIC FAQS ACCORDION
-      ═══════════════════════════════════════════════════════════════ */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-bold text-[#eb1c24] tracking-widest uppercase">
-            COMMON INQUIRIES
+      {/* 4. FAQs */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div className="mb-8">
+          <span className="text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
+            Common Questions
           </span>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-gray-950 tracking-tight mt-1 font-sans">
+          <h2 className="text-2xl sm:text-3xl font-black text-gray-950 tracking-tight mt-1">
             Frequently Asked Questions
           </h2>
-          <p className="text-xs sm:text-sm md:text-base text-gray-600 mt-2">
-           Everything you need to know about shopping with Rong Maya.
+          <p className="text-sm text-gray-600 mt-1">
+            Key details about sourcing, RFQs, and supplier accounts on Xpoimpo.
           </p>
         </div>
 
@@ -438,21 +349,23 @@ export default function AboutPage() {
             return (
               <div
                 key={index}
-                className="bg-white rounded-xl border border-gray-200/90 overflow-hidden shadow-2xs transition-all"
+                className="bg-white rounded-xl border border-gray-200 overflow-hidden"
               >
                 <button
+                  type="button"
                   onClick={() => setOpenFaqIndex(isOpen ? null : index)}
                   className="w-full flex items-center justify-between p-4 sm:p-5 text-left font-bold text-sm sm:text-base text-gray-900 hover:text-[#eb1c24] transition-colors cursor-pointer"
                 >
                   <span className="pr-4">{faq.question}</span>
                   <ChevronDown
-                    className={`w-5 h-5 text-gray-400 shrink-0 transition-transform duration-300 ${isOpen ? "rotate-180 text-[#eb1c24]" : ""
-                      }`}
+                    className={`w-5 h-5 text-gray-400 shrink-0 transition-transform duration-200 ${
+                      isOpen ? "rotate-180 text-[#eb1c24]" : ""
+                    }`}
                   />
                 </button>
 
                 {isOpen && (
-                  <div className="px-4 sm:px-5 pb-5 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3 animate-in fade-in duration-200">
+                  <div className="px-4 sm:px-5 pb-5 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
                     {faq.answer}
                   </div>
                 )}
@@ -462,29 +375,24 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════════════════
-          6. CONTACT INFO & ACTION BANNER
-      ═══════════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
-        <div className="bg-gradient-to-r from-gray-900 via-gray-950 to-black text-white rounded-3xl p-8 sm:p-12 lg:p-14 shadow-2xl relative overflow-hidden">
-          {/* Decorative Red Accent Orb */}
-          <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 bg-[#eb1c24]/30 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-            {/* Left Texts */}
-            <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
+      {/* 5. Trade Support & Contact CTA */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <div className="bg-[#11161f] text-white rounded-2xl p-7 sm:p-10 border border-gray-800">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-red-400">
-                READY TO TASTE THE DIFFERENCE?
+                Xpoimpo Trade Desk
               </span>
-              <h3 className="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight font-sans">
-                Experience fresh beverages and treats today.
+              <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                Ready to Source or Sell in Bulk on Xpoimpo?
               </h3>
-              <p className="text-xs sm:text-sm md:text-base text-gray-300 max-w-lg leading-relaxed">
-                Order online for quick doorstep delivery or visit our nearest Rong Maya outlet. Quality and taste guaranteed in every sip.
+              <p className="text-xs sm:text-sm text-gray-300 max-w-xl leading-relaxed">
+                Explore active wholesale listings, post a custom buying request,
+                or contact our team for supplier onboarding and corporate
+                sourcing assistance.
               </p>
 
-              {/* Contact Icons Bar */}
-              <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 text-xs text-gray-300 font-medium">
+              <div className="pt-2 flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-gray-300">
                 <div className="flex items-center gap-2">
                   <Phone className="w-4 h-4 text-[#eb1c24]" />
                   <span>{contactPhone}</span>
@@ -500,17 +408,16 @@ export default function AboutPage() {
               </div>
             </div>
 
-            {/* Right Buttons */}
-            <div className="lg:col-span-5 flex flex-col sm:flex-row items-center justify-center lg:justify-end gap-3.5">
-              <Link href="/product-listing" className="w-full sm:w-auto">
-                <Button className="w-full sm:w-auto h-12 px-7 bg-[#eb1c24] hover:bg-[#d0171f] text-white font-bold text-sm rounded-lg shadow-lg cursor-pointer">
-                  Order Online
+            <div className="lg:col-span-5 flex flex-col sm:flex-row items-stretch sm:items-center lg:justify-end gap-3">
+              <Link href="/rfq-feed">
+                <Button className="w-full sm:w-auto h-11 px-6 bg-[#eb1c24] hover:bg-[#c71118] text-white font-bold text-sm rounded-lg cursor-pointer">
+                  Post Buying Request
                 </Button>
               </Link>
-              <Link href="/contact-us" className="w-full sm:w-auto">
+              <Link href="/contact-us">
                 <Button
                   variant="outline"
-                  className="w-full sm:w-auto h-12 px-7 bg-white/10 hover:bg-white/20 border-white/20 text-white font-bold text-sm rounded-lg cursor-pointer"
+                  className="w-full sm:w-auto h-11 px-6 bg-white/10 hover:bg-white/20 border-white/20 text-white font-bold text-sm rounded-lg cursor-pointer"
                 >
                   Contact Support
                 </Button>
@@ -520,25 +427,5 @@ export default function AboutPage() {
         </div>
       </section>
     </div>
-  );
-}
-
-// Small Check icon helper
-function Check(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      {...props}
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={3}
-        d="M5 13l4 4L19 7"
-      />
-    </svg>
   );
 }

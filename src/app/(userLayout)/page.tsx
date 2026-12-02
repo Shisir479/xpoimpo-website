@@ -5,8 +5,8 @@ import ClientHome from "@/components/home/ClientHome";
 import { HomeService } from "@/services/home.service";
 
 export const metadata: Metadata = {
-  title: "Rong Maya | Home",
-  description: "Rong Maya delivers fresh, flavorful drinks powder and street food cart made with care in Bangladesh.",
+  title: "Xpoimpo | Home",
+  description: "Xpoimpo connects bulk buyers with verified manufacturers, factories, and wholesale suppliers across Bangladesh.",
 };
 
 export default async function HomePage() {

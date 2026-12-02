@@ -39,10 +39,10 @@ export default function Footer() {
   };
 
   const phone = settings?.contactAndSocial?.phone || "+88 01810-185636";
-  const email = settings?.contactAndSocial?.email || "support@milkomart.com";
+  const email = settings?.contactAndSocial?.email || "support@xpoimpo.com";
   const address =
     settings?.contactAndSocial?.address ||
-    "Pyramid Multi Products Industries Ltd. Fatehpur, Feni, Bangladesh";
+    "Dhaka, Bangladesh";
 
   return (
     <footer className="w-full bg-[#11161f] text-gray-300 font-sans select-none border-t border-gray-800">
@@ -65,13 +65,13 @@ export default function Footer() {
                 />
               ) : (
                 <span className="text-3xl sm:text-4xl font-black tracking-tight text-white font-sans">
-                  milkomart<span className="text-[#eb1c24] text-4xl sm:text-5xl leading-none">.</span>
+                  Xpoimpo<span className="text-[#eb1c24] text-4xl sm:text-5xl leading-none">.</span>
                 </span>
               )}
             </Link>
 
             <p className="text-xs sm:text-sm text-gray-400 leading-relaxed pr-2">
-              We provide the highest quality products at the best market prices. Fast delivery, 100% genuine items, and 24/7 dedicated customer service.
+              Xpoimpo is a B2B wholesale and sourcing marketplace connecting verified manufacturers, factories, and distributors with bulk buyers across Bangladesh.
             </p>
 
             {/* Contact Details List */}
@@ -287,7 +287,7 @@ export default function Footer() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-400">
             {/* Copyright */}
             <p className="text-center md:text-left">
-              © {new Date().getFullYear()} <span className="text-white font-bold">Rong Maya</span>. All rights reserved.
+              © {new Date().getFullYear()} <span className="text-white font-bold">Xpoimpo</span>. All rights reserved.
             </p>
 
             {/* Payment Method Badges */}

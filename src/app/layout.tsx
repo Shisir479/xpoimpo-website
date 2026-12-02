@@ -25,14 +25,14 @@ const notoSansBengali = Noto_Sans_Bengali({
 });
 
 export const metadata: Metadata = {
-  title: "Rong Maya",
-  description: "Rong Maya Online Shopping",
+  title: "Xpoimpo | B2B Wholesale & Sourcing Marketplace",
+  description: "Xpoimpo connects bulk buyers with verified manufacturers, factories, and wholesale suppliers.",
 
   openGraph: {
-    title: "Rong Maya",
-    description: "Rong Maya Online Shopping",
-    url: "https://milkomart.com",
-    siteName: "Rong Maya",
+    title: "Xpoimpo | B2B Wholesale & Sourcing Marketplace",
+    description: "Xpoimpo connects bulk buyers with verified manufacturers, factories, and wholesale suppliers.",
+    url: "https://xpoimpo.com",
+    siteName: "Xpoimpo",
     type: "website",
   },
 };
