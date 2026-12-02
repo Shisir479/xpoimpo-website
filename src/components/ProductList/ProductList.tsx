@@ -591,28 +591,6 @@ function ProductListingContent() {
 
         {expandedSections.deals && (
           <div className="space-y-2.5">
-            {/* Flash Deals / Today's Deals */}
-            <label
-              onClick={() => setOnlyDeals((prev) => !prev)}
-              className={`flex items-center justify-between p-2.5 rounded-md border text-xs sm:text-sm cursor-pointer transition-all ${
-                onlyDeals
-                  ? "border-red-300 bg-red-50 text-[#eb1c24] font-bold shadow-xs"
-                  : "border-gray-200 text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <Flame className={`w-4 h-4 ${onlyDeals ? "text-[#eb1c24]" : "text-amber-500"}`} />
-                <span>Flash & Daily Deals</span>
-              </div>
-              <div
-                className={`w-4 h-4 rounded border flex items-center justify-center ${
-                  onlyDeals ? "bg-[#eb1c24] border-[#eb1c24] text-white" : "border-gray-300 bg-white"
-                }`}
-              >
-                {onlyDeals && <Check className="w-3 h-3 stroke-[3]" />}
-              </div>
-            </label>
-
             {/* Featured Items */}
             <label
               onClick={() => setOnlyFeatured((prev) => !prev)}
@@ -634,56 +612,6 @@ function ProductListingContent() {
                 {onlyFeatured && <Check className="w-3 h-3 stroke-[3]" />}
               </div>
             </label>
-
-            {/* Best Sellers */}
-            <label
-              onClick={() => setOnlyTopProducts((prev) => !prev)}
-              className={`flex items-center justify-between p-2.5 rounded-md border text-xs sm:text-sm cursor-pointer transition-all ${
-                onlyTopProducts
-                  ? "border-purple-300 bg-purple-50 text-purple-900 font-bold shadow-xs"
-                  : "border-gray-200 text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <Award className={`w-4 h-4 ${onlyTopProducts ? "text-purple-600" : "text-gray-400"}`} />
-                <span>Top Best Sellers</span>
-              </div>
-              <div
-                className={`w-4 h-4 rounded border flex items-center justify-center ${
-                  onlyTopProducts ? "bg-purple-600 border-purple-600 text-white" : "border-gray-300 bg-white"
-                }`}
-              >
-                {onlyTopProducts && <Check className="w-3 h-3 stroke-[3]" />}
-              </div>
-            </label>
-
-            {/* Minimum Discount % Dropdown / Presets */}
-            <div className="pt-2">
-              <span className="text-xs font-semibold text-gray-600 flex items-center gap-1.5 mb-1.5">
-                <BadgePercent className="w-3.5 h-3.5 text-[#eb1c24]" />
-                Discount Percentage
-              </span>
-              <div className="grid grid-cols-1 gap-1">
-                {DISCOUNT_PRESETS.map((disc) => {
-                  const isSelected = minDiscount === disc.value;
-                  return (
-                    <button
-                      key={disc.value}
-                      onClick={() => setMinDiscount(disc.value)}
-                      className={`w-full flex items-center justify-between py-1.5 px-2 rounded text-xs transition-colors cursor-pointer text-left ${
-                        isSelected
-                          ? "bg-red-50 text-[#eb1c24] font-bold"
-                          : "text-gray-700 hover:bg-gray-50"
-                      }`}
-                    >
-                      <span>{disc.label}</span>
-                      {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-[#eb1c24]" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
           </div>
         )}
       </div>
@@ -966,53 +894,6 @@ function ProductListingContent() {
         </label>
       </div>
 
-      {/* ── 7. RATING FILTER ── */}
-      <div>
-        <button
-          onClick={() => toggleSection("rating")}
-          className="w-full flex items-center justify-between text-sm font-bold text-gray-900 mb-3 cursor-pointer"
-        >
-          <span>Rating</span>
-          {expandedSections.rating ? (
-            <ChevronUp className="w-4 h-4 text-gray-500" />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-gray-500" />
-          )}
-        </button>
-
-        {expandedSections.rating && (
-          <div className="space-y-1">
-            {[4, 3, 2, 1].map((stars) => {
-              const isSelected = minRating === stars;
-              return (
-                <button
-                  key={stars}
-                  onClick={() => setMinRating(isSelected ? 0 : stars)}
-                  className={`w-full flex items-center justify-between py-1.5 px-2 rounded-md text-xs sm:text-sm cursor-pointer transition-colors ${
-                    isSelected ? "bg-amber-50 text-amber-900 font-semibold" : "hover:bg-gray-50 text-gray-700"
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5">
-                    <div className="flex text-amber-400">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-3.5 h-3.5 ${
-                            i < stars ? "fill-current text-amber-400" : "text-gray-300"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-xs text-gray-600">& Up</span>
-                  </div>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-amber-600" />}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
       {/* Clear All Filters Button */}
       {activeFiltersCount > 0 && (
         <button
@@ -1076,20 +957,6 @@ function ProductListingContent() {
 
               <button
                 onClick={() => {
-                  setOnlyDeals((p) => !p);
-                }}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-1 cursor-pointer ${
-                  onlyDeals
-                    ? "bg-[#eb1c24] text-white shadow-xs"
-                    : "bg-red-50 text-[#eb1c24] hover:bg-red-100"
-                }`}
-              >
-                <Flame className="w-3.5 h-3.5" />
-                <span>Flash Deals</span>
-              </button>
-
-              <button
-                onClick={() => {
                   setOnlyFeatured((p) => !p);
                 }}
                 className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-1 cursor-pointer ${
@@ -1100,34 +967,6 @@ function ProductListingContent() {
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Featured</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setMinDiscount(minDiscount === 20 ? 0 : 20);
-                }}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-1 cursor-pointer ${
-                  minDiscount >= 20
-                    ? "bg-emerald-600 text-white shadow-xs"
-                    : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                }`}
-              >
-                <BadgePercent className="w-3.5 h-3.5" />
-                <span>20%+ OFF</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setOnlyTopProducts((p) => !p);
-                }}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all flex items-center gap-1 cursor-pointer ${
-                  onlyTopProducts
-                    ? "bg-purple-600 text-white shadow-xs"
-                    : "bg-purple-50 text-purple-800 hover:bg-purple-100"
-                }`}
-              >
-                <Award className="w-3.5 h-3.5" />
-                <span>Best Sellers</span>
               </button>
             </div>
           </div>

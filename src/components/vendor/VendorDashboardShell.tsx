@@ -52,14 +52,9 @@ const vendorNavGroups = [
     title: "INQUIRY MANAGEMENT",
     items: [
       {
-        label: "Product Inquiries",
+        label: "Inquiries",
         href: "/dashboard/vendor-dashboard/product-inquiries",
         icon: MessageSquare,
-      },
-      {
-        label: "Buyer Inquiries",
-        href: "/rfq-feed",
-        icon: Users,
       },
     ],
   },
@@ -129,7 +124,7 @@ export default function VendorDashboardShell({
               {isSidebarOpen && (
                 <div className="leading-tight">
                   <div className="font-black text-gray-900 text-sm tracking-tight">
-                    RongMaya
+                    XPO-IMPO
                   </div>
                   <div className="text-[10px] font-bold text-[#eb1c24] uppercase tracking-wider">
                     VENDOR PORTAL

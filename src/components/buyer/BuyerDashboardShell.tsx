@@ -111,7 +111,7 @@ export default function BuyerDashboardShell({
               {isSidebarOpen && (
                 <div className="leading-tight">
                   <div className="font-black text-gray-900 text-sm tracking-tight">
-                    RongMaya
+                    XPO-IMPO
                   </div>
                   <div className="text-[10px] font-bold text-[#eb1c24] uppercase tracking-wider">
                     BUYER PORTAL

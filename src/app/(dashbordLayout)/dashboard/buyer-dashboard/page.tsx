@@ -242,7 +242,7 @@ export default function BuyerDashboardPage() {
               </h3>
             </div>
             <Link
-              href="/dashboard/profile"
+              href="/dashboard/buyer-dashboard/company-profile"
               className="text-xs text-indigo-600 hover:underline font-semibold flex items-center gap-0.5"
             >
               <span>Edit Profile</span>

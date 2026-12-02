@@ -23,6 +23,9 @@ export default function VendorProductInquiriesPage() {
     (session as any)?.accessToken ||
     (session as any)?.user?.accessToken;
 
+  const [activeTab, setActiveTab] = useState<"all" | "buyer" | "vendor" | "sent" | "quotations">("all");
+  const [sentInquiries, setSentInquiries] = useState<any[]>([]);
+  const [myQuotations, setMyQuotations] = useState<any[]>([]);
   const userId =
     (session?.user as any)?._id ||
     (session?.user as any)?.id ||
@@ -71,13 +74,32 @@ export default function VendorProductInquiriesPage() {
         }
         return Boolean(r.productId || r.targetShopId);
       });
+      const sent = list.filter(
+        (r: any) =>
+          userId &&
+          String(r.buyerId?._id || r.buyerId) === String(userId) &&
+          Boolean(r.productId || r.targetShopId)
+      );
+      const quoted = list.filter(
+        (r: any) =>
+          Array.isArray(r.proposals) &&
+          r.proposals.some(
+            (p: any) =>
+              (userId && String(p.vendorId?._id || p.vendorId) === String(userId)) ||
+              (myShop?._id && String(p.shopId?._id || p.shopId) === String(myShop._id))
+          )
+      );
       setInquiries(productInquiries);
+      setSentInquiries(sent);
+      setMyQuotations(quoted);
     } catch {
       setInquiries([]);
+      setSentInquiries([]);
+      setMyQuotations([]);
     } finally {
       setLoading(false);
     }
-  }, [baseUrl, token, myShop?._id]);
+  }, [baseUrl, token, myShop?._id, userId]);
 
   useEffect(() => {
     fetchInquiries();
@@ -144,10 +166,249 @@ export default function VendorProductInquiriesPage() {
         </button>
       </div>
 
+      {/* Summary Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+            Total Inquiries
+          </p>
+          <p className="text-2xl font-black text-gray-900 mt-1">{inquiries.length}</p>
+        </div>
+        <div className="bg-white rounded-2xl border border-blue-100 p-4 shadow-xs">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-blue-600">
+            From Buyers
+          </p>
+          <p className="text-2xl font-black text-blue-700 mt-1">
+            {inquiries.filter((i) => i.buyerId?.role !== "vendor").length}
+          </p>
+        </div>
+        <div className="bg-white rounded-2xl border border-purple-100 p-4 shadow-xs">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-purple-600">
+            From Vendors
+          </p>
+          <p className="text-2xl font-black text-purple-700 mt-1">
+            {inquiries.filter((i) => i.buyerId?.role === "vendor").length}
+          </p>
+        </div>
+      </div>
+
+      {/* Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          onClick={() => setActiveTab("all")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            activeTab === "all"
+              ? "bg-[#eb1c24] text-white border-[#eb1c24] shadow-sm"
+              : "bg-white text-gray-700 border-gray-200 hover:border-gray-300"
+          }`}
+        >
+          All Received ({inquiries.length})
+        </button>
+        <button
+          onClick={() => setActiveTab("buyer")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            activeTab === "buyer"
+              ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+              : "bg-white text-gray-700 border-gray-200 hover:border-blue-300"
+          }`}
+        >
+          From Buyers ({inquiries.filter((i) => i.buyerId?.role !== "vendor").length})
+        </button>
+        <button
+          onClick={() => setActiveTab("vendor")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            activeTab === "vendor"
+              ? "bg-purple-600 text-white border-purple-600 shadow-sm"
+              : "bg-white text-gray-700 border-gray-200 hover:border-purple-300"
+          }`}
+        >
+          From Vendors ({inquiries.filter((i) => i.buyerId?.role === "vendor").length})
+        </button>
+        <button
+          onClick={() => setActiveTab("sent")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            activeTab === "sent"
+              ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+              : "bg-white text-gray-700 border-gray-200 hover:border-emerald-300"
+          }`}
+        >
+          Sent by Me ({sentInquiries.length})
+        </button>
+        <button
+          onClick={() => setActiveTab("quotations")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            activeTab === "quotations"
+              ? "bg-gray-900 text-white border-gray-900 shadow-sm"
+              : "bg-white text-gray-700 border-gray-200 hover:border-gray-400"
+          }`}
+        >
+          My Quotations ({myQuotations.length})
+        </button>
+      </div>
+
       {loading ? (
         <div className="bg-white rounded-xl border border-gray-200 p-12 text-center text-xs text-gray-400">
           Loading product inquiries...
         </div>
+      ) : activeTab === "quotations" ? (
+        myQuotations.length === 0 ? (
+          <div className="bg-white rounded-xl border border-gray-200 p-12 text-center space-y-2">
+            <Send size={32} className="mx-auto text-gray-300" />
+            <p className="text-sm font-bold text-gray-700">No quotations submitted yet</p>
+            <p className="text-xs text-gray-400">
+              Quotations you submit to RFQs or Product Inquiries will appear here.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {myQuotations.map((inq) => {
+              const myProp = (inq.proposals || []).find(
+                (p: any) =>
+                  (userId && String(p.vendorId?._id || p.vendorId) === String(userId)) ||
+                  (myShop?._id && String(p.shopId?._id || p.shopId) === String(myShop._id))
+              );
+              return (
+                <div
+                  key={inq._id}
+                  className="bg-white rounded-2xl border border-red-200/80 p-5 shadow-xs flex flex-col justify-between space-y-4"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="px-2 py-0.5 rounded-full bg-red-50 text-[#eb1c24] font-bold uppercase tracking-wider">
+                        QUOTED ({inq.status || "open"})
+                      </span>
+                      <span className="text-gray-400 flex items-center gap-1">
+                        <Clock size={11} />
+                        {inq.createdAt ? new Date(inq.createdAt).toLocaleDateString() : "Recent"}
+                      </span>
+                    </div>
+                    <h3 className="font-bold text-sm text-gray-900">{inq.title}</h3>
+                    {inq.buyerId && (
+                      <div className="text-xs text-gray-700 bg-gray-50 px-3 py-2 rounded-xl border border-gray-200 space-y-0.5">
+                        <div className="font-semibold">
+                          {inq.buyerId.role === "vendor" ? "Vendor" : "Buyer"}:{" "}
+                          <span className="font-bold">{inq.buyerId.name}</span>
+                        </div>
+                        {inq.buyerId.contactNo && (
+                          <div className="text-[11px] font-bold text-[#eb1c24]">
+                            📞 {inq.buyerId.contactNo}
+                          </div>
+                        )}
+                        {inq.buyerId.email && (
+                          <div className="text-[11px] text-gray-500">
+                            ✉️ {inq.buyerId.email}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    <div className="text-xs text-gray-500 flex justify-between pt-2 border-t">
+                      <span>Requested Qty: <strong>{inq.quantity} {inq.unit}</strong></span>
+                      <span>Target: <strong className="text-gray-800">{inq.targetPrice ? `৳${inq.targetPrice}` : "Negotiable"}</strong></span>
+                    </div>
+                  </div>
+                  {myProp && (
+                    <div className="bg-red-50/50 border border-red-100 rounded-xl p-3 text-xs space-y-1">
+                      <div className="font-bold text-[#eb1c24] flex justify-between">
+                        <span>Your Offer:</span>
+                        <span>৳{myProp.offeredPrice}/{myProp.unit || inq.unit}</span>
+                      </div>
+                      <div className="text-[11px] text-gray-600">
+                        MOQ: {myProp.minimumOrderQuantity} • Delivery: {myProp.deliveryTimeDays} days
+                      </div>
+                      {myProp.note && <p className="text-[11px] text-gray-500 italic">&ldquo;{myProp.note}&rdquo;</p>}
+                      <button
+                        onClick={() => {
+                          setOfferedPrice(String(myProp.offeredPrice || ""));
+                          setMinOrderQuantity(String(myProp.minimumOrderQuantity || "50"));
+                          setDeliveryTimeDays(String(myProp.deliveryTimeDays || "14"));
+                          setNote(myProp.note || "");
+                          setQuotingRfq(inq);
+                        }}
+                        className="w-full mt-2 py-1.5 bg-white border border-red-200 hover:bg-[#eb1c24] text-[#eb1c24] hover:text-white font-bold text-[11px] rounded-lg transition cursor-pointer"
+                      >
+                        Edit Quotation
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )
+      ) : activeTab === "sent" ? (
+        sentInquiries.length === 0 ? (
+          <div className="bg-white rounded-xl border border-gray-200 p-12 text-center space-y-2">
+            <MessageSquare size={32} className="mx-auto text-gray-300" />
+            <p className="text-sm font-bold text-gray-700">No sent inquiries yet</p>
+            <p className="text-xs text-gray-400">
+              Inquiries you send to other vendors&apos; products and their quotations will appear here.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {sentInquiries.map((inq) => (
+              <div
+                key={inq._id}
+                className="bg-white rounded-2xl border border-emerald-200/80 p-5 shadow-xs flex flex-col justify-between space-y-4"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold uppercase tracking-wider">
+                      SENT INQUIRY
+                    </span>
+                    <span className="text-gray-400 flex items-center gap-1">
+                      <Clock size={11} />
+                      {inq.createdAt ? new Date(inq.createdAt).toLocaleDateString() : "Recent"}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-sm text-gray-900">{inq.title}</h3>
+                  <p className="text-xs text-gray-600">{inq.description}</p>
+                  <div className="text-xs text-gray-500 flex justify-between pt-2 border-t">
+                    <span>Quantity: <strong>{inq.quantity} {inq.unit}</strong></span>
+                    <span>Target: <strong className="text-[#eb1c24]">{inq.targetPrice ? `৳${inq.targetPrice}` : "Negotiable"}</strong></span>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-2 border-t">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                    Received Quotations ({inq.proposals?.length || 0})
+                  </p>
+                  {(!inq.proposals || inq.proposals.length === 0) ? (
+                    <p className="text-xs text-gray-400 italic">Waiting for vendor quotation...</p>
+                  ) : (
+                    inq.proposals.map((p: any, idx: number) => (
+                      <div key={idx} className="bg-emerald-50/60 border border-emerald-100 rounded-xl p-3 text-xs space-y-1">
+                        <div className="flex justify-between font-bold text-gray-900">
+                          <span>{p.shopId?.basicInfo?.name || p.vendorId?.name || "Vendor"}</span>
+                          <span className="text-emerald-700">৳{p.offeredPrice}/{p.unit || inq.unit}</span>
+                        </div>
+                        {p.vendorId?.name && (
+                          <div className="text-[11px] text-gray-700 font-medium">
+                            Vendor: {p.vendorId.name}
+                          </div>
+                        )}
+                        {(p.vendorId?.contactNo || p.shopId?.shopSetting?.contactNo) && (
+                          <div className="text-[11px] text-[#eb1c24] font-semibold">
+                            📞 {p.vendorId?.contactNo || p.shopId?.shopSetting?.contactNo}
+                          </div>
+                        )}
+                        {p.vendorId?.email && (
+                          <div className="text-[11px] text-gray-600">
+                            ✉️ {p.vendorId.email}
+                          </div>
+                        )}
+                        <div className="text-[11px] text-gray-600">
+                          MOQ: {p.minimumOrderQuantity} • Delivery: {p.deliveryTimeDays} days
+                        </div>
+                        {p.note && <p className="text-[11px] text-gray-500 italic">&ldquo;{p.note}&rdquo;</p>}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )
       ) : inquiries.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-200 p-12 text-center space-y-2">
           <MessageSquare size={32} className="mx-auto text-gray-300" />
@@ -158,7 +419,13 @@ export default function VendorProductInquiriesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {inquiries.map((inq) => (
+          {inquiries
+            .filter((inq) => {
+              if (activeTab === "buyer") return inq.buyerId?.role !== "vendor";
+              if (activeTab === "vendor") return inq.buyerId?.role === "vendor";
+              return true;
+            })
+            .map((inq) => (
             <div
               key={inq._id}
               className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs flex flex-col justify-between space-y-4"
@@ -181,7 +448,8 @@ export default function VendorProductInquiriesPage() {
                 {inq.buyerId && (
                   <div className="text-xs text-gray-700 bg-red-50/40 px-3 py-2 rounded-xl border border-red-100 space-y-1">
                     <div className="font-semibold">
-                      Buyer: <span className="font-bold">{inq.buyerId.name}</span>
+                      {inq.buyerId.role === "vendor" ? "Vendor" : "Buyer"}:{" "}
+                      <span className="font-bold">{inq.buyerId.name}</span>
                     </div>
                     {inq.buyerId.contactNo && (
                       <a
@@ -219,13 +487,37 @@ export default function VendorProductInquiriesPage() {
                   </strong>
                 </div>
 
-                <button
-                  onClick={() => setQuotingRfq(inq)}
-                  className="w-full mt-2 py-2.5 bg-red-50 hover:bg-[#eb1c24] text-[#eb1c24] hover:text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer"
-                >
-                  <Send size={13} />
-                  <span>Send Quotation</span>
-                </button>
+                {(() => {
+                  const alreadyQuoted =
+                    Array.isArray(inq.proposals) &&
+                    inq.proposals.some(
+                      (p: any) =>
+                        (userId && String(p.vendorId?._id || p.vendorId) === String(userId)) ||
+                        (myShop?._id && String(p.shopId?._id || p.shopId) === String(myShop._id))
+                    );
+                  const isDisabled =
+                    inq.canSubmitProductQuotation === false || alreadyQuoted;
+                  return (
+                    <button
+                      disabled={isDisabled}
+                      onClick={() => setQuotingRfq(inq)}
+                      className={`w-full mt-2 py-2.5 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition ${
+                        isDisabled
+                          ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                          : "bg-red-50 hover:bg-[#eb1c24] text-[#eb1c24] hover:text-white cursor-pointer"
+                      }`}
+                    >
+                      <Send size={13} />
+                      <span>
+                        {inq.canSubmitProductQuotation === false
+                          ? "Upgrade Tier to Quote"
+                          : alreadyQuoted
+                          ? "Already Quoted"
+                          : "Send Quotation"}
+                      </span>
+                    </button>
+                  );
+                })()}
               </div>
             </div>
           ))}

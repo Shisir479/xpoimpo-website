@@ -237,13 +237,12 @@ export default function BuyerMyRFQsPage() {
                       {rfq.targetPrice ? `৳${rfq.targetPrice}` : "Negotiable"}
                     </td>
                     <td className="py-3 px-4">
-                      <button
-                        type="button"
-                        onClick={() => setViewingQuotesRfq(rfq)}
-                        className="px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-bold"
+                      <a
+                        href={`/dashboard/buyer-dashboard/rfq/${rfq._id}`}
+                        className="inline-block px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-bold"
                       >
                         {rfq.proposalsCount || rfq.proposals?.length || 0} Quotes (View)
-                      </button>
+                      </a>
                     </td>
                     <td className="py-3 px-4 text-right space-x-2">
                       <button

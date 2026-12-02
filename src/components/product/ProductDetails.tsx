@@ -106,6 +106,14 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
     ""
   ).toLowerCase();
   const isVendorUser = userRole === "vendor" || userRole === "seller";
+  const productVendorId =
+    (product as any)?.shopId?.vendorId?._id ||
+    (product as any)?.shopId?.vendorId ||
+    (product as any)?.vendorId?._id ||
+    (product as any)?.vendorId;
+  const isOwnProduct = Boolean(
+    isVendorUser && userId && productVendorId && String(userId) === String(productVendorId)
+  );
 
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
   const [inquiryQty, setInquiryQty] = useState<number>(
@@ -873,7 +881,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
             </div>
 
             {/* Send Inquiry Button (Hidden for Vendors) */}
-            {!isVendorUser && (
+            {!isOwnProduct && (
               <Button
                 onClick={() => {
                   setInquiryModalOpen(true);
@@ -1029,7 +1037,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
 
             {/* Quick Sourcing Actions */}
             <div className="grid grid-cols-2 gap-2">
-              {!isVendorUser && (
+              {!isOwnProduct && (
                 <Button
                   variant="outline"
                   className="py-5 font-semibold text-xs border-gray-300"

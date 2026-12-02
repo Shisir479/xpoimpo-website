@@ -54,7 +54,7 @@ export default function BuyerCompanyProfilePage() {
     setSaving(true);
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/user/update-user/${userId}`,
+        `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/user/${userId}`,
         {
           method: "PATCH",
           credentials: "include",
@@ -94,7 +94,7 @@ export default function BuyerCompanyProfilePage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 max-w-6xl mx-auto">
       <div className="bg-white p-5 rounded-2xl border border-gray-200/90 shadow-xs">
         <span className="text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
           Buyer Account

@@ -58,9 +58,7 @@ export default function VendorRegisterPage() {
   const [district, setDistrict] = useState("Dhaka");
   const [streetAddress, setStreetAddress] = useState("");
 
-  // Payment states (One-time registration)
-  const [paymentMethod, setPaymentMethod] = useState("bKash/Nagad");
-  const [transactionId, setTransactionId] = useState("");
+
 
   // Fetch active dynamic tiers from backend
   useEffect(() => {
@@ -169,11 +167,6 @@ export default function VendorRegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (selectedTier && selectedTier.price > 0 && !transactionId.trim()) {
-      toast.error("Please enter your payment Transaction ID (bKash/Nagad/Bank)");
-      return;
-    }
-
     setLoading(true);
 
     try {
@@ -190,8 +183,7 @@ export default function VendorRegisterPage() {
       formData.append("shopName", shopName);
       formData.append("category", category);
       formData.append("tier", selectedTierSlug);
-      formData.append("transactionId", transactionId.trim() || `FREE-${Date.now().toString().slice(-4)}`);
-      formData.append("paymentMethod", selectedTier?.price === 0 ? "free-tier" : paymentMethod);
+
       formData.append(
         "address",
         JSON.stringify({

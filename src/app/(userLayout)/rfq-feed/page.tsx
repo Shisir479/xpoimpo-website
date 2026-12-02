@@ -94,17 +94,21 @@ export default function RFQFeedPage() {
         ? json
         : [];
 
+      const generalRfqs = list.filter(
+        (r: any) => !r.targetShopId && !r.targetProductId
+      );
+
       // Buyer isolation: Buyers can ONLY see their own RFQs
       if (!isVendor && !isAdmin) {
         const myRfqs = userId
-          ? list.filter(
+          ? generalRfqs.filter(
               (r: any) =>
                 String(r.buyerId?._id || r.buyerId) === String(userId)
             )
           : [];
         setRfqs(myRfqs);
       } else {
-        setRfqs(list);
+        setRfqs(generalRfqs);
       }
     } catch (err) {
       console.error("Failed to fetch RFQs:", err);
@@ -391,15 +395,36 @@ export default function RFQFeedPage() {
                     </span>
                   </div>
 
-                  {isVendor && (
-                    <button
-                      onClick={() => setQuotingRfq(rfq)}
-                      className="w-full mt-2 py-2.5 bg-red-50 hover:bg-[#eb1c24] text-[#eb1c24] hover:text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer"
-                    >
-                      <Send size={13} />
-                      <span>Submit Quotation</span>
-                    </button>
-                  )}
+                  {isVendor && (() => {
+                    const alreadyQuoted =
+                      Array.isArray(rfq.proposals) &&
+                      rfq.proposals.some(
+                        (p: any) =>
+                          userId && String(p.vendorId?._id || p.vendorId) === String(userId)
+                      );
+                    const isDisabled =
+                      rfq.canSubmitQuotation === false || alreadyQuoted;
+                    return (
+                      <button
+                        disabled={isDisabled}
+                        onClick={() => setQuotingRfq(rfq)}
+                        className={`w-full mt-2 py-2.5 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition ${
+                          isDisabled
+                            ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                            : "bg-red-50 hover:bg-[#eb1c24] text-[#eb1c24] hover:text-white cursor-pointer"
+                        }`}
+                      >
+                        <Send size={13} />
+                        <span>
+                          {rfq.canSubmitQuotation === false
+                            ? "Upgrade Tier to Quote"
+                            : alreadyQuoted
+                            ? "Already Quoted"
+                            : "Submit Quotation"}
+                        </span>
+                      </button>
+                    );
+                  })()}
                 </div>
               </div>
             ))}

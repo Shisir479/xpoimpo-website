@@ -173,7 +173,9 @@ export default function ClientHome({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {rfqList.map((rfq: any) => (
+          {rfqList
+            .filter((r: any) => !r.targetShopId && !r.targetProductId)
+            .map((rfq: any) => (
             <div
               key={rfq._id}
               className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs hover:border-[#eb1c24]/50 hover:shadow-md transition flex flex-col justify-between space-y-3"
@@ -293,7 +295,22 @@ export default function ClientHome({
               const shopId = shop._id || shop.id || idx;
               const shopName = shop.basicInfo?.name || "Verified Supplier";
               const shopDesc = shop.basicInfo?.description || "Wholesale manufacturer and exporter on RongMaya";
-              const city = shop.shopAddress?.city || "Bangladesh";
+              const rawCity = shop.shopAddress?.city;
+              let city = "Bangladesh";
+              if (rawCity) {
+                if (typeof rawCity === "object") {
+                  city = [rawCity.streetAddress, rawCity.district].filter(Boolean).join(", ") || "Bangladesh";
+                } else if (typeof rawCity === "string" && rawCity.trim().startsWith("{")) {
+                  try {
+                    const parsed = JSON.parse(rawCity);
+                    city = [parsed.streetAddress, parsed.district].filter(Boolean).join(", ") || "Bangladesh";
+                  } catch {
+                    city = rawCity;
+                  }
+                } else {
+                  city = rawCity;
+                }
+              }
               const logo = shop.logo;
               const tier = shop.tier || "Verified";
 

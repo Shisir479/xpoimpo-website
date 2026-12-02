@@ -79,11 +79,10 @@ export default function ShopsPage() {
                     </h3>
                     <Badge
                       variant="secondary"
-                      className={`text-xs capitalize ${
-                        shop?.status === "active"
+                      className={`text-xs capitalize ${shop?.status === "active"
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                           : "bg-gray-100 text-gray-600"
-                      }`}
+                        }`}
                     >
                       {shop?.status ?? "pending"}
                     </Badge>
@@ -109,20 +108,12 @@ export default function ShopsPage() {
                   <span className="font-bold text-gray-900">
                     {Array.isArray(allProducts)
                       ? allProducts.filter(
-                          (p: any) =>
-                            String(p.shopId?._id || p.shopId) === String(shop?._id)
-                        ).length
+                        (p: any) =>
+                          String(p.shopId?._id || p.shopId) === String(shop?._id)
+                      ).length
                       : Array.isArray(shop?.products)
-                      ? shop.products.length
-                      : 0}
-                  </span>
-                </p>
-
-                <p className="flex items-center justify-between gap-1">
-                  <span className="text-xs text-[#64748B]">Rating</span>
-                  <span className="flex">
-                    <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                    {shop?.rating ?? 0} ({shop?.reviews ?? 0})
+                        ? shop.products.length
+                        : 0}
                   </span>
                 </p>
               </div>
@@ -131,9 +122,21 @@ export default function ShopsPage() {
               <div className="flex gap-1 text-xs text-gray-500 mt-2">
                 <MapPin className="w-5 h-5 text-gray-400" />
                 <p>
-                  {shop?.shopAddress
-                    ? `${shop.shopAddress.streetAddress}, ${shop.shopAddress.city}, ${shop.shopAddress.country}`
-                    : "Unknown"}
+                  {(() => {
+                    if (!shop?.shopAddress) return "Unknown";
+                    let cityStr = shop.shopAddress.city || "";
+                    if (typeof cityStr === "object") {
+                      cityStr = [cityStr.streetAddress, cityStr.district].filter(Boolean).join(", ");
+                    } else if (typeof cityStr === "string" && cityStr.trim().startsWith("{")) {
+                      try {
+                        const parsed = JSON.parse(cityStr);
+                        cityStr = [parsed.streetAddress, parsed.district].filter(Boolean).join(", ");
+                      } catch {}
+                    }
+                    return [shop.shopAddress.streetAddress, cityStr, shop.shopAddress.country]
+                      .filter(Boolean)
+                      .join(", ");
+                  })()}
                 </p>
               </div>
 

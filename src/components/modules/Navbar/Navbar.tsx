@@ -238,54 +238,7 @@ export default function Navbar() {
       {/* ═══════════════════════════════════════════════════════════════
           TIER 1 ▸ Top Bar (Call Us, Email, Quality Tag) - Responsive
       ═══════════════════════════════════════════════════════════════ */}
-      <div className="w-full bg-[#fcfcfd] border-b border-gray-200/70 text-[11px] sm:text-[13px] text-gray-500 font-normal select-none py-1 sm:py-0">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between min-h-[30px] sm:h-9 gap-2">
-            {/* Left: Contact Info */}
-            <div className="flex items-center gap-3 sm:gap-6 min-w-0">
-              {phone && (
-                <div className="flex items-center gap-1 text-gray-600 shrink-0">
-                  
-                  <span className="hidden sm:inline">Call Us:</span>
-                  <a
-                    href={`tel:${phone.replace(/\s+/g, "")}`}
-                    className="font-medium sm:font-normal text-gray-700 hover:text-[#eb1c24] transition-colors"
-                  >
-                    {phone}
-                  </a>
-                </div>
-              )}
-              {email && (
-                <div className="flex items-center gap-1 text-gray-600 min-w-0">
-                  
-                  <span className="hidden sm:inline">Email:</span>
-                  <a
-                    href={`mailto:${email}`}
-                    className="font-normal text-gray-700 hover:text-[#eb1c24] transition-colors truncate max-w-[130px] sm:max-w-none"
-                  >
-                    {email}
-                  </a>
-                </div>
-              )}
-            </div>
 
-            {/* Right: Track Order & Fresh Guarantee */}
-            <div className="flex items-center gap-3 text-[10px] sm:text-xs text-gray-500 shrink-0">
-              <Link
-                href="/track-order"
-                className="flex items-center gap-1 text-gray-600 hover:text-[#eb1c24] font-medium transition-colors"
-              >
-                <Truck className="w-3.5 h-3.5 text-[#eb1c24] hidden md:flex" />
-                <span>Track Order</span>
-              </Link>
-              <span className="hidden sm:inline text-gray-300">|</span>
-              <span className="bg-red-50 text-[#eb1c24] px-2 py-0.5 rounded-full font-semibold sm:bg-transparent sm:text-gray-500 sm:font-normal sm:p-0">
-                Fresh & Quality Guaranteed
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* ═══════════════════════════════════════════════════════════════
           STICKY HEADER (Tier 2 & Tier 3 stick to top of page on scroll)
@@ -320,7 +273,7 @@ export default function Navbar() {
                   />
                 ) : (
                   <span className="text-xl sm:text-3xl lg:text-[34px] font-black tracking-tight text-red-600 font-sans">
-                    Rongmaya
+                    Xpoimpo
                   </span>
                 )}
               </Link>
@@ -382,7 +335,7 @@ export default function Navbar() {
               {/* Become a Supplier */}
               <Link
                 href="/auth/register-vendor"
-                className="text-[14px] font-bold text-white bg-[#eb1c24] hover:bg-[#c71118] px-3.5 py-1.5 rounded-full transition shadow-xs"
+                className="text-[14px] font-bold text-[] px-3.5 py-1.5 rounded-full transition shadow-xs"
               >
                 Become a Supplier
               </Link>
@@ -457,14 +410,16 @@ export default function Navbar() {
                           <UserIcon className="w-3.5 h-3.5 text-gray-500" />
                           My Profile
                         </Link>
-                        <Link
-                          href="/rfq-feed"
-                          onClick={() => setIsTier2UserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
-                        >
-                          <Package className="w-3.5 h-3.5 text-gray-500" />
-                          My Buying Requests (RFQ)
-                        </Link>
+                        {currentUser?.role !== "vendor" && (
+                          <Link
+                            href="/rfq-feed"
+                            onClick={() => setIsTier2UserDropdownOpen(false)}
+                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
+                          >
+                            <Package className="w-3.5 h-3.5 text-gray-500" />
+                            My Buying Requests (RFQ)
+                          </Link>
+                        )}
                       </div>
                       <div className="border-t border-gray-100 pt-1">
                         <button

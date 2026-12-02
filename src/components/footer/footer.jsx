@@ -47,51 +47,6 @@ export default function Footer() {
   return (
     <footer className="w-full bg-[#11161f] text-gray-300 font-sans select-none border-t border-gray-800">
       {/* ═══════════════════════════════════════════════════════════════
-          NEWSLETTER SUBSCRIPTION BAR (Top Tier)
-      ═══════════════════════════════════════════════════════════════ */}
-      <div className="w-full border-b border-gray-800/80 bg-[#161c27] py-8 sm:py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-            {/* Left: Newsletter Pitch */}
-            <div className="flex items-center gap-4 text-center lg:text-left">
-              <div className="w-12 h-12 rounded-xl bg-[#eb1c24]/10 border border-[#eb1c24]/30 flex items-center justify-center shrink-0 hidden sm:flex">
-                <Send className="w-6 h-6 text-[#eb1c24]" />
-              </div>
-              <div>
-                <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-                  Join Our Newsletter Now
-                </h3>
-                <p className="text-xs sm:text-sm text-gray-400 mt-0.5">
-                  Get daily updates about our latest products and exclusive discount offers.
-                </p>
-              </div>
-            </div>
-
-            {/* Right: Newsletter Input Box */}
-            <form
-              onSubmit={handleSubscribe}
-              className="flex items-center w-full max-w-md bg-[#1f2636] border border-gray-700/80 rounded-sm overflow-hidden p-1 focus-within:border-[#eb1c24] focus-within:ring-1 focus-within:ring-[#eb1c24] transition-all"
-            >
-              <input
-                type="email"
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                placeholder="Enter your email address..."
-                className="flex-1 bg-transparent px-3.5 py-2 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none"
-                required
-              />
-              <button
-                type="submit"
-                className="px-5 sm:px-6 py-2.5 bg-[#eb1c24] hover:bg-[#d0171f] text-white text-xs sm:text-sm font-bold tracking-wide transition-colors shrink-0 rounded-xs cursor-pointer"
-              >
-                Subscribe
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════════
           MAIN FOOTER CONTENT (5 Columns Grid)
       ═══════════════════════════════════════════════════════════════ */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">

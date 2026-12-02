@@ -154,34 +154,59 @@ export default function VendorDashboardPage() {
     },
   ];
 
+  const hasMyProposal = (r: any) =>
+    Array.isArray(r.proposals) &&
+    r.proposals.some(
+      (p: any) =>
+        (userId && String(p.vendorId?._id || p.vendorId) === String(userId)) ||
+        (myShop?._id && String(p.shopId?._id || p.shopId) === String(myShop._id))
+    );
+
+  const availableRfqs = rfqs.filter(
+    (r) =>
+      !r.targetShopId &&
+      !r.targetProductId &&
+      (r.status === "open" || !r.status)
+  );
+
+  const myDirectInquiries = rfqs.filter(
+    (r) =>
+      myShop?._id &&
+      r.targetShopId &&
+      String(r.targetShopId?._id || r.targetShopId) === String(myShop._id)
+  );
+
+  const mySubmittedQuotations = rfqs.filter((r) => hasMyProposal(r));
+  const pendingResponses = myDirectInquiries.filter((r) => !hasMyProposal(r));
+
   const inquiryCards = [
     {
-      title: "Total Inquiries",
-      value: rfqs.length,
+      title: "Available RFQs",
+      value: availableRfqs.length,
       icon: <MessageSquare className="w-5 h-5 text-cyan-600" />,
       bg: "bg-cyan-50 text-cyan-700 border-cyan-200",
-      description: "Buyer RFQs & direct inquiries",
+      description: "Open general RFQs from buyers",
     },
     {
-      title: "New Inquiries",
-      value: rfqs.filter((r) => (r.proposalsCount || 0) === 0).length,
-      icon: <Sparkles className="w-5 h-5 text-rose-600" />,
+      title: "My Inquiries",
+      value: myDirectInquiries.length,
+      icon: <Inbox className="w-5 h-5 text-rose-600" />,
       bg: "bg-rose-50 text-rose-700 border-rose-200",
-      description: "Fresh inquiries awaiting quote",
+      description: "Direct product inquiries to you",
     },
     {
-      title: "Pending Inquiries",
-      value: rfqs.filter((r) => r.status === "open" || r.status === "in-negotiation").length,
-      icon: <Inbox className="w-5 h-5 text-orange-600" />,
-      bg: "bg-orange-50 text-orange-700 border-orange-200",
-      description: "In negotiation",
-    },
-    {
-      title: "Responded Inquiries",
-      value: rfqs.filter((r) => (r.proposalsCount || 0) > 0 || r.status === "closed").length,
+      title: "My Quotations",
+      value: mySubmittedQuotations.length,
       icon: <Send className="w-5 h-5 text-green-600" />,
       bg: "bg-green-50 text-green-700 border-green-200",
-      description: "Quotes submitted",
+      description: "Quotations submitted by you",
+    },
+    {
+      title: "Pending Responses",
+      value: pendingResponses.length,
+      icon: <Sparkles className="w-5 h-5 text-orange-600" />,
+      bg: "bg-orange-50 text-orange-700 border-orange-200",
+      description: "Direct inquiries awaiting your quote",
     },
   ];
 
