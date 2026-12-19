@@ -159,7 +159,7 @@ export default function ClientHome({
               <span className="w-2 h-2 rounded-full bg-[#eb1c24] animate-pulse" />
               Live Marketplace
             </span>
-            <h2 className="text-lg sm:text-2xl font-black text-gray-900 tracking-tight">
+            <h2 className="text-lg sm:text-2xl font-black text-gray-900 tracking-tight animate-pulse">
               Latest Buying Requests (RFQ Feed)
             </h2>
           </div>
@@ -178,7 +178,7 @@ export default function ClientHome({
             .map((rfq: any) => (
             <div
               key={rfq._id}
-              className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs hover:border-[#eb1c24]/50 hover:shadow-md transition flex flex-col justify-between space-y-3"
+              className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs hover:border-[#eb1c24]/50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-3"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">

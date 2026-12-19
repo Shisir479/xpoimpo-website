@@ -217,7 +217,7 @@ export default function VendorDashboardPage() {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
-              {tier.toUpperCase()} TIER • LIFETIME ACTIVE
+              {tier.toUpperCase()} TIER • YEARLY ACTIVE
             </span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight mt-0.5">
@@ -481,7 +481,7 @@ export default function VendorDashboardPage() {
               <div className="flex justify-between py-1.5 border-b border-gray-100">
                 <span className="text-gray-500">Membership Tier:</span>
                 <strong className="text-[#eb1c24] uppercase">
-                  {tier} (Lifetime Active)
+                  {tier} (Yearly Active)
                 </strong>
               </div>
               <div className="flex justify-between py-1.5 border-b border-gray-100">

@@ -822,23 +822,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
             )}
           </div> */}
 
-          {/* Delivery & Payment Info */}
-          <div className="grid grid-cols-2 gap-3 mt-4">
-            <div className="flex items-center gap-2 p-3 bg-blue-50 rounded-lg">
-              <Truck className="w-5 h-5 text-blue-600" />
-              <div>
-                <p className="text-sm font-medium text-blue-800">Fast Delivery</p>
-                <p className="text-xs text-blue-600">Across whole country</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 p-3 bg-green-50 rounded-lg">
-              <Shield className="w-5 h-5 text-green-600" />
-              <div>
-                <p className="text-sm font-medium text-green-800">Cash on Delivery</p>
-                <p className="text-xs text-green-600">Available</p>
-              </div>
-            </div>
-          </div>
+
 
           {/* Variable Product Attributes Picker */}
           {(product as any)?.productType === 'variable' && (product as any)?.attributes ? (
@@ -916,25 +900,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
             </>
           )}
 
-          {/* quantity */}
-          <div className="mt-6">
-            <p className="text-sm font-medium mb-2">Quantity</p>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="icon" onClick={() => handleQty('dec')} disabled={qty <= 1} aria-label="Decrease quantity">
-                <Minus className="w-4 h-4" />
-              </Button>
-              <span className="w-8 text-center">{qty}</span>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => handleQty('inc')}
-                disabled={qty >= Math.min(10, productView.specifications.quantity)}
-                aria-label="Increase quantity"
-              >
-                <Plus className="w-4 h-4" />
-              </Button>
-            </div>
-          </div>
+
 
           {/* B2B Sourcing Actions (No Add to Cart or Checkout) */}
           <div className="mt-8 space-y-3">
@@ -1106,20 +1072,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
             )}
 
             {/* Quick Sourcing Actions */}
-            <div className="grid grid-cols-2 gap-2">
-              {!isOwnProduct && (
-                <Button
-                  variant="outline"
-                  className="py-5 font-semibold text-xs border-gray-300"
-                  onClick={() => {
-                    router.push("/rfq-feed");
-                  }}
-                >
-                  <Zap className="mr-2 h-4 w-4 text-orange-500" />
-                  Post RFQ for this Item
-                </Button>
-              )}
-
+            <div className="grid grid-cols-1 gap-2">
               <Button
                 variant="outline"
                 className="py-5 font-semibold text-xs border-gray-300"
@@ -1135,169 +1088,123 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
           </div>
 
           {/* Trust Badges */}
-          <div className="grid grid-cols-3 gap-2 mt-6">
-            <div className="flex items-center gap-1 p-2 bg-gray-50 rounded text-center">
-              <Shield className="w-4 h-4 text-green-600" />
-              <span className="text-xs text-gray-700">Authentic</span>
-            </div>
-            <div className="flex items-center gap-1 p-2 bg-gray-50 rounded text-center">
-              <Undo2 className="w-4 h-4 text-blue-600" />
-              <span className="text-xs text-gray-700">7 Days Return</span>
-            </div>
-            <div className="flex items-center gap-1 p-2 bg-gray-50 rounded text-center">
-              <Shield className="w-4 h-4 text-purple-600" />
-              <span className="text-xs text-gray-700">Secure Pay</span>
-            </div>
-          </div>
         </div>
       </div>
 
       {/* WHY CHOOSE */}
+      {(productView as any)?.productHighlights && (productView as any)?.productHighlights.length > 0 && (
       <div className="mt-10">
         <h2 className="text-lg md:text-xl font-bold mb-4">Why Choose {productView.title}?</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {((productView as any)?.productHighlights && (productView as any)?.productHighlights.length > 0) ? (
-            (productView as any).productHighlights.map((hl: any, idx: number) => {
-              const IconList = [Shield, Star, Heart, CheckCircle, Zap, ThumbsUp, Award];
-              const IconComponent = IconList[idx % IconList.length];
-              return (
-                <WhyCard
-                  key={`hl-${idx}`}
-                  icon={<IconComponent className="w-6 h-6" />}
-                  title={hl.title}
-                  desc={hl.description}
-                />
-              );
-            })
-          ) : (
-            <>
+          {(productView as any).productHighlights.map((hl: any, idx: number) => {
+            const IconList = [Shield, Star, Heart, CheckCircle, Zap, ThumbsUp, Award];
+            const IconComponent = IconList[idx % IconList.length];
+            return (
               <WhyCard
-                icon={<Shield className="w-6 h-6" />}
-                title="Premium Quality"
-                desc="Made with high-quality materials and crafted with attention to detail for long-lasting durability."
+                key={`hl-${idx}`}
+                icon={<IconComponent className="w-6 h-6" />}
+                title={hl.title}
+                desc={hl.description}
               />
-              <WhyCard
-                icon={<Star className="w-6 h-6" />}
-                title="Verified Reviews"
-                desc={`Rated ${productView.rating}/5 stars by ${productView.reviews} verified customers who love this product.`}
-              />
-              <WhyCard
-                icon={<Heart className="w-6 h-6" />}
-                title="Customer Favorite"
-                desc={`Over ${productView.sold.toLocaleString()} satisfied customers. Join the community who trust our products!`}
-              />
-            </>
-          )}
+            );
+          })}
         </div>
       </div>
+      )}
 
       {/* Enhanced Specifications */}
-      <div className="space-y-4 mt-10">
-        <h2 className="text-xl font-semibold">Product Specifications</h2>
-        <Card className="p-4">
-          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6 p-0">
-            {/* Product Details */}
-            <div>
-              <h3 className="font-semibold mb-3">Product Details</h3>
-              <div className="space-y-2">
-                {productView.brand && (
-                  <div className="flex justify-between py-2 border-b border-gray-100">
-                    <span className="text-sm text-gray-600">Brand:</span>
-                    <span className="text-sm font-medium">{productView.brand}</span>
+      {(() => {
+        const customSpecs = (product as any)?.specifications?.filter((spec: any) => spec.key && spec.value) || [];
+        const hasDims = Boolean(
+          productView.specifications.dimensions.length ||
+          productView.specifications.dimensions.width ||
+          productView.specifications.dimensions.height
+        );
+        const hasSpecData = Boolean(productView.brand || productView.specifications.sku || customSpecs.length > 0 || hasDims);
+        const hasFeatures = Boolean((productView as any)?.featuresAndBenefits?.length > 0);
+        const hasCare = Boolean((productView as any)?.careInstructions?.length > 0);
+
+        if (!hasSpecData && !hasFeatures && !hasCare) return null;
+
+        return (
+          <div className="space-y-4 mt-10">
+            <h2 className="text-xl font-semibold">Product Specifications</h2>
+            <Card className="p-4">
+              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6 p-0">
+                {/* Product Details */}
+                {hasSpecData && (
+                  <div className="border border-gray-200 rounded-xl overflow-hidden text-xs sm:text-sm">
+                    <table className="w-full text-left border-collapse">
+                      <tbody className="divide-y divide-gray-200">
+                        {productView.brand && (
+                          <tr>
+                            <th className="w-2/5 bg-gray-50 px-4 py-2.5 font-semibold text-gray-600">Brand</th>
+                            <td className="px-4 py-2.5 font-medium text-gray-900">{productView.brand}</td>
+                          </tr>
+                        )}
+                        {productView.specifications.sku && (
+                          <tr>
+                            <th className="w-2/5 bg-gray-50 px-4 py-2.5 font-semibold text-gray-600">SKU</th>
+                            <td className="px-4 py-2.5 font-mono text-gray-900">{productView.specifications.sku}</td>
+                          </tr>
+                        )}
+                        {customSpecs.map((spec: any, index: number) => (
+                          <tr key={index}>
+                            <th className="w-2/5 bg-gray-50 px-4 py-2.5 font-semibold text-gray-600">{spec.key}</th>
+                            <td className="px-4 py-2.5 font-medium text-gray-900">{spec.value}</td>
+                          </tr>
+                        ))}
+                        {hasDims && (
+                          <tr>
+                            <th className="w-2/5 bg-gray-50 px-4 py-2.5 font-semibold text-gray-600">Dimensions</th>
+                            <td className="px-4 py-2.5 font-medium text-gray-900">
+                              {[
+                                productView.specifications.dimensions.length && `${productView.specifications.dimensions.length}cm`,
+                                productView.specifications.dimensions.width && `${productView.specifications.dimensions.width}cm`,
+                                productView.specifications.dimensions.height && `${productView.specifications.dimensions.height}cm`,
+                              ]
+                                .filter(Boolean)
+                                .join(" × ")}
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
                   </div>
                 )}
-                {productView.specifications.sku && (
-                  <div className="flex justify-between py-2 border-b border-gray-100">
-                    <span className="text-sm text-gray-600">SKU:</span>
-                    <span className="text-sm font-medium">{productView.specifications.sku}</span>
-                  </div>
-                )}
-                {(product as any)?.specifications?.filter((spec: any) => spec.key && spec.value).map((spec: any, index: number) => (
-                  <div key={index} className="flex justify-between py-2 border-b border-gray-100">
-                    <span className="text-sm text-gray-600">{spec.key}:</span>
-                    <span className="text-sm font-medium">{spec.value}</span>
-                  </div>
-                ))}
-                {(productView.specifications.dimensions.length ||
-                  productView.specifications.dimensions.width ||
-                  productView.specifications.dimensions.height) && (
-                    <div className="flex justify-between py-2 border-b border-gray-100">
-                      <span className="text-sm text-gray-600">Dimensions:</span>
-                      <span className="text-sm font-medium">
-                        {[
-                          productView.specifications.dimensions.length && `${productView.specifications.dimensions.length}cm`,
-                          productView.specifications.dimensions.width && `${productView.specifications.dimensions.width}cm`,
-                          productView.specifications.dimensions.height && `${productView.specifications.dimensions.height}cm`,
-                        ]
-                          .filter(Boolean)
-                          .join(' × ')}
-                      </span>
-                    </div>
-                  )}
-                <div className="flex justify-between py-2 border-b border-gray-100">
-                  <span className="text-sm text-gray-600">Stock:</span>
-                  <span className="text-sm font-medium">{productView.specifications.quantity} units</span>
-                </div>
-              </div>
-            </div>
 
             {/* Features & Benefits + Care Instructions */}
             <div className="space-y-5">
+              {(productView as any)?.featuresAndBenefits && (productView as any)?.featuresAndBenefits.length > 0 && (
               <div>
-                <h3 className="font-semibold mb-3">Features & Benefits</h3>
+                <h3 className="font-semibold mb-3">Why Choose Us / Features & Benefits</h3>
                 <ul className="space-y-3 text-sm">
-                  {((productView as any)?.featuresAndBenefits && (productView as any)?.featuresAndBenefits.length > 0) ? (
-                    (productView as any).featuresAndBenefits.map((f: any, idx: number) => (
-                      <li key={`feat-${idx}`}>
-                        <span className="text-black">●</span> <b>{f.title}</b>
-                        {f.description && <div className="text-gray-500">{f.description}</div>}
-                      </li>
-                    ))
-                  ) : (
-                    <>
-                      <li>
-                        <span className="text-black">●</span> <b>High Quality</b>
-                        <div className="text-gray-500">Made with premium materials for lasting durability</div>
-                      </li>
-                      <li>
-                        <span className="text-black">●</span> <b>Authentic Product</b>
-                        <div className="text-gray-500">Genuine product with quality assurance</div>
-                      </li>
-                      <li>
-                        <span className="text-black">●</span> <b>Fast Delivery</b>
-                        <div className="text-gray-500">Quick and reliable shipping to your doorstep</div>
-                      </li>
-                      <li>
-                        <span className="text-black">●</span> <b>Customer Approved</b>
-                        <div className="text-gray-500">Rated {productView.rating}/5 stars by verified customers</div>
-                      </li>
-                    </>
-                  )}
+                  {(productView as any).featuresAndBenefits.map((f: any, idx: number) => (
+                    <li key={`feat-${idx}`}>
+                      <span className="text-black">●</span> <b>{f.title}</b>
+                      {f.description && <div className="text-gray-500">{f.description}</div>}
+                    </li>
+                  ))}
                 </ul>
               </div>
+              )}
 
+              {(productView as any)?.careInstructions && (productView as any)?.careInstructions.length > 0 && (
               <div>
                 <h3 className="font-semibold mb-3">Care Instructions</h3>
                 <ul className="space-y-2 text-sm text-gray-600">
-                  {((productView as any)?.careInstructions && (productView as any)?.careInstructions.length > 0) ? (
-                    (productView as any).careInstructions.map((c: string, idx: number) => (
-                      <li key={`care-${idx}`}>{c}</li>
-                    ))
-                  ) : (
-                    <>
-                      <li>Handle with care to maintain quality</li>
-                      <li>Store in a clean, dry place</li>
-                      <li>Follow any specific care labels</li>
-                      <li>Keep away from extreme temperatures</li>
-                      <li>Regular maintenance recommended</li>
-                    </>
-                  )}
+                  {(productView as any).careInstructions.map((c: string, idx: number) => (
+                    <li key={`care-${idx}`}>{c}</li>
+                  ))}
                 </ul>
               </div>
+              )}
             </div>
-          </CardContent>
-        </Card>
-      </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+      })()}
 
       {/* Available Vouchers */}
       {/* <div className="w-full mx-auto mt-10">

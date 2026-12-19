@@ -80,7 +80,7 @@ export default function VendorRegisterPage() {
               _id: "t1",
               name: "Standard Merchant",
               slug: "standard",
-              description: "Lifetime free storefront for budding manufacturers and artisans",
+              description: "Annual free storefront for budding manufacturers and artisans",
               price: 0,
               currency: "BDT",
               maxProducts: 10,
@@ -116,7 +116,7 @@ export default function VendorRegisterPage() {
               _id: "t3",
               name: "Platinum Industrialist",
               slug: "platinum",
-              description: "Lifetime VIP tier for high-capacity manufacturers and export houses",
+              description: "Annual VIP tier for high-capacity manufacturers and export houses",
               price: 6000,
               currency: "BDT",
               maxProducts: 200,
@@ -203,7 +203,7 @@ export default function VendorRegisterPage() {
       const data = await res.json();
 
       if (data.success) {
-        toast.success(data.message || "Vendor registration & lifetime shop created successfully!");
+        toast.success(data.message || "Vendor registration & yearly shop created successfully!");
         router.push("/auth/login");
       } else {
         toast.error(data.message || "Registration failed");
@@ -224,10 +224,10 @@ export default function VendorRegisterPage() {
             <Store size={14} /> One-Time Vendor Registration
           </span>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
-            Lifetime Merchant & Factory Storefront Setup
+            Yearly Merchant & Factory Storefront Setup
           </h1>
           <p className="text-sm text-gray-600 max-w-xl mx-auto">
-            Pay once and receive lifetime shop activation with all privileges of your selected tier. No monthly fees, renewals, or recurring subscriptions.
+            Pay annually and receive 1-year shop activation with all privileges of your selected tier.
           </p>
         </div>
 
@@ -237,7 +237,7 @@ export default function VendorRegisterPage() {
           <div>
             <h2 className="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
               <span className="w-6 h-6 rounded-full bg-[#eb1c24] text-white flex items-center justify-center text-xs">1</span>
-              Select Membership Tier (Lifetime Access)
+              Select Membership Tier (Yearly Access)
             </h2>
 
             {tiersLoading ? (
@@ -276,7 +276,7 @@ export default function VendorRegisterPage() {
                             {plan.price === 0 ? "FREE" : `${plan.currency || "৳"}${plan.price.toLocaleString()}`}
                           </span>
                           <span className="text-[11px] text-gray-500 block font-semibold">
-                            One-time payment • Lifetime
+                            Annual payment • 1 Year
                           </span>
                         </div>
 
@@ -507,14 +507,14 @@ export default function VendorRegisterPage() {
           {/* Submit */}
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t">
             <p className="text-xs text-gray-500">
-              Lifetime activation • No monthly renewals • Instant storefront setup
+              Yearly activation • Annual renewal • Instant storefront setup
             </p>
             <button
               type="submit"
               disabled={loading}
               className="w-full sm:w-auto px-8 py-3 bg-[#eb1c24] hover:bg-[#c71118] text-white rounded-xl text-sm font-bold shadow-md flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
             >
-              <span>{loading ? "Activating Shop..." : "Complete Lifetime Registration"}</span>
+              <span>{loading ? "Activating Shop..." : "Complete Yearly Registration"}</span>
               <ArrowRight size={16} />
             </button>
           </div>
