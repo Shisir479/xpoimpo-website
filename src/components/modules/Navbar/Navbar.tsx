@@ -288,7 +288,7 @@ export default function Navbar() {
         {/* ═══════════════════════════════════════════════════════════════
             TIER 2 ▸ Top White Nav Bar (Logo + Links + Sign In)
         ═══════════════════════════════════════════════════════════════ */}
-        <div className="w-full bg-white border-b border-gray-100 py-0.5">
+        <div className="w-full bg-white border-b border-gray-100 py-2 lg:py-0.5">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between gap-4">
               {/* ── Left: Hamburger (< lg) + Logo (centered on mobile) ── */}
@@ -297,7 +297,7 @@ export default function Navbar() {
                 className="lg:hidden p-1.5 text-gray-700 hover:text-[#eb1c24] rounded-md transition-colors shrink-0"
                 aria-label="Open Mobile Menu"
               >
-                <Menu className="w-6 h-6" />
+                <Menu className="w-7 h-7" />
               </button>
 
               <div className="flex-1 lg:flex-initial flex items-center justify-center lg:justify-start">
@@ -448,13 +448,13 @@ export default function Navbar() {
                     className="lg:hidden p-1.5 text-gray-700 hover:text-[#eb1c24] transition-colors cursor-pointer"
                     aria-label="Toggle Search"
                   >
-                    {isMobileSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
+                    {isMobileSearchOpen ? <X className="w-6 h-6" /> : <Search className="w-6 h-6" />}
                   </button>
                   <Link
                     href="/auth/login"
                     className="flex items-center gap-1.5 px-3 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition-colors border text-gray-700 hover:text-[#eb1c24] hover:bg-gray-50 border-gray-200"
                   >
-                    <UserIcon className="w-3.5 h-3.5" />
+                    <UserIcon className="w-5 h-5 sm:w-4 sm:h-4" />
                     <span className="hidden sm:inline">Sign In</span>
                   </Link>
                 </div>

@@ -349,7 +349,7 @@ export default function FeaturedProductCards({
             <CheckCircle2 size={15} className="text-[#eb1c24]" />
             <span>{selectedIds.length} items selected</span>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => {
@@ -361,14 +361,14 @@ export default function FeaturedProductCards({
                   titles ? `/post-rfq?title=${encodeURIComponent(titles)}` : "/post-rfq"
                 );
               }}
-              className="px-4 py-2 rounded-sm bg-[#eb1c24] hover:bg-[#c71118] text-white font-bold transition cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-sm bg-[#eb1c24] hover:bg-[#c71118] text-white font-bold transition cursor-pointer text-center"
             >
               Add Selected to Quote →
             </button>
             <button
               type="button"
               onClick={handleExportCSV}
-              className="px-3.5 py-2 rounded-sm border border-white/25 hover:bg-white/10 text-white font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+              className="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-sm border border-white/25 hover:bg-white/10 text-white font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
             >
               <Download size={13} />
               <span>Export CSV</span>

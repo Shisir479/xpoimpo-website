@@ -332,7 +332,7 @@ export default function ClientHome({
                 >
                   <div>
                     {/* Storefront Cover Header */}
-                    <div className="h-44 relative bg-gray-900 overflow-hidden">
+                    <div className="h-32 sm:h-40 lg:h-44 relative bg-gray-900 overflow-hidden">
                       {cover ? (
                         <Image
                           src={cover}
@@ -386,7 +386,7 @@ export default function ClientHome({
                     </div>
 
                     {/* 3-Column Stats Row */}
-                    <div className="mx-5 mt-4 py-3 border-t border-b border-gray-100 grid grid-cols-3 gap-2 text-center">
+                    <div className="mx-4 lg:mx-5 mt-3 lg:mt-4 py-2 lg:py-3 border-t border-b border-gray-100 grid grid-cols-3 gap-2 text-center">
                       <div>
                         <div className="text-xs font-extrabold text-gray-900 uppercase">
                           {tier}
@@ -414,7 +414,7 @@ export default function ClientHome({
                     </div>
                   </div>
 
-                  <div className="px-5 pb-5 pt-4">
+                  <div className="px-4 pb-4 pt-3 lg:px-5 lg:pb-5 lg:pt-4">
                     <div className="w-full py-2.5 rounded-sm border border-gray-300 text-gray-900 group-hover:bg-[#eb1c24] group-hover:text-white group-hover:border-[#eb1c24] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
                       <span>Visit Storefront</span>
                       <ArrowRight size={13} />

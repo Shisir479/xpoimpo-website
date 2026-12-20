@@ -50,6 +50,8 @@ export default function VendorRegisterPage() {
   const [shopName, setShopName] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string>("");
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string>("");
   const [ownerName, setOwnerName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -174,6 +176,9 @@ export default function VendorRegisterPage() {
       const formData = new FormData();
       if (logoFile) {
         formData.append("logo", logoFile);
+      }
+      if (coverFile) {
+        formData.append("coverImage", coverFile);
       }
 
       formData.append("name", ownerName);
@@ -364,6 +369,64 @@ export default function VendorRegisterPage() {
                       type="file"
                       accept="image/*"
                       onChange={handleLogoChange}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            {/* Cover / Banner Upload Section */}
+            <div className="bg-gray-50/70 border border-gray-200/90 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+              <div className="relative w-36 h-20 rounded-xl bg-white border border-gray-200 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
+                {coverPreview ? (
+                  <>
+                    <img
+                      src={coverPreview}
+                      alt="Store Cover Preview"
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCoverFile(null);
+                        setCoverPreview("");
+                      }}
+                      className="absolute top-1 right-1 p-1 bg-black/60 hover:bg-black text-white rounded-full transition"
+                      title="Remove Cover"
+                    >
+                      <X size={12} />
+                    </button>
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center justify-center text-gray-400">
+                    <ImageIcon size={22} className="text-gray-300" />
+                    <span className="text-[9px] uppercase font-bold text-gray-400 mt-1">Cover</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex-1 space-y-1.5 text-center sm:text-left">
+                <label className="block text-xs font-bold text-gray-800">
+                  Storefront Cover / Factory Banner
+                </label>
+                <p className="text-[11px] text-gray-500">
+                  Recommended size: 1200x400px (PNG, JPG, WEBP). Displayed on your storefront card and shop page.
+                </p>
+                <div className="pt-1">
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-xs font-bold cursor-pointer transition shadow-2xs">
+                    <Upload size={13} className="text-[#eb1c24]" />
+                    <span>{coverFile ? "Change Cover" : "Upload Cover Image"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          setCoverFile(file);
+                          setCoverPreview(URL.createObjectURL(file));
+                        }
+                      }}
                       className="hidden"
                     />
                   </label>
