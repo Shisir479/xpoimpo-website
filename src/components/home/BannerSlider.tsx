@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useGetSettingsQuery } from "@/redux/featured/settings/settingsApi";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight, ShieldCheck, Globe, PackageCheck } from "lucide-react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 type Slide = {
@@ -17,6 +18,11 @@ type Slide = {
 // ─── Component ───────────────────────────────────────────────────────────────
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default function BannerSlider({ ssrSettings }: { ssrSettings?: any }) {
+  const router = useRouter();
+  const [rfqTitle, setRfqTitle] = useState("");
+  const [rfqQty, setRfqQty] = useState("100");
+  const [rfqUnit, setRfqUnit] = useState("Pieces");
+  const [rfqPrice, setRfqPrice] = useState("");
   const { data: querySettings, isLoading } = useGetSettingsQuery(undefined, {
     skip: !!ssrSettings,
   });
@@ -114,10 +120,7 @@ export default function BannerSlider({ ssrSettings }: { ssrSettings?: any }) {
 
   return (
     <div
-      className="relative w-full overflow-hidden bg-gray-50 select-none"
-      style={{ aspectRatio: "16/6" }}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      className="relative w-full overflow-hidden bg-gray-900 select-none min-h-[380px] lg:min-h-[540px]"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       aria-label="Banner slideshow"
@@ -125,13 +128,9 @@ export default function BannerSlider({ ssrSettings }: { ssrSettings?: any }) {
       {/* ── Slides ── */}
       {slides.map((slide, i) => {
         const isActive = i === current;
-        let slideClass = "opacity-0 pointer-events-none";
-
-        if (isActive && !isAnimating) {
-          slideClass = "opacity-100 z-10";
-        } else if (isActive && isAnimating) {
-          slideClass = "opacity-0 z-10";
-        }
+        const slideClass = isActive
+          ? "opacity-100 z-10"
+          : "opacity-0 pointer-events-none z-0";
 
         const imgEl = (
           <div
@@ -143,7 +142,7 @@ export default function BannerSlider({ ssrSettings }: { ssrSettings?: any }) {
               alt={slide.alt}
               fill
               priority={i === 0}
-              className="object-contain object-center"
+              className="object-center object-cover "
               sizes="100vw"
               unoptimized={slide.imageUrl.startsWith("http")}
             />
@@ -159,8 +158,145 @@ export default function BannerSlider({ ssrSettings }: { ssrSettings?: any }) {
         );
       })}
 
+      {/* ── Dark Gradient Overlay + B2B Hero & Quick RFQ Card ── */}
+      <div className="absolute inset-0 z-[15] bg-gradient-to-l from-black/80 via-black/65 to-black/45 pointer-events-none" />
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center py-12 lg:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center w-full">
+          {/* Left: Quick RFQ Form Card */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const params = new URLSearchParams();
+              if (rfqTitle) params.set("title", rfqTitle);
+              if (rfqQty) params.set("qty", rfqQty);
+              if (rfqUnit) params.set("unit", rfqUnit);
+              if (rfqPrice) params.set("price", rfqPrice);
+              router.push(`/post-rfq?${params.toString()}`);
+            }}
+            className="order-2 lg:order-1 lg:col-span-5 bg-white rounded-xl p-6 sm:p-8 shadow-2xl space-y-5 text-left"
+          >
+            <div>
+              <h2 className="text-lg sm:text-xl font-black text-gray-900">
+                Post a Sourcing Request
+              </h2>
+              <p className="text-xs text-gray-500 mt-0.5">
+                Get quotes from verified suppliers directly.
+              </p>
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold text-gray-700 block mb-1">
+                Product / Requirement Title *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. 100% Cotton T-Shirts 180GSM..."
+                value={rfqTitle}
+                onChange={(e) => setRfqTitle(e.target.value)}
+                className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-900 outline-none focus:border-[#eb1c24]"
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label className="text-[11px] font-bold text-gray-700 block mb-1">
+                  Quantity *
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  required
+                  value={rfqQty}
+                  onChange={(e) => setRfqQty(e.target.value)}
+                  className="w-full border border-gray-200 rounded-xl px-2.5 py-2.5 text-xs text-gray-900 outline-none focus:border-[#eb1c24]"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-gray-700 block mb-1">
+                  Unit
+                </label>
+                <select
+                  value={rfqUnit}
+                  onChange={(e) => setRfqUnit(e.target.value)}
+                  className="w-full border border-gray-200 rounded-xl px-2 py-2.5 text-xs text-gray-900 outline-none focus:border-[#eb1c24]"
+                >
+                  <option value="Pieces">Pieces</option>
+                  <option value="Kg">Kg</option>
+                  <option value="Boxes">Boxes</option>
+                  <option value="Dozen">Dozen</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-gray-700 block mb-1">
+                  Target (৳)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="Optional"
+                  value={rfqPrice}
+                  onChange={(e) => setRfqPrice(e.target.value)}
+                  className="w-full border border-gray-200 rounded-xl px-2.5 py-2.5 text-xs text-gray-900 outline-none focus:border-[#eb1c24]"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-3 bg-[#eb1c24] hover:bg-[#c71118] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shadow-sm"
+            >
+              <span>Get Quotes Now</span>
+              <ArrowRight size={14} />
+            </button>
+
+            <div className="flex items-center justify-between text-[10px] font-semibold text-gray-500 pt-1">
+              <span>✓ Verified Suppliers</span>
+              <span>✓ Direct Quotes</span>
+              <span>✓ Free Service</span>
+            </div>
+          </form>
+
+          {/* Right: B2B Hero Headline & Stats */}
+          <div className="order-1 lg:order-2 lg:col-span-7 text-white space-y-4 lg:pl-8">
+            <p className="text-xs font-bold uppercase tracking-widest text-red-400">
+              Global B2B Wholesale Marketplace
+            </p>
+            <h1 className="text-4xl xl:text-5xl font-black leading-tight tracking-tight">
+              Direct Sourcing from Verified Factories &amp; Suppliers
+            </h1>
+            <p className="text-sm text-gray-200 max-w-xl leading-relaxed">
+              Connect directly with manufacturers, exporters, and wholesale traders. Post your buying requirements and receive competitive quotations.
+            </p>
+            <div className="flex items-center gap-10 pt-4 border-t border-white/15">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="w-6 h-6 text-[#eb1c24]" />
+                <div>
+                  <div className="text-lg font-black">Verified</div>
+                  <div className="text-[11px] text-gray-300">Factories &amp; Shops</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Globe className="w-6 h-6 text-[#eb1c24]" />
+                <div>
+                  <div className="text-lg font-black">Global</div>
+                  <div className="text-[11px] text-gray-300">B2B Trade Network</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <PackageCheck className="w-6 h-6 text-[#eb1c24]" />
+                <div>
+                  <div className="text-lg font-black">Bulk</div>
+                  <div className="text-[11px] text-gray-300">Direct Quotations</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* ── Prev / Next Arrows ── */}
-      {slides.length > 1 && (
+      {/* {slides.length > 1 && (
         <>
           <button
             onClick={(e) => { e.preventDefault(); prev(); }}
@@ -177,7 +313,7 @@ export default function BannerSlider({ ssrSettings }: { ssrSettings?: any }) {
             <ChevronRight className="w-5 h-5 text-gray-800 group-hover:text-[#892E99]" />
           </button>
         </>
-      )}
+      )} */}
 
       {/* ── Dot Indicators ── */}
       {/* {slides.length > 1 && (
@@ -198,11 +334,11 @@ export default function BannerSlider({ ssrSettings }: { ssrSettings?: any }) {
       )} */}
 
       {/* ── Slide Counter (top right) ── */}
-      {slides.length > 1 && (
+      {/* {slides.length > 1 && (
         <div className="absolute top-4 right-4 z-20 bg-black/40 text-white text-xs font-bold px-3 py-1 rounded-full backdrop-blur-sm">
           {current + 1} / {slides.length}
         </div>
-      )}
+      )} */}
     </div>
   );
 }

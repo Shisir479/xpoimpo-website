@@ -1,10 +1,12 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useGetAllProductsLimitedQuery } from "@/redux/featured/product/productApi";
 import type { IProduct } from "@/types/product";
-import ProductCard from "@/components/product/ProductCard";
+import { CheckCircle2, Download, Plus } from "lucide-react";
 
 /* ---------- safe access helpers ---------- */
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -83,7 +85,6 @@ export default function FeaturedProductCards({
 }: {
   ssrFeatured?: any[];
 }) {
-  const sliderRef = useRef<HTMLDivElement>(null);
 
   // Fetch featured products
   const { data: queryData } = useGetAllProductsLimitedQuery(
@@ -104,64 +105,276 @@ export default function FeaturedProductCards({
     return featured.length > 0 ? featured : allProducts;
   }, [allProducts]);
 
+  const router = useRouter();
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
   if (matched.length === 0) {
     return null;
   }
 
-  return (
-    <section className="w-full ">
-      {/* Header Row: Left Title & Right 'View all' + Slider Controls */}
-      <div className="flex items-center justify-between mb-4 px-1">
-        {/* Left Side: Title */}
-        <h2 className="font-bold text-xl sm:text-2xl  tracking-tight">
-          Featured Products
-        </h2>
+  const displayProducts = matched.slice(0, 10);
+  const allSelected =
+    displayProducts.length > 0 &&
+    displayProducts.every((p) => selectedIds.includes(productId(p)));
 
-        {/* Right Side: View All Link + Slider Arrows */}
-        <div className="">
-          <Link
-            href="/product-listing"
-            className="text-sm font-semibold text-gray-500 hover:text-red-500 transition-colors"
-          >
-            View all
-          </Link>
+  const toggleSelectAll = () => {
+    if (allSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(displayProducts.map((p) => productId(p)));
+    }
+  };
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const handleExportCSV = () => {
+    const rows = [
+      ["Product Name", "SKU", "MOQ", "Price"],
+      ...displayProducts.map((p: any) => [
+        productTitle(p),
+        p?.productInfo?.sku || "N/A",
+        `${p?.productInfo?.moq || 1} pcs`,
+        `${p?.productInfo?.salePrice || p?.productInfo?.price || 0}`,
+      ]),
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${v}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "featured-products.csv";
+    a.click();
+  };
+
+  return (
+    <section className="w-full space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+        <div>
+          <h2 className="font-bold text-xl sm:text-2xl tracking-tight text-gray-900">
+            Featured Products
+          </h2>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Top wholesale items ready for bulk quotation
+          </p>
         </div>
+
+        <Link
+          href="/product-listing"
+          className="text-sm font-semibold text-gray-600 hover:text-[#eb1c24] transition-colors"
+        >
+          View all →
+        </Link>
       </div>
 
-      {/* Mobile: 2-column grid (max 8); Desktop: horizontal track showing up to 5 cards */}
-      <div
-        ref={sliderRef}
-        className="grid grid-cols-2 gap-3 sm:flex sm:gap-4 sm:overflow-x-auto sm:scroll-smooth no-scrollbar py-2 px-1"
-        style={{
-          scrollbarWidth: "none",
-          msOverflowStyle: "none",
-        }}
-      >
-        {matched.map((p, idx) => {
-          const pid = productId(p);
-          const transformedProduct = {
-            _id: pid,
-            name: productTitle(p),
-            image: productImage(p),
-            shopId: (p as unknown as Record<string, unknown>).shopId as any,
-            price:
-              (isRecord(p.productInfo) && p.productInfo?.salePrice) ||
-              (isRecord(p.productInfo) && p.productInfo?.price) ||
-              0,
-            mrp: (isRecord(p.productInfo) && p.productInfo?.price) || 0,
-          };
+      <div className="bg-white border border-gray-200 rounded-sm overflow-hidden shadow-xs">
+        {/* Mobile Stacked Cards */}
+        <div className="md:hidden divide-y divide-gray-200">
+          {displayProducts.map((p: any) => {
+            const pid = productId(p);
+            const title = productTitle(p);
+            const img = productImage(p);
+            const sku = p?.productInfo?.sku || `RM-${pid.slice(-5).toUpperCase()}`;
+            const moq = p?.productInfo?.moq || 1;
+            const price = p?.productInfo?.salePrice || p?.productInfo?.price || 0;
+            const catName =
+              p?.brandAndCategories?.categories?.[0]?.name || "Wholesale";
+            const isChecked = selectedIds.includes(pid);
 
-          return (
-            <div
-              key={pid}
-              className={`w-full sm:flex-shrink-0 sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] lg:w-[calc(20%-13px)] ${
-                idx >= 8 ? "hidden sm:block" : ""
-              }`}
+            return (
+              <div key={`mob-${pid}`} className="p-4 space-y-3">
+                <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={() => toggleSelect(pid)}
+                    className="mt-1 rounded border-gray-300 cursor-pointer"
+                  />
+                  <Link
+                    href={`/product-details?id=${pid}`}
+                    className="flex items-start gap-3 flex-1 min-w-0"
+                  >
+                    <div className="w-16 h-16 rounded-sm bg-gray-100 border border-gray-200 overflow-hidden relative shrink-0">
+                      {img && (
+                        <Image
+                          src={img}
+                          alt={title}
+                          fill
+                          className="object-cover"
+                          unoptimized
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-gray-900 line-clamp-1">
+                        {title}
+                      </div>
+                      <div className="text-xs text-gray-500 mt-0.5">
+                        SKU: {sku}
+                      </div>
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-sm bg-gray-100 text-gray-700 text-[11px] font-semibold">
+                        {catName}
+                      </span>
+                    </div>
+                  </Link>
+                </div>
+
+                <div className="pl-7 space-y-1 text-xs text-gray-600">
+                  <div>
+                    MOQ: <strong className="text-gray-900">{moq} pcs</strong>
+                  </div>
+                  <div>
+                    Price: <strong className="text-gray-900">৳{Number(price).toLocaleString()}</strong>
+                  </div>
+                  <div>
+                    Lead Time: <strong className="text-gray-900">{p?.productInfo?.leadTime || "7 - 15 days"}</strong>
+                  </div>
+                </div>
+
+                <div className="pl-7">
+                  <Link
+                    href={`/post-rfq?title=${encodeURIComponent(title)}&qty=${moq}`}
+                    className="w-full py-2 rounded-sm border border-gray-300 bg-white hover:bg-[#eb1c24] hover:text-white hover:border-[#eb1c24] text-gray-800 font-bold text-xs flex items-center justify-center gap-1.5 transition"
+                  >
+                    <Plus size={14} />
+                    <span>Add to Quote</span>
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-gray-50 border-b border-gray-200 text-gray-700 font-bold text-xs uppercase tracking-wider">
+              <tr>
+                <th className="p-4 w-12">
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    onChange={toggleSelectAll}
+                    className="rounded border-gray-300 cursor-pointer"
+                  />
+                </th>
+                <th className="p-4">Product Information</th>
+                <th className="p-4">MOQ</th>
+                <th className="p-4">Price</th>
+                <th className="p-4">Lead Time</th>
+                <th className="p-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {displayProducts.map((p: any) => {
+                const pid = productId(p);
+                const title = productTitle(p);
+                const img = productImage(p);
+                const sku = p?.productInfo?.sku || `RM-${pid.slice(-5).toUpperCase()}`;
+                const moq = p?.productInfo?.moq || 1;
+                const price = p?.productInfo?.salePrice || p?.productInfo?.price || 0;
+                const catName =
+                  p?.brandAndCategories?.categories?.[0]?.name || "Wholesale";
+                const isChecked = selectedIds.includes(pid);
+
+                return (
+                  <tr key={pid} className="hover:bg-gray-50/70 transition">
+                    <td className="p-3.5">
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => toggleSelect(pid)}
+                        className="rounded border-gray-300 cursor-pointer"
+                      />
+                    </td>
+                    <td className="p-3.5">
+                      <Link
+                        href={`/product-details?id=${pid}`}
+                        className="flex items-center gap-3 group"
+                      >
+                        <div className="w-16 h-16 rounded-sm bg-gray-100 border border-gray-200 overflow-hidden relative shrink-0">
+                          {img && (
+                            <Image
+                              src={img}
+                              alt={title}
+                              fill
+                              className="object-cover"
+                              unoptimized
+                            />
+                          )}
+                        </div>
+                        <div>
+                          <div className="text-sm sm:text-base font-bold text-gray-900 group-hover:text-[#eb1c24] transition line-clamp-1">
+                            {title}
+                          </div>
+                          <div className="text-xs text-gray-500 mt-0.5">
+                            SKU: {sku}
+                          </div>
+                          <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-sm bg-gray-100 text-gray-700 text-[11px] font-semibold">
+                            {catName}
+                          </span>
+                        </div>
+                      </Link>
+                    </td>
+                    <td className="p-3.5 font-semibold text-gray-700">
+                      {moq} pcs
+                    </td>
+                    <td className="p-3.5 font-black text-gray-900">
+                      ৳{Number(price).toLocaleString()}
+                    </td>
+                    <td className="p-3.5 text-gray-600">
+                      {p?.productInfo?.leadTime || "7 - 15 days"}
+                    </td>
+                    <td className="p-3.5 text-right">
+                      <Link
+                        href={`/post-rfq?title=${encodeURIComponent(title)}&qty=${moq}`}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm border border-gray-300 bg-white hover:bg-[#eb1c24] hover:text-white hover:border-[#eb1c24] text-gray-800 font-bold text-xs sm:text-sm transition"
+                      >
+                        <Plus size={13} />
+                        <span>Add to Quote</span>
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Bottom Action Bar */}
+        <div className="bg-[#111827] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <div className="flex items-center gap-2 font-semibold">
+            <CheckCircle2 size={15} className="text-[#eb1c24]" />
+            <span>{selectedIds.length} items selected</span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                const titles = displayProducts
+                  .filter((p) => selectedIds.includes(productId(p)))
+                  .map((p) => productTitle(p))
+                  .join(", ");
+                router.push(
+                  titles ? `/post-rfq?title=${encodeURIComponent(titles)}` : "/post-rfq"
+                );
+              }}
+              className="px-4 py-2 rounded-sm bg-[#eb1c24] hover:bg-[#c71118] text-white font-bold transition cursor-pointer"
             >
-              <ProductCard product={transformedProduct} />
-            </div>
-          );
-        })}
+              Add Selected to Quote →
+            </button>
+            <button
+              type="button"
+              onClick={handleExportCSV}
+              className="px-3.5 py-2 rounded-sm border border-white/25 hover:bg-white/10 text-white font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <Download size={13} />
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

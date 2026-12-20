@@ -23,6 +23,7 @@ export interface DynamicTier {
   _id: string;
   name: string;
   slug: string;
+  durationMonths?: number;
   description: string;
   price: number;
   currency: string;
@@ -221,7 +222,7 @@ export default function VendorRegisterPage() {
         {/* Header */}
         <div className="text-center space-y-3">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 text-[#eb1c24] text-xs font-bold uppercase tracking-wider">
-            <Store size={14} /> One-Time Vendor Registration
+            <Store size={14} /> Vendor Registration
           </span>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
             Yearly Merchant & Factory Storefront Setup
@@ -276,7 +277,9 @@ export default function VendorRegisterPage() {
                             {plan.price === 0 ? "FREE" : `${plan.currency || "৳"}${plan.price.toLocaleString()}`}
                           </span>
                           <span className="text-[11px] text-gray-500 block font-semibold">
-                            Annual payment • 1 Year
+                            {plan.durationMonths === 12
+                              ? "Annual payment • 1 Year"
+                              : `Membership • ${plan.durationMonths || 12} Months`}
                           </span>
                         </div>
 

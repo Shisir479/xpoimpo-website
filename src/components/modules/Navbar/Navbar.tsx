@@ -18,6 +18,7 @@ import {
   Package,
   LayoutDashboard,
   Truck,
+  Search,
 } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
 
@@ -64,6 +65,8 @@ const getLocalCart = () => {
 // ─── Main Navbar Component ──────────────────────────────────────────────────
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileCatOpen, setIsMobileCatOpen] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const [isCatDropdownOpen, setIsCatDropdownOpen] = useState(false);
   const [isShopDropdownOpen, setIsShopDropdownOpen] = useState(false);
   const [isPagesDropdownOpen, setIsPagesDropdownOpen] = useState(false);
@@ -71,6 +74,13 @@ export default function Navbar() {
   const [isTier2UserDropdownOpen, setIsTier2UserDropdownOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const [guestCartCount, setGuestCartCount] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 240);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const catDropdownRef = useRef<HTMLDivElement>(null);
   const userDropdownRef = useRef<HTMLDivElement>(null);
@@ -243,24 +253,54 @@ export default function Navbar() {
       {/* ═══════════════════════════════════════════════════════════════
           STICKY HEADER (Tier 2 & Tier 3 stick to top of page on scroll)
       ═══════════════════════════════════════════════════════════════ */}
-      <header className="sticky top-0 z-50 w-full bg-white shadow-[8px] select-none">
+      <header
+        className={
+          scrolled
+            ? "fixed top-0 left-0 right-0 z-50 w-full bg-white shadow-md select-none animate-in slide-in-from-top duration-300 ease-out"
+            : "relative z-50 w-full bg-white shadow-xs select-none"
+        }
+      >
         {/* ═══════════════════════════════════════════════════════════════
-            TIER 2 ▸ Middle White Nav Bar (Logo + Links + Wishlist + Cart)
+            TIER 1 ▸ Top Utility Bar
         ═══════════════════════════════════════════════════════════════ */}
-        <div className="w-full bg-white border-b border-gray-100 py-2 sm:py-3">
+        <div
+          className={
+            scrolled
+              ? "hidden"
+              : "hidden lg:block w-full bg-gray-50 border-b border-gray-100 text-xs font-medium text-gray-600"
+          }
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between">
+            <span>Global B2B Wholesale &amp; Direct Sourcing Marketplace</span>
+            <div className="flex items-center gap-5">
+              <Link href="/pricing" className="hover:text-[#eb1c24] transition">
+                Supplier Plans
+              </Link>
+              <Link href="/post-rfq" className="hover:text-[#eb1c24] transition">
+                Post Buying Request
+              </Link>
+              <Link href="/shops" className="hover:text-[#eb1c24] transition">
+                Verified Suppliers
+              </Link>
+            </div>
+          </div>
+        </div>
+        {/* ═══════════════════════════════════════════════════════════════
+            TIER 2 ▸ Top White Nav Bar (Logo + Links + Sign In)
+        ═══════════════════════════════════════════════════════════════ */}
+        <div className="w-full bg-white border-b border-gray-100 py-0.5">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between gap-4">
-              {/* ── Left: Logo ── */}
-              <div className="flex items-center gap-3">
-              {/* Mobile Menu Button (< lg) */}
+              {/* ── Left: Hamburger (< lg) + Logo (centered on mobile) ── */}
               <button
                 onClick={() => setIsMobileMenuOpen(true)}
-                className="lg:hidden p-1.5 text-gray-700 hover:text-[#eb1c24] rounded-md transition-colors"
+                className="lg:hidden p-1.5 text-gray-700 hover:text-[#eb1c24] rounded-md transition-colors shrink-0"
                 aria-label="Open Mobile Menu"
               >
                 <Menu className="w-6 h-6" />
               </button>
 
+              <div className="flex-1 lg:flex-initial flex items-center justify-center lg:justify-start">
               <Link href="/" className="flex items-center gap-1.5 group shrink-0" aria-label="Home">
                 {settings?.logo ? (
                   <Image
@@ -279,59 +319,29 @@ export default function Navbar() {
               </Link>
             </div>
 
-            {/* ── Center: Desktop Navigation Links (≥ lg) ── */}
-            <nav className="hidden lg:flex items-center gap-6 xl:gap-7">
-              {/* Home */}
-              <Link
-                href="/"
-                className={`text-[15px] font-semibold transition-colors ${
-                  pathname === "/" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
-                }`}
+            {/* ── Center: Search Bar (≥ lg) ── */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const input = (e.currentTarget.elements.namedItem("q") as HTMLInputElement)?.value?.trim();
+                router.push(input ? `/product-listing?search=${encodeURIComponent(input)}` : "/product-listing");
+              }}
+              className="hidden lg:flex flex-1 max-w-2xl items-center border border-gray-300 rounded-sm overflow-hidden bg-white focus-within:border-[#eb1c24]"
+            >
+              <input
+                name="q"
+                type="text"
+                placeholder="Search by SKU, product, or supplier..."
+                className="w-full px-4 py-2.5 text-sm text-gray-800 outline-none"
+              />
+              <button
+                type="submit"
+                className="px-5 py-2.5 bg-[#eb1c24] hover:bg-[#c71118] text-white transition cursor-pointer"
+                aria-label="Search"
               >
-                Home
-              </Link>
-
-              {/* Products */}
-              <Link
-                href="/product-listing"
-                className={`text-[15px] font-semibold transition-colors ${
-                  pathname === "/product-listing" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
-                }`}
-              >
-                Products
-              </Link>
-
-              {/* Suppliers */}
-              <Link
-                href="/shops"
-                className={`text-[15px] font-semibold transition-colors ${
-                  pathname === "/shops" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
-                }`}
-              >
-                Suppliers
-              </Link>
-
-              {/* Buying Requests / RFQ */}
-              <Link
-                href="/rfq-feed"
-                className={`text-[15px] font-bold transition-colors flex items-center gap-1.5 ${
-                  pathname === "/rfq-feed" ? "text-[#eb1c24]" : "text-orange-600 hover:text-[#eb1c24]"
-                }`}
-              >
-                <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-                Buying Requests / RFQ
-              </Link>
-
-              {/* Become a Supplier */}
-              <Link
-                href="/auth/register-vendor"
-                className={`text-[15px] font-semibold transition-colors ${
-                  pathname === "/auth/register-vendor" ? "text-[#eb1c24]" : "text-gray-800 hover:text-[#eb1c24]"
-                }`}
-              >
-                Become a Supplier
-              </Link>
-            </nav>
+                <Search className="w-5 h-5" />
+              </button>
+            </form>
 
               {/* Become A Vendor */}
 
@@ -431,19 +441,132 @@ export default function Navbar() {
                   )}
                 </div>
               ) : (
-                <Link
-                  href="/auth/login"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-gray-700 hover:text-[#eb1c24] hover:bg-gray-50 transition-colors border border-gray-200"
-                >
-                  <UserIcon className="w-3.5 h-3.5" />
-                  <span>Sign In</span>
-                </Link>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsMobileSearchOpen((p) => !p)}
+                    className="lg:hidden p-1.5 text-gray-700 hover:text-[#eb1c24] transition-colors cursor-pointer"
+                    aria-label="Toggle Search"
+                  >
+                    {isMobileSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
+                  </button>
+                  <Link
+                    href="/auth/login"
+                    className="flex items-center gap-1.5 px-3 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition-colors border text-gray-700 hover:text-[#eb1c24] hover:bg-gray-50 border-gray-200"
+                  >
+                    <UserIcon className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Sign In</span>
+                  </Link>
+                </div>
               )}
             </div>
           </div>
         </div>
+
+        {/* Mobile Expandable Search Bar */}
+        {isMobileSearchOpen && (
+          <div className="lg:hidden bg-white border-t border-gray-100 px-4 py-2.5">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const input = (e.currentTarget.elements.namedItem("mq") as HTMLInputElement)?.value?.trim();
+                setIsMobileSearchOpen(false);
+                router.push(input ? `/product-listing?search=${encodeURIComponent(input)}` : "/product-listing");
+              }}
+              className="flex items-center border border-gray-300 rounded-sm overflow-hidden bg-white focus-within:border-[#eb1c24]"
+            >
+              <input
+                name="mq"
+                type="text"
+                autoFocus
+                placeholder="Search by SKU, product, or supplier..."
+                className="w-full px-3 py-2 text-xs text-gray-800 outline-none"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2 bg-[#eb1c24] hover:bg-[#c71118] text-white transition cursor-pointer"
+                aria-label="Search"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
+        )}
       </div>
-   
+
+        {/* ═══════════════════════════════════════════════════════════════
+            TIER 3 ▸ Dark Navigation Bar (Menu Links + Submit RFQ CTA)
+        ═══════════════════════════════════════════════════════════════ */}
+        <div className="hidden lg:block w-full bg-[#111827] text-white shadow-md">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-7 text-sm font-semibold h-full">
+              <Link
+                href="/product-listing"
+                className="flex items-center gap-2 text-[15px] font-bold text-white hover:text-red-400 transition-colors pr-5 border-r border-white/15"
+              >
+                <Menu size={17} />
+                <span>All Categories</span>
+              </Link>
+              <Link
+                href="/"
+                className={`h-full flex items-center transition-colors ${
+                  pathname === "/"
+                    ? "text-white font-bold border-b-2 border-[#eb1c24]"
+                    : "text-gray-200 hover:text-white border-b-2 border-transparent"
+                }`}
+              >
+                Home
+              </Link>
+              <Link
+                href="/product-listing"
+                className={`h-full flex items-center transition-colors ${
+                  pathname === "/product-listing"
+                    ? "text-white font-bold border-b-2 border-[#eb1c24]"
+                    : "text-gray-200 hover:text-white border-b-2 border-transparent"
+                }`}
+              >
+                Products
+              </Link>
+              <Link
+                href="/shops"
+                className={`h-full flex items-center transition-colors ${
+                  pathname === "/shops"
+                    ? "text-white font-bold border-b-2 border-[#eb1c24]"
+                    : "text-gray-200 hover:text-white border-b-2 border-transparent"
+                }`}
+              >
+                Suppliers
+              </Link>
+              <Link
+                href="/rfq-feed"
+                className={`h-full flex items-center transition-colors ${
+                  pathname === "/rfq-feed"
+                    ? "text-amber-300 font-bold border-b-2 border-[#eb1c24]"
+                    : "text-amber-400 hover:text-amber-300 border-b-2 border-transparent"
+                }`}
+              >
+                Buying Requests / RFQ
+              </Link>
+              <Link
+                href="/auth/register-vendor"
+                className={`h-full flex items-center transition-colors ${
+                  pathname === "/auth/register-vendor"
+                    ? "text-white font-bold border-b-2 border-[#eb1c24]"
+                    : "text-gray-200 hover:text-white border-b-2 border-transparent"
+                }`}
+              >
+                Become a Supplier
+              </Link>
+            </div>
+
+            <Link
+              href="/post-rfq"
+              className="px-5 py-2.5 rounded-sm bg-[#eb1c24] hover:bg-[#c71118] text-white text-sm font-bold transition shadow-xs"
+            >
+              Submit RFQ (Request for Quotation) →
+            </Link>
+          </div>
+        </div>
 
       </header>
 
@@ -594,15 +717,36 @@ export default function Navbar() {
             >
               Home
             </Link>
-            <Link
-              href="/category"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-semibold rounded-md transition-colors ${
-                pathname === "/category" ? "bg-red-50 text-[#eb1c24]" : "text-gray-800 hover:bg-red-50 hover:text-[#eb1c24]"
-              }`}
-            >
-              Categories
-            </Link>
+            <div>
+              <button
+                type="button"
+                onClick={() => setIsMobileCatOpen((p) => !p)}
+                className="w-full flex items-center justify-between px-3 py-2.5 text-sm font-semibold rounded-md text-gray-800 hover:bg-red-50 hover:text-[#eb1c24] transition-colors cursor-pointer"
+              >
+                <span>Categories</span>
+                <ChevronDown
+                  size={16}
+                  className={`transition-transform ${isMobileCatOpen ? "rotate-180 text-[#eb1c24]" : "text-gray-400"}`}
+                />
+              </button>
+              {isMobileCatOpen && (
+                <div className="pl-4 pr-2 py-1 space-y-1 max-h-60 overflow-y-auto">
+                  {categories.map((cat) => (
+                    <Link
+                      key={cat.id}
+                      href={`/product-listing?category=${encodeURIComponent(cat.slug || cat.id)}`}
+                      onClick={() => {
+                        setIsMobileCatOpen(false);
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className="block px-3 py-1.5 text-xs font-medium text-gray-700 hover:text-[#eb1c24] hover:bg-red-50/50 rounded-md transition-colors"
+                    >
+                      {cat.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
             <Link
               href="/product-listing"
               onClick={() => setIsMobileMenuOpen(false)}

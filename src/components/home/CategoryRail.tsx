@@ -116,6 +116,22 @@ export default function CategoryRail({
   const isLoading = isCategoriesLoading && (!rawCategories || rawCategories.length === 0);
   const sliderRef = useRef<HTMLDivElement>(null);
 
+  const productCountMap = useMemo(() => {
+    const map: Record<string, number> = {};
+    if (Array.isArray(ssrProducts)) {
+      for (const p of ssrProducts) {
+        const cats = p?.brandAndCategories?.categories || [];
+        if (Array.isArray(cats)) {
+          for (const c of cats) {
+            const cid = typeof c === "object" ? String(c?._id || c?.id || "") : String(c || "");
+            if (cid) map[cid] = (map[cid] || 0) + 1;
+          }
+        }
+      }
+    }
+    return map;
+  }, [ssrProducts]);
+
   const scrollCategories = (direction: -1 | 1) => {
     const el = sliderRef.current;
     if (!el) return;
@@ -127,22 +143,21 @@ export default function CategoryRail({
   return (
     <div className="w-full select-none space-y-4">
       {/* ── Section Header ── */}
-      <div className="flex items-center justify-between border-b border-gray-200/80 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2">
         <div>
-          <span className="text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
-            Wholesale Markets
-          </span>
-          <h2 className="text-lg sm:text-2xl font-black text-gray-900 tracking-tight">
-            Browse Sourcing Categories
+          <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
+            Shop by Category
           </h2>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+            Source thousands of wholesale products from trusted global suppliers.
+          </p>
         </div>
 
         <Link
           href="/product-listing"
-          className="text-xs sm:text-sm font-bold text-gray-600 hover:text-[#eb1c24] flex items-center gap-1 transition"
+          className="text-sm font-semibold text-gray-600 hover:text-[#eb1c24] transition-colors shrink-0"
         >
-          <span>All Categories</span>
-          <ChevronRight size={15} />
+          View all →
         </Link>
       </div>
 
@@ -164,32 +179,11 @@ export default function CategoryRail({
           No categories found
         </div>
       ) : (
-        <div className="relative px-4 sm:px-0">
-          {categories.length > 3 && (
-            <>
-              <button
-                type="button"
-                onClick={() => scrollCategories(-1)}
-                aria-label="Previous categories"
-                className="sm:hidden absolute left-0 top-[38%] -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-[#eb1c24] hover:bg-[#c71118] text-white shadow-md flex items-center justify-center transition active:scale-95 cursor-pointer"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCategories(1)}
-                aria-label="Next categories"
-                className="sm:hidden absolute right-0 top-[38%] -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-[#eb1c24] hover:bg-[#c71118] text-white shadow-md flex items-center justify-center transition active:scale-95 cursor-pointer"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </>
-          )}
+        <div className="relative">
 
           <div
             ref={sliderRef}
-            className="flex gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory sm:snap-none no-scrollbar sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 sm:gap-4 sm:overflow-visible"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
           >
             {categories.map((cat) => {
               const Icon = cat.Icon;
@@ -199,41 +193,43 @@ export default function CategoryRail({
                 <Link
                   key={cat.id}
                   href={categoryHref}
-                  className="group flex-shrink-0 snap-start w-[calc((100%-24px)/3)] sm:w-auto flex flex-col items-center justify-start sm:justify-center text-center sm:bg-white sm:hover:bg-red-50/30 sm:rounded-xl sm:border sm:border-gray-200/90 sm:hover:border-[#eb1c24]/50 sm:p-4 transition-all duration-200 sm:hover:shadow-md cursor-pointer"
+                  className="group bg-white rounded-sm border border-gray-200 hover:border-[#eb1c24]/50 hover:shadow-md overflow-hidden flex items-center justify-between h-24 sm:h-32 lg:h-36 transition-all duration-200 cursor-pointer"
                 >
-                  {/* Category Icon or Image */}
-                  <div className="w-full max-w-[78px] aspect-square sm:max-w-none sm:w-14 sm:h-14 sm:aspect-auto rounded-xl sm:rounded-full bg-white sm:bg-gray-50 sm:group-hover:bg-white flex items-center justify-center mb-1 sm:mb-2.5 transition-colors overflow-hidden border border-gray-200/70 sm:border-gray-100 shadow-xs relative">
+                  {/* Left: Category Name & Subtitle */}
+                  <div className="p-2.5 sm:p-4 flex-1 min-w-0">
+                    <h3 className="text-xs sm:text-base font-bold text-gray-900 group-hover:text-[#eb1c24] transition-colors line-clamp-2">
+                      {cat.label}
+                    </h3>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {productCountMap[cat.id] || 0}{" "}
+                      {(productCountMap[cat.id] || 0) === 1 ? "product" : "products"}
+                    </p>
+                  </div>
+
+                  {/* Right: Category Image */}
+                  <div className="w-20 sm:w-32 lg:w-36 h-full bg-gray-50 flex items-center justify-center shrink-0 relative overflow-hidden">
                     {cat.image ? (
                       <Image
                         src={cat.image}
                         alt={cat.label}
                         fill
-                        className="object-contain p-1.5 sm:p-0 sm:object-cover group-hover:scale-110 transition-transform duration-300"
-                        sizes="(max-width: 640px) 78px, 56px"
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        sizes="112px"
                         unoptimized
                       />
                     ) : cat.iconUrl ? (
                       <Image
                         src={cat.iconUrl}
                         alt={cat.label}
-                        width={32}
-                        height={32}
-                        className="object-contain w-8 h-8 sm:w-[30px] sm:h-[30px]"
+                        width={44}
+                        height={44}
+                        className="object-contain w-11 h-11"
                         unoptimized
                       />
                     ) : (
-                      <Icon className="w-6 h-6 text-gray-700 group-hover:text-[#eb1c24] transition-colors" />
+                      <Icon className="w-8 h-8 text-gray-400 group-hover:text-[#eb1c24] transition-colors" />
                     )}
                   </div>
-
-                  {/* Category Name */}
-                  <span className="text-[11px] sm:text-[13px] font-semibold sm:font-bold text-gray-800 group-hover:text-[#eb1c24] transition-colors line-clamp-1 max-w-full px-0.5">
-                    {cat.label}
-                  </span>
-
-                  <span className="hidden sm:inline text-[10px] text-gray-400 mt-0.5 group-hover:text-red-500 transition-colors">
-                    Explore Hub
-                  </span>
                 </Link>
               );
             })}
