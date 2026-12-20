@@ -192,7 +192,7 @@ export default function AuthForm({ type }: AuthFormProps) {
               href="/auth/register-buyer"
               className="py-2 px-3 rounded-sm border border-gray-200 hover:border-gray-900 hover:text-gray-900 text-gray-700 font-semibold text-center transition"
             >
-              Register as B2B Buyer
+              Register as Buyer
             </Link>
           </div>
         </div>
