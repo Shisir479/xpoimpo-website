@@ -786,35 +786,6 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Categories */}
-          <div className="py-3 px-2">
-            <p className="px-3 pb-2 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-              Categories
-            </p>
-            {categories.slice(0, 8).map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/category?slug=${cat.slug ?? cat.id}`}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] rounded-md transition-colors"
-              >
-                {cat.image ? (
-                  <Image
-                    src={cat.image}
-                    alt={cat.label}
-                    width={18}
-                    height={18}
-                    className="w-4.5 h-4.5 object-cover rounded"
-                    unoptimized
-                  />
-                ) : (
-                  <Tag className="w-4 h-4 text-gray-400" />
-                )}
-                <span className="truncate">{cat.label}</span>
-              </Link>
-            ))}
-          </div>
-
           {/* Contact Support */}
           <div className="p-4 space-y-2 text-xs text-gray-600">
             <div className="flex items-center gap-2">

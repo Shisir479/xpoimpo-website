@@ -4,9 +4,13 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { useAppSelector } from "@/redux/hooks";
+import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
 import { useGetAllProductsLimitedQuery } from "@/redux/featured/product/productApi";
 import type { IProduct } from "@/types/product";
-import { CheckCircle2, Download, Plus } from "lucide-react";
+import { CheckCircle2, Download, Plus, X, Send } from "lucide-react";
+import toast from "react-hot-toast";
 
 /* ---------- safe access helpers ---------- */
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -106,7 +110,91 @@ export default function FeaturedProductCards({
   }, [allProducts]);
 
   const router = useRouter();
+  const { data: session } = useSession();
+  const currentUser = useAppSelector(selectCurrentUser);
+  const reduxToken = useAppSelector((state: any) => state.auth?.token);
+  const token =
+    reduxToken ||
+    (session as any)?.accessToken ||
+    (session as any)?.user?.accessToken;
+  const userId =
+    (session?.user as any)?._id ||
+    (session?.user as any)?.id ||
+    currentUser?._id ||
+    currentUser?.id;
+
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [quoteTargets, setQuoteTargets] = useState<any[]>([]);
+  const [quoteQty, setQuoteQty] = useState("100");
+  const [quotePrice, setQuotePrice] = useState("");
+  const [quoteNote, setQuoteNote] = useState("");
+  const [submittingQuote, setSubmittingQuote] = useState(false);
+
+  const openQuoteModal = (productsToQuote: any[]) => {
+    if (!userId) {
+      toast.error("Please login first to request a quotation");
+      router.push("/auth/login");
+      return;
+    }
+    if (productsToQuote.length === 0) {
+      toast.error("Please select at least one product");
+      return;
+    }
+    setQuoteQty(String(productsToQuote[0]?.productInfo?.moq || 100));
+    setQuotePrice("");
+    setQuoteNote("");
+    setQuoteTargets(productsToQuote);
+  };
+
+  const handleQuoteSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (quoteTargets.length === 0) return;
+    setSubmittingQuote(true);
+    const baseUrl =
+      process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+    try {
+      await Promise.all(
+        quoteTargets.map((p: any) => {
+          const pid = productId(p);
+          const title = productTitle(p);
+          const shopId =
+            typeof p?.shopId === "object" ? p.shopId?._id : p?.shopId;
+          const catName =
+            p?.brandAndCategories?.categories?.[0]?.name || "Wholesale";
+          return fetch(`${baseUrl}/rfq`, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({
+              buyerId: userId,
+              title: `Product Inquiry: ${title}`,
+              category: catName,
+              quantity: Number(quoteQty) || 1,
+              unit: "Pieces",
+              targetPrice: quotePrice ? Number(quotePrice) : undefined,
+              description: quoteNote || `Quotation request for ${title}`,
+              targetProductId: pid,
+              ...(shopId ? { targetShopId: shopId } : {}),
+            }),
+          });
+        })
+      );
+      toast.success(
+        quoteTargets.length > 1
+          ? `Quotation requests sent to ${quoteTargets.length} vendors!`
+          : "Quotation request sent to vendor!"
+      );
+      setQuoteTargets([]);
+      setSelectedIds([]);
+    } catch {
+      toast.error("Failed to send quotation request");
+    } finally {
+      setSubmittingQuote(false);
+    }
+  };
 
   if (matched.length === 0) {
     return null;
@@ -235,13 +323,14 @@ export default function FeaturedProductCards({
                 </div>
 
                 <div className="pl-7">
-                  <Link
-                    href={`/post-rfq?title=${encodeURIComponent(title)}&qty=${moq}`}
-                    className="w-full py-2 rounded-sm border border-gray-300 bg-white hover:bg-[#eb1c24] hover:text-white hover:border-[#eb1c24] text-gray-800 font-bold text-xs flex items-center justify-center gap-1.5 transition"
+                  <button
+                    type="button"
+                    onClick={() => openQuoteModal([p])}
+                    className="w-full py-2 rounded-sm border border-gray-300 bg-white hover:bg-[#eb1c24] hover:text-white hover:border-[#eb1c24] text-gray-800 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
                   >
                     <Plus size={14} />
                     <span>Add to Quote</span>
-                  </Link>
+                  </button>
                 </div>
               </div>
             );
@@ -328,13 +417,14 @@ export default function FeaturedProductCards({
                       {p?.productInfo?.leadTime || "7 - 15 days"}
                     </td>
                     <td className="p-3.5 text-right">
-                      <Link
-                        href={`/post-rfq?title=${encodeURIComponent(title)}&qty=${moq}`}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm border border-gray-300 bg-white hover:bg-[#eb1c24] hover:text-white hover:border-[#eb1c24] text-gray-800 font-bold text-xs sm:text-sm transition"
+                      <button
+                        type="button"
+                        onClick={() => openQuoteModal([p])}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm border border-gray-300 bg-white hover:bg-[#eb1c24] hover:text-white hover:border-[#eb1c24] text-gray-800 font-bold text-xs sm:text-sm transition cursor-pointer"
                       >
                         <Plus size={13} />
                         <span>Add to Quote</span>
-                      </Link>
+                      </button>
                     </td>
                   </tr>
                 );
@@ -353,13 +443,10 @@ export default function FeaturedProductCards({
             <button
               type="button"
               onClick={() => {
-                const titles = displayProducts
-                  .filter((p) => selectedIds.includes(productId(p)))
-                  .map((p) => productTitle(p))
-                  .join(", ");
-                router.push(
-                  titles ? `/post-rfq?title=${encodeURIComponent(titles)}` : "/post-rfq"
+                const selected = displayProducts.filter((p) =>
+                  selectedIds.includes(productId(p))
                 );
+                openQuoteModal(selected);
               }}
               className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-sm bg-[#eb1c24] hover:bg-[#c71118] text-white font-bold transition cursor-pointer text-center"
             >
@@ -376,6 +463,85 @@ export default function FeaturedProductCards({
           </div>
         </div>
       </div>
+
+      {/* Request Quotation Modal (Single or Bulk Selected Products) */}
+      {quoteTargets.length > 0 && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="text-base font-black text-gray-900">
+                  Request Quotation ({quoteTargets.length}{" "}
+                  {quoteTargets.length === 1 ? "Product" : "Products"})
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">
+                  {quoteTargets.map((p) => productTitle(p)).join(", ")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQuoteTargets([])}
+                className="p-1 text-gray-400 hover:text-gray-700"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleQuoteSubmit} className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">
+                    Quantity (Pieces) *
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    value={quoteQty}
+                    onChange={(e) => setQuoteQty(e.target.value)}
+                    className="w-full border rounded-sm p-2.5 outline-none focus:border-[#eb1c24]"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">
+                    Target Price (৳)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Optional"
+                    value={quotePrice}
+                    onChange={(e) => setQuotePrice(e.target.value)}
+                    className="w-full border rounded-sm p-2.5 outline-none focus:border-[#eb1c24]"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">
+                  Message / Specifications
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="Describe your requirements, packaging, or delivery terms..."
+                  value={quoteNote}
+                  onChange={(e) => setQuoteNote(e.target.value)}
+                  className="w-full border rounded-sm p-2.5 outline-none focus:border-[#eb1c24]"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submittingQuote}
+                className="w-full py-2.5 bg-[#eb1c24] hover:bg-[#c71118] text-white font-bold rounded-sm flex items-center justify-center gap-1.5 transition cursor-pointer"
+              >
+                <Send size={14} />
+                <span>
+                  {submittingQuote ? "Sending..." : "Send Quotation Request"}
+                </span>
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
