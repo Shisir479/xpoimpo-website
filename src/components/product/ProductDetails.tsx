@@ -8,8 +8,10 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
-  Heart, Minus, Plus, Shield, Truck, Undo2, Star, ShoppingCart, Copy, CheckCircle, Zap, ThumbsUp, Award, Send, Store, ShieldCheck
+  Heart, Minus, Plus, Shield, Truck, Undo2, Star, ShoppingCart, Copy, CheckCircle, Zap, ThumbsUp, Award, Send, Store, ShieldCheck, ImagePlus, Trash2
 } from 'lucide-react';
+import CountryFlagSelect from '@/components/shared/CountryFlagSelect';
+import { CountryOption, findCountryByNameOrCode } from '@/data/countries';
 import { useGetAllProductsQuery } from '@/redux/featured/product/productApi';
 import { useGetSingleShopQuery } from '@/redux/featured/shop/shopApi';
 import { useSession } from 'next-auth/react';
@@ -148,7 +150,66 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
   );
   const [inquiryTargetPrice, setInquiryTargetPrice] = useState("");
   const [inquiryNote, setInquiryNote] = useState("");
+  const [inquiryCountry, setInquiryCountry] = useState<CountryOption | null>(null);
+  const [inquiryDeliveryLocation, setInquiryDeliveryLocation] = useState("");
+  const [inquiryImages, setInquiryImages] = useState<File[]>([]);
+  const [inquiryPreviews, setInquiryPreviews] = useState<string[]>([]);
   const [sendingInquiry, setSendingInquiry] = useState(false);
+
+  useEffect(() => {
+    const uCountry =
+      (currentUser as any)?.country ||
+      (currentUser as any)?.address?.country ||
+      (session?.user as any)?.country;
+    const uCode =
+      (currentUser as any)?.countryCode || (session?.user as any)?.countryCode;
+    const matched = findCountryByNameOrCode(uCountry, uCode);
+    if (matched) {
+      setInquiryCountry((prev) => prev || matched);
+      return;
+    }
+    if (!token) return;
+    const apiBase =
+      process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+    fetch(`${apiBase}/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => r.json())
+      .then((json) => {
+        const me = json?.data;
+        const m = findCountryByNameOrCode(
+          me?.country || me?.address?.country,
+          me?.countryCode
+        );
+        if (m) setInquiryCountry((prev) => prev || m);
+      })
+      .catch(() => {});
+  }, [currentUser, session, token]);
+
+  const handleInquiryImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const remaining = 5 - inquiryImages.length;
+    if (remaining <= 0) {
+      toast.error("Maximum 5 images allowed");
+      return;
+    }
+    const chosen = files.slice(0, remaining);
+    setInquiryImages((prev) => [...prev, ...chosen]);
+    chosen.forEach((file) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setInquiryPreviews((prev) => [...prev, String(reader.result || "")]);
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = "";
+  };
+
+  const removeInquiryImage = (idx: number) => {
+    setInquiryImages((prev) => prev.filter((_, i) => i !== idx));
+    setInquiryPreviews((prev) => prev.filter((_, i) => i !== idx));
+  };
 
   const trackedProductId = useRef<string | null>(null);
 
@@ -958,14 +1019,10 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                         const baseUrl =
                           process.env.NEXT_PUBLIC_BASE_API ||
                           "http://localhost:5000/api/v1";
-                        const res = await fetch(`${baseUrl}/rfq`, {
-                          method: "POST",
-                          credentials: "include",
-                          headers: {
-                            "Content-Type": "application/json",
-                            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                          },
-                          body: JSON.stringify({
+                        const formData = new FormData();
+                        formData.append(
+                          "data",
+                          JSON.stringify({
                             buyerId: userId,
                             targetShopId:
                               (product as any)?.shopId?._id ||
@@ -981,11 +1038,39 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                             targetPrice: inquiryTargetPrice
                               ? Number(inquiryTargetPrice)
                               : undefined,
-                            deliveryLocation: "Bangladesh",
+                            deliveryLocation:
+                              inquiryDeliveryLocation.trim() ||
+                              inquiryCountry?.name ||
+                              (currentUser as any)?.country ||
+                              "Bangladesh",
+                            ...(inquiryCountry
+                              ? {
+                                  buyerCountry: inquiryCountry.name,
+                                  buyerCountryCode: inquiryCountry.code,
+                                  buyerCountryFlag: inquiryCountry.flag,
+                                }
+                              : {}),
+                            images:
+                              inquiryImages.length === 0 &&
+                              (images[mainIdx]?.src || (product as any)?.featuredImg)
+                                ? [images[mainIdx]?.src || (product as any)?.featuredImg]
+                                : [],
                             description:
                               inquiryNote.trim() ||
                               `Requesting wholesale quotation for ${productView.title} (SKU: ${productView.specifications.sku || "N/A"})`,
-                          }),
+                          })
+                        );
+                        inquiryImages.forEach((file) =>
+                          formData.append("images", file)
+                        );
+
+                        const res = await fetch(`${baseUrl}/rfq`, {
+                          method: "POST",
+                          credentials: "include",
+                          headers: {
+                            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                          },
+                          body: formData,
                         });
                         const json = await res.json();
                         if (json.success) {
@@ -993,6 +1078,8 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                           setInquiryModalOpen(false);
                           setInquiryNote("");
                           setInquiryTargetPrice("");
+                          setInquiryImages([]);
+                          setInquiryPreviews([]);
                         } else {
                           toast.error(json.message || "Failed to send inquiry");
                         }
@@ -1006,6 +1093,29 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                   >
                     <div className="p-3 bg-gray-50 rounded-xl font-semibold text-gray-800">
                       {productView.title}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <CountryFlagSelect
+                        label="Buyer Country & Flag"
+                        placeholder="Auto from account / select"
+                        value={inquiryCountry?.name || ""}
+                        onChange={setInquiryCountry}
+                        required={false}
+                      />
+                      <div>
+                        <label className="font-bold text-gray-700 block mb-1">
+                          Delivery Location *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. Dhaka, Chittagong Port..."
+                          value={inquiryDeliveryLocation}
+                          onChange={(e) => setInquiryDeliveryLocation(e.target.value)}
+                          className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none focus:border-[#eb1c24]"
+                        />
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
@@ -1034,6 +1144,46 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                           onChange={(e) => setInquiryTargetPrice(e.target.value)}
                           className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
                         />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="font-bold text-gray-700 block mb-1.5">
+                        Product Photo / Reference Images (Optional)
+                      </label>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {inquiryPreviews.map((src, idx) => (
+                          <div
+                            key={idx}
+                            className="relative w-14 h-14 rounded-lg border border-gray-200 overflow-hidden bg-gray-50"
+                          >
+                            <img
+                              src={src}
+                              alt={`Inquiry photo ${idx + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeInquiryImage(idx)}
+                              className="absolute top-0.5 right-0.5 p-0.5 rounded-full bg-black/65 text-white hover:bg-[#eb1c24]"
+                            >
+                              <Trash2 size={10} />
+                            </button>
+                          </div>
+                        ))}
+                        {inquiryImages.length < 5 && (
+                          <label className="w-14 h-14 rounded-lg border-2 border-dashed border-gray-300 hover:border-[#eb1c24] flex flex-col items-center justify-center gap-0.5 cursor-pointer text-gray-500 hover:text-[#eb1c24] transition bg-gray-50">
+                            <ImagePlus size={14} />
+                            <span className="text-[9px] font-bold">Add Pic</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              onChange={handleInquiryImageSelect}
+                              className="hidden"
+                            />
+                          </label>
+                        )}
                       </div>
                     </div>
 

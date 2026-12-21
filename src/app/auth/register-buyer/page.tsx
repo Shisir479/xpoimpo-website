@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Building2, ArrowRight, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
+import CountryFlagSelect from "@/components/shared/CountryFlagSelect";
+import { CountryOption } from "@/data/countries";
 
 const SOURCING_CATEGORIES = [
   "Garments & Apparel",
@@ -43,9 +45,14 @@ export default function BuyerRegisterPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [city, setCity] = useState("Dhaka");
+  const [selectedCountry, setSelectedCountry] = useState<CountryOption | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedCountry) {
+      toast.error("Please select your country and flag!");
+      return;
+    }
     setLoading(true);
 
     try {
@@ -54,12 +61,15 @@ export default function BuyerRegisterPage() {
         email,
         password,
         contactNo,
-        role: "customer",
+        role: "buyer",
         companyName,
         designation,
         buyerCategory,
         businessType,
-        address: { city },
+        country: selectedCountry.name,
+        countryCode: selectedCountry.code,
+        countryFlag: selectedCountry.flag,
+        address: { city, country: selectedCountry.name },
       };
 
       const res = await fetch(
@@ -173,7 +183,17 @@ export default function BuyerRegisterPage() {
                 </select>
               </div>
 
-              <div className="sm:col-span-2">
+              <div>
+                <CountryFlagSelect
+                  label="Country & Flag"
+                  placeholder="Select buyer country"
+                  value={selectedCountry?.name || ""}
+                  onChange={(c) => setSelectedCountry(c)}
+                  required
+                />
+              </div>
+
+              <div>
                 <label className="block text-xs font-bold uppercase text-gray-700 mb-1">
                   City / Location *
                 </label>

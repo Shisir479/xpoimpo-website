@@ -28,6 +28,7 @@ import { useGetAllShopsQuery } from "@/redux/featured/shop/shopApi";
 import { useSession } from "next-auth/react";
 import { useAppSelector } from "@/redux/hooks";
 import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
+import { getFlagUrl } from "@/data/countries";
 
 export default function ClientHome({
   ssrProducts,
@@ -185,7 +186,19 @@ export default function ClientHome({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {rfqList
             .filter((r: any) => !r.targetShopId && !r.targetProductId)
-            .map((rfq: any) => (
+            .map((rfq: any) => {
+              const buyerCountry =
+                rfq.buyerCountry ||
+                rfq.buyerId?.country ||
+                rfq.buyerId?.address?.country ||
+                "";
+              const buyerFlag = getFlagUrl(
+                buyerCountry,
+                rfq.buyerCountryCode || rfq.buyerId?.countryCode,
+                rfq.buyerCountryFlag || rfq.buyerId?.countryFlag
+              );
+
+              return (
             <div
               key={rfq._id}
               className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs hover:border-[#eb1c24]/50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-3"
@@ -202,11 +215,34 @@ export default function ClientHome({
                       : "Recent"}
                   </span>
                 </div>
+                {Array.isArray(rfq.images) && rfq.images.length > 0 && (
+                  <div className="w-full h-36 rounded-xl overflow-hidden border border-gray-100 bg-gray-50">
+                    <img
+                      src={rfq.images[0]}
+                      alt={rfq.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
                 <h4 className="text-sm font-bold text-gray-900 hover:text-[#eb1c24] transition line-clamp-2">
                   {rfq.title}
                 </h4>
-                <div className="text-xs text-gray-500">
-                  Category: <strong className="text-gray-800">{rfq.category}</strong>
+                <div className="flex items-center justify-between gap-2 text-xs text-gray-500">
+                  <span>
+                    Category: <strong className="text-gray-800">{rfq.category}</strong>
+                  </span>
+                  {buyerCountry && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 text-[11px] font-bold text-gray-800 shrink-0">
+                      {buyerFlag && (
+                        <img
+                          src={buyerFlag}
+                          alt={buyerCountry}
+                          className="w-3.5 h-2.5 object-cover rounded-[1px]"
+                        />
+                      )}
+                      <span>{buyerCountry}</span>
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -226,7 +262,7 @@ export default function ClientHome({
                 <div className="flex items-center justify-between text-[11px] text-gray-500">
                   <span className="flex items-center gap-1">
                     <MapPin size={11} className="text-gray-400" />{" "}
-                    {rfq.deliveryLocation || "Bangladesh"}
+                    {rfq.deliveryLocation || buyerCountry || "Bangladesh"}
                   </span>
                 </div>
 
@@ -241,7 +277,8 @@ export default function ClientHome({
                 </div>
               </div>
             </div>
-          ))}
+              );
+            })}
         </div>
       </section>
       )}

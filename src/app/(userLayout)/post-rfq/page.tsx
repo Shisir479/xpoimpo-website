@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useAppSelector } from "@/redux/hooks";
 import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { Send, X, CheckCircle2, Globe } from "lucide-react";
+import { Send, X, CheckCircle2, ImagePlus, Trash2 } from "lucide-react";
+import CountryFlagSelect from "@/components/shared/CountryFlagSelect";
+import { CountryOption, findCountryByNameOrCode } from "@/data/countries";
 
 const CATEGORIES = [
   "Apparel & Accessories",
@@ -47,6 +49,9 @@ export default function PostRfqLandingPage() {
   const [targetPrice, setTargetPrice] = useState("");
   const [deliveryLocation, setDeliveryLocation] = useState("");
   const [description, setDescription] = useState("");
+  const [buyerCountry, setBuyerCountry] = useState<CountryOption | null>(null);
+  const [rfqImages, setRfqImages] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   // Buyer Registration Popup Modal
@@ -56,27 +61,114 @@ export default function PostRfqLandingPage() {
   const [regPhone, setRegPhone] = useState("");
   const [regCompany, setRegCompany] = useState("");
   const [regPassword, setRegPassword] = useState("");
+  const [regCountry, setRegCountry] = useState<CountryOption | null>(null);
   const [regLoading, setRegLoading] = useState(false);
 
-  const submitRfqRequest = async (authToken?: string, buyerId?: string) => {
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const qTitle = params.get("title");
+      const qQty = params.get("qty");
+      const qUnit = params.get("unit");
+      const qPrice = params.get("price");
+      if (qTitle) setTitle(qTitle);
+      if (qQty) setQuantity(qQty);
+      if (qUnit) setUnit(qUnit);
+      if (qPrice) setTargetPrice(qPrice);
+    }
+  }, []);
+
+  useEffect(() => {
+    const uCountry =
+      (currentUser as any)?.country ||
+      (currentUser as any)?.address?.country ||
+      (session?.user as any)?.country;
+    const uCode =
+      (currentUser as any)?.countryCode || (session?.user as any)?.countryCode;
+    const matched = findCountryByNameOrCode(uCountry, uCode);
+    if (matched) {
+      setBuyerCountry((prev) => prev || matched);
+      return;
+    }
+    if (!token) return;
+    fetch(`${baseUrl}/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => r.json())
+      .then((json) => {
+        const me = json?.data;
+        const m = findCountryByNameOrCode(
+          me?.country || me?.address?.country,
+          me?.countryCode
+        );
+        if (m) setBuyerCountry((prev) => prev || m);
+      })
+      .catch(() => {});
+  }, [currentUser, session, token, baseUrl]);
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const remaining = 5 - rfqImages.length;
+    if (remaining <= 0) {
+      toast.error("Maximum 5 product images allowed");
+      return;
+    }
+    const chosen = files.slice(0, remaining);
+    setRfqImages((prev) => [...prev, ...chosen]);
+    chosen.forEach((file) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreviews((prev) => [...prev, String(reader.result || "")]);
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = "";
+  };
+
+  const removeImageAt = (index: number) => {
+    setRfqImages((prev) => prev.filter((_, i) => i !== index));
+    setImagePreviews((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const submitRfqRequest = async (
+    authToken?: string,
+    buyerId?: string,
+    countryOverride?: CountryOption | null
+  ) => {
+    const activeCountry = countryOverride || buyerCountry;
     setSubmitting(true);
     try {
-      const res = await fetch(`${baseUrl}/rfq`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
-        },
-        body: JSON.stringify({
+      const formData = new FormData();
+      formData.append(
+        "data",
+        JSON.stringify({
           title,
           category,
           quantity: Number(quantity) || 1,
           unit,
           targetPrice: targetPrice ? Number(targetPrice) : undefined,
-          deliveryLocation: deliveryLocation || "Bangladesh",
+          deliveryLocation:
+            deliveryLocation || activeCountry?.name || "Bangladesh",
           description,
+          ...(activeCountry
+            ? {
+                buyerCountry: activeCountry.name,
+                buyerCountryCode: activeCountry.code,
+                buyerCountryFlag: activeCountry.flag,
+              }
+            : {}),
           ...(buyerId ? { buyerId } : {}),
-        }),
+        })
+      );
+      rfqImages.forEach((file) => formData.append("images", file));
+
+      const res = await fetch(`${baseUrl}/rfq`, {
+        method: "POST",
+        headers: {
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        },
+        body: formData,
       });
       const json = await res.json();
       if (json.success) {
@@ -86,6 +178,8 @@ export default function PostRfqLandingPage() {
         setTargetPrice("");
         setDeliveryLocation("");
         setDescription("");
+        setRfqImages([]);
+        setImagePreviews([]);
         router.push("/rfq-feed");
       } else {
         toast.error(json.message || "Failed to post RFQ");
@@ -104,6 +198,9 @@ export default function PostRfqLandingPage() {
       return;
     }
     if (!userId) {
+      if (buyerCountry && !regCountry) {
+        setRegCountry(buyerCountry);
+      }
       setShowRegModal(true);
       return;
     }
@@ -112,6 +209,10 @@ export default function PostRfqLandingPage() {
 
   const handleBuyerRegisterAndPost = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!regCountry) {
+      toast.error("Please select your country and flag!");
+      return;
+    }
     setRegLoading(true);
     try {
       const res = await fetch(`${baseUrl}/auth/register`, {
@@ -124,6 +225,10 @@ export default function PostRfqLandingPage() {
           companyName: regCompany,
           password: regPassword,
           role: "buyer",
+          country: regCountry.name,
+          countryCode: regCountry.code,
+          countryFlag: regCountry.flag,
+          address: { country: regCountry.name },
         }),
       });
       const json = await res.json();
@@ -132,7 +237,7 @@ export default function PostRfqLandingPage() {
         const newUserId = json?.data?.user?._id || json?.data?._id;
         toast.success("Buyer account created! Posting your RFQ...");
         setShowRegModal(false);
-        await submitRfqRequest(newToken, newUserId);
+        await submitRfqRequest(newToken, newUserId, regCountry);
       } else {
         toast.error(json.message || "Registration failed");
       }
@@ -201,13 +306,23 @@ export default function PostRfqLandingPage() {
             </div>
 
             <div>
+              <CountryFlagSelect
+                label="Buyer Country & Flag"
+                placeholder="Auto from account / select country"
+                value={buyerCountry?.name || ""}
+                onChange={(c) => setBuyerCountry(c)}
+                required={Boolean(userId)}
+              />
+            </div>
+
+            <div>
               <label className="font-bold text-gray-700 block mb-1">
-                Delivery Location
+                Delivery Location *
               </label>
               <input
                 type="text"
                 required
-                placeholder="e.g. Bangladesh, USA, UK"
+                placeholder="e.g. Dhaka Port, Chittagong, New York"
                 value={deliveryLocation}
                 onChange={(e) => setDeliveryLocation(e.target.value)}
                 className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:border-[#eb1c24]"
@@ -252,6 +367,47 @@ export default function PostRfqLandingPage() {
                 onChange={(e) => setTargetPrice(e.target.value)}
                 className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:border-[#eb1c24]"
               />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="font-bold text-gray-700 block mb-1.5">
+                Reference Product Images (Optional, up to 5 photos)
+              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                {imagePreviews.map((src, idx) => (
+                  <div
+                    key={idx}
+                    className="relative w-20 h-20 rounded-xl border border-gray-200 overflow-hidden bg-gray-50"
+                  >
+                    <img
+                      src={src}
+                      alt={`RFQ product preview ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeImageAt(idx)}
+                      className="absolute top-1 right-1 p-1 rounded-full bg-black/65 text-white hover:bg-[#eb1c24] transition"
+                      aria-label="Remove image"
+                    >
+                      <Trash2 size={11} />
+                    </button>
+                  </div>
+                ))}
+                {rfqImages.length < 5 && (
+                  <label className="w-20 h-20 rounded-xl border-2 border-dashed border-gray-300 hover:border-[#eb1c24] flex flex-col items-center justify-center gap-1 cursor-pointer text-gray-500 hover:text-[#eb1c24] transition bg-gray-50/70">
+                    <ImagePlus size={18} />
+                    <span className="text-[10px] font-bold">Add Photo</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleImageSelect}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+              </div>
             </div>
 
             <div className="sm:col-span-2">
@@ -331,6 +487,13 @@ export default function PostRfqLandingPage() {
                 value={regCompany}
                 onChange={(e) => setRegCompany(e.target.value)}
                 className="w-full border rounded-xl p-2.5 outline-none focus:border-[#eb1c24]"
+              />
+              <CountryFlagSelect
+                label="Country & Flag"
+                placeholder="Select your country"
+                value={regCountry?.name || ""}
+                onChange={(c) => setRegCountry(c)}
+                required
               />
               <input
                 type="password"

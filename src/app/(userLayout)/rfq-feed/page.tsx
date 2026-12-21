@@ -14,8 +14,16 @@ import {
   Package,
   X,
   RefreshCw,
+  ImagePlus,
+  Trash2,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import CountryFlagSelect from "@/components/shared/CountryFlagSelect";
+import {
+  CountryOption,
+  findCountryByNameOrCode,
+  getFlagUrl,
+} from "@/data/countries";
 
 const CATEGORIES = [
   "All Categories",
@@ -66,6 +74,64 @@ export default function RFQFeedPage() {
   const [unit, setUnit] = useState("Pieces");
   const [targetPrice, setTargetPrice] = useState("");
   const [deliveryLocation, setDeliveryLocation] = useState("Dhaka, Bangladesh");
+  const [buyerCountry, setBuyerCountry] = useState<CountryOption | null>(null);
+  const [rfqImages, setRfqImages] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+
+  useEffect(() => {
+    const uCountry =
+      (currentUser as any)?.country ||
+      (currentUser as any)?.address?.country ||
+      (session?.user as any)?.country;
+    const uCode =
+      (currentUser as any)?.countryCode || (session?.user as any)?.countryCode;
+    const matched = findCountryByNameOrCode(uCountry, uCode);
+    if (matched) {
+      setBuyerCountry((prev) => prev || matched);
+      return;
+    }
+    if (!token) return;
+    const apiBase =
+      process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+    fetch(`${apiBase}/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => r.json())
+      .then((json) => {
+        const me = json?.data;
+        const m = findCountryByNameOrCode(
+          me?.country || me?.address?.country,
+          me?.countryCode
+        );
+        if (m) setBuyerCountry((prev) => prev || m);
+      })
+      .catch(() => {});
+  }, [currentUser, session, token]);
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const remaining = 5 - rfqImages.length;
+    if (remaining <= 0) {
+      toast.error("Maximum 5 product images allowed");
+      return;
+    }
+    const chosen = files.slice(0, remaining);
+    setRfqImages((prev) => [...prev, ...chosen]);
+    chosen.forEach((file) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreviews((prev) => [...prev, String(reader.result || "")]);
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = "";
+  };
+
+  const removeImageAt = (idx: number) => {
+    setRfqImages((prev) => prev.filter((_, i) => i !== idx));
+    setImagePreviews((prev) => prev.filter((_, i) => i !== idx));
+  };
 
   // Vendor Quote Modal
   const [quotingRfq, setQuotingRfq] = useState<any>(null);
@@ -130,14 +196,10 @@ export default function RFQFeedPage() {
     }
     setPosting(true);
     try {
-      const res = await fetch(`${baseUrl}/rfq`, {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
+      const formData = new FormData();
+      formData.append(
+        "data",
+        JSON.stringify({
           buyerId: userId,
           title,
           category,
@@ -145,8 +207,25 @@ export default function RFQFeedPage() {
           quantity: Number(quantity) || 1,
           unit,
           targetPrice: targetPrice ? Number(targetPrice) : undefined,
-          deliveryLocation,
-        }),
+          deliveryLocation: deliveryLocation || "Bangladesh",
+          ...(buyerCountry
+            ? {
+                buyerCountry: buyerCountry.name,
+                buyerCountryCode: buyerCountry.code,
+                buyerCountryFlag: buyerCountry.flag,
+              }
+            : {}),
+        })
+      );
+      rfqImages.forEach((file) => formData.append("images", file));
+
+      const res = await fetch(`${baseUrl}/rfq`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: formData,
       });
       const json = await res.json();
       if (json.success) {
@@ -155,6 +234,8 @@ export default function RFQFeedPage() {
         setTitle("");
         setDescription("");
         setTargetPrice("");
+        setRfqImages([]);
+        setImagePreviews([]);
         fetchRFQs();
       } else {
         toast.error(json.message || "Failed to post RFQ");
@@ -335,6 +416,69 @@ export default function RFQFeedPage() {
                   <h3 className="font-bold text-sm text-gray-900 line-clamp-2">
                     {rfq.title}
                   </h3>
+
+                  {Array.isArray(rfq.images) && rfq.images.length > 0 && (
+                    <div className="space-y-2">
+                      <a
+                        href={rfq.images[0]}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block w-full h-40 rounded-xl overflow-hidden border border-gray-100 bg-gray-50"
+                      >
+                        <img
+                          src={rfq.images[0]}
+                          alt={rfq.title}
+                          className="w-full h-full object-cover hover:scale-105 transition duration-300"
+                        />
+                      </a>
+                      {rfq.images.length > 1 && (
+                        <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+                          {rfq.images.slice(1).map((img: string, idx: number) => (
+                            <a
+                              key={idx}
+                              href={img}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="w-12 h-12 rounded-lg overflow-hidden border border-gray-200 shrink-0"
+                            >
+                              <img
+                                src={img}
+                                alt={`${rfq.title} ${idx + 2}`}
+                                className="w-full h-full object-cover"
+                              />
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {(() => {
+                    const buyerCountryName =
+                      rfq.buyerCountry ||
+                      rfq.buyerId?.country ||
+                      rfq.buyerId?.address?.country ||
+                      "";
+                    const buyerCountryFlag = getFlagUrl(
+                      buyerCountryName,
+                      rfq.buyerCountryCode || rfq.buyerId?.countryCode,
+                      rfq.buyerCountryFlag || rfq.buyerId?.countryFlag
+                    );
+                    if (!buyerCountryName) return null;
+                    return (
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-100 border border-gray-200 text-[11px] font-bold text-gray-800">
+                        {buyerCountryFlag && (
+                          <img
+                            src={buyerCountryFlag}
+                            alt={buyerCountryName}
+                            className="w-4 h-3 object-cover rounded-[2px] border border-gray-200 shrink-0"
+                          />
+                        )}
+                        <span>Buyer Country: {buyerCountryName}</span>
+                      </div>
+                    );
+                  })()}
+
                   {(isVendor || isAdmin) && rfq.buyerId && (
                     <div className="text-xs text-gray-700 bg-red-50/40 px-3 py-2.5 rounded-xl border border-red-100 space-y-1.5">
                       <div className="font-semibold text-gray-900">
@@ -463,33 +607,85 @@ export default function RFQFeedPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="font-bold text-gray-700 block mb-1">
+                  Category *
+                </label>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full border border-gray-200 rounded-xl p-2.5 bg-white focus:outline-none"
+                >
+                  {CATEGORIES.slice(1).map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">
-                    Category *
-                  </label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 bg-white focus:outline-none"
-                  >
-                    {CATEGORIES.slice(1).map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                  <CountryFlagSelect
+                    label="Buyer Country & Flag"
+                    placeholder="Auto from account / select"
+                    value={buyerCountry?.name || ""}
+                    onChange={(c) => setBuyerCountry(c)}
+                    required={false}
+                  />
                 </div>
                 <div>
                   <label className="font-bold text-gray-700 block mb-1">
-                    Delivery Location
+                    Delivery Location *
                   </label>
                   <input
                     type="text"
+                    required
+                    placeholder="e.g. Dhaka, Chittagong Port..."
                     value={deliveryLocation}
                     onChange={(e) => setDeliveryLocation(e.target.value)}
                     className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
                   />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-gray-700 block mb-1.5">
+                  Product Photo / Reference Images (Optional, up to 5)
+                </label>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {imagePreviews.map((src, idx) => (
+                    <div
+                      key={idx}
+                      className="relative w-16 h-16 rounded-xl border border-gray-200 overflow-hidden bg-gray-50"
+                    >
+                      <img
+                        src={src}
+                        alt={`RFQ photo ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeImageAt(idx)}
+                        className="absolute top-0.5 right-0.5 p-1 rounded-full bg-black/65 text-white hover:bg-[#eb1c24]"
+                      >
+                        <Trash2 size={10} />
+                      </button>
+                    </div>
+                  ))}
+                  {rfqImages.length < 5 && (
+                    <label className="w-16 h-16 rounded-xl border-2 border-dashed border-gray-300 hover:border-[#eb1c24] flex flex-col items-center justify-center gap-0.5 cursor-pointer text-gray-500 hover:text-[#eb1c24] transition bg-gray-50">
+                      <ImagePlus size={16} />
+                      <span className="text-[9px] font-bold">Add Photo</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handleImageSelect}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
                 </div>
               </div>
 
