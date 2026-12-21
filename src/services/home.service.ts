@@ -43,6 +43,12 @@ export const HomeService = {
       return Array.isArray(res?.data) ? res.data : [];
     } catch { return []; }
   },
-  
-  // Note: we can map getDiscounted / getDeals internally if needed, or Client can do it by passing allProducts
+
+  getRfqs: async (limit = 6) => {
+    try {
+      const res = await fetchApi<{ data: any[] }>('/rfq');
+      const list = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+      return list.filter((r: any) => !r.targetShopId && !r.targetProductId).slice(0, limit);
+    } catch { return []; }
+  },
 };

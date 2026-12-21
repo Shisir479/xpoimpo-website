@@ -37,6 +37,7 @@ export default function ClientHome({
   ssrSettings,
   ssrFeatured,
   ssrShops,
+  ssrRfqs,
 }: {
   ssrProducts?: any[];
   ssrTopReviewed?: any[];
@@ -44,6 +45,7 @@ export default function ClientHome({
   ssrSettings?: any;
   ssrFeatured?: any[];
   ssrShops?: any[];
+  ssrRfqs?: any[];
 }) {
   const { data: queryProducts } = useGetAllProductsLimitedQuery(
     { limit: 20 },
@@ -79,9 +81,12 @@ export default function ClientHome({
     userRole === "admin" ||
     userRole === "super-admin";
 
-  const [rfqList, setRfqList] = useState<any[]>([]);
+  const [rfqList, setRfqList] = useState<any[]>(
+    Array.isArray(ssrRfqs) ? ssrRfqs.slice(0, 4) : []
+  );
 
   useEffect(() => {
+    if (Array.isArray(ssrRfqs) && ssrRfqs.length > 0) return;
     async function loadRfqs() {
       try {
         const res = await fetch(
@@ -93,13 +98,13 @@ export default function ClientHome({
           : Array.isArray(json)
           ? json
           : [];
-        setRfqList(list.slice(0, 3));
+        setRfqList(list.slice(0, 4));
       } catch {
         setRfqList([]);
       }
     }
     loadRfqs();
-  }, []);
+  }, [ssrRfqs]);
 
   return (
     <main className="bg-[#f8f9fa] w-full space-y-16 pb-20">

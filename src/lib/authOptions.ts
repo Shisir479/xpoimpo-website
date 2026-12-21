@@ -6,7 +6,7 @@ import type { NextAuthOptions } from "next-auth";
 function normalizeRole(role: unknown) {
   if (typeof role !== "string") return "customer";
   const r = role.toLowerCase();
-  return (["admin", "sr", "customer", "vendor", "super-admin", "vendor-staff", "admin-staff"] as const).includes(r as any)
+  return (["admin", "sr", "customer", "buyer", "vendor", "super-admin", "vendor-staff", "admin-staff"] as const).includes(r as any)
     ? r
     : "customer";
 }

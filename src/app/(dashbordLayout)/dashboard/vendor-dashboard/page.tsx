@@ -490,10 +490,36 @@ export default function VendorDashboardPage() {
                   {totalProducts} / {maxProducts} Products
                 </strong>
               </div>
-              <div className="flex justify-between py-1.5">
-                <span className="text-gray-500">Location:</span>
-                <strong className="text-gray-900">
-                  {myShop?.shopAddress?.city || "Bangladesh"}
+              <div className="flex justify-between py-1.5 gap-4">
+                <span className="text-gray-500 shrink-0">Location:</span>
+                <strong className="text-gray-900 text-right">
+                  {(() => {
+                    const addr = myShop?.shopAddress;
+                    if (!addr) return "United States";
+                    const parts: string[] = [];
+                    const collect = (val: unknown) => {
+                      if (!val) return;
+                      if (typeof val === "string") {
+                        const t = val.trim();
+                        if (t.startsWith("{") && t.endsWith("}")) {
+                          try {
+                            collect(JSON.parse(t));
+                            return;
+                          } catch {}
+                        }
+                        if (t) parts.push(t);
+                      } else if (typeof val === "object") {
+                        const o = val as Record<string, unknown>;
+                        for (const k of ["streetAddress", "street", "city", "district", "state", "country"]) {
+                          if (o[k]) collect(o[k]);
+                        }
+                      }
+                    };
+                    collect(addr.city);
+                    if (!parts.length) collect(addr);
+                    const unique = Array.from(new Set(parts.filter(Boolean)));
+                    return unique.length > 0 ? unique.join(", ") : "United States";
+                  })()}
                 </strong>
               </div>
             </div>
