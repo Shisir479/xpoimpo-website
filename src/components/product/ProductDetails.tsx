@@ -833,7 +833,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                 <>
                   <div className="flex items-baseline gap-1">
                     <span className="text-3xl font-extrabold text-[#eb1c24]">
-                      {product?.productInfo?.currency === "USD" ? "$" : "৳"}
+                      $
                       {Number(product.productInfo.price).toLocaleString()}
                     </span>
                     <span className="text-sm font-semibold text-gray-600">
@@ -1042,7 +1042,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                               inquiryDeliveryLocation.trim() ||
                               inquiryCountry?.name ||
                               (currentUser as any)?.country ||
-                              "Bangladesh",
+                              "United States",
                             ...(inquiryCountry
                               ? {
                                   buyerCountry: inquiryCountry.name,
@@ -1110,7 +1110,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                         <input
                           type="text"
                           required
-                          placeholder="e.g. Dhaka, Chittagong Port..."
+                          placeholder="e.g. New York, Los Angeles Port..."
                           value={inquiryDeliveryLocation}
                           onChange={(e) => setInquiryDeliveryLocation(e.target.value)}
                           className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none focus:border-[#eb1c24]"
@@ -1134,7 +1134,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                       </div>
                       <div>
                         <label className="font-bold text-gray-700 block mb-1">
-                          Target Price (৳)
+                          Target Price ($)
                         </label>
                         <input
                           type="number"

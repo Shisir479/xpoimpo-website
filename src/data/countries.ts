@@ -5,16 +5,16 @@ export interface CountryOption {
 }
 
 const RAW_COUNTRIES: Array<[string, string]> = [
-  ["Bangladesh", "bd"],
   ["United States", "us"],
   ["United Kingdom", "gb"],
+  ["Canada", "ca"],
   ["United Arab Emirates", "ae"],
   ["Saudi Arabia", "sa"],
-  ["India", "in"],
-  ["China", "cn"],
   ["Germany", "de"],
-  ["Canada", "ca"],
   ["Australia", "au"],
+  ["China", "cn"],
+  ["India", "in"],
+  ["Bangladesh", "bd"],
   ["Malaysia", "my"],
   ["Singapore", "sg"],
   ["Japan", "jp"],

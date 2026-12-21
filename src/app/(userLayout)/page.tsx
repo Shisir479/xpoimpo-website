@@ -6,7 +6,7 @@ import { HomeService } from "@/services/home.service";
 
 export const metadata: Metadata = {
   title: "Xpoimpo | Home",
-  description: "Xpoimpo connects bulk buyers with verified manufacturers, factories, and wholesale suppliers across Bangladesh.",
+  description: "Xpoimpo is a US-based B2B wholesale marketplace connecting bulk buyers with verified manufacturers, factories, and wholesale suppliers.",
 };
 
 export default async function HomePage() {

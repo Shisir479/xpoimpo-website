@@ -49,7 +49,7 @@ const B2B_PILLARS = [
     icon: Truck,
     title: "Built for Trade Fulfillment",
     description:
-      "From sample inquiries to full commercial bulk dispatches across Bangladesh, Xpoimpo connects buyers and suppliers on one structured platform.",
+      "From sample inquiries to full commercial bulk dispatches across the United States and worldwide, Xpoimpo connects buyers and suppliers on one structured platform.",
   },
 ];
 
@@ -105,10 +105,10 @@ export default function AboutPage() {
     return FALLBACK_FAQS;
   }, [faqsData]);
 
-  const contactPhone = settings?.contactAndSocial?.phone || "+880 1810-185636";
+  const contactPhone = settings?.contactAndSocial?.phone || "+1 (302) 555-0192";
   const contactEmail = settings?.contactAndSocial?.email || "support@xpoimpo.com";
   const contactAddress =
-    settings?.contactAndSocial?.address || "Dhaka, Bangladesh";
+    settings?.contactAndSocial?.address || "New York, NY, United States";
 
   return (
     <div className="w-full bg-[#f8f9fa] min-h-screen">

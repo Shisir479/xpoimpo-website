@@ -37,11 +37,11 @@ import Pagination from "./Pagination";
 // ─── Price Quick Presets ──────────────────────────────────────────────────────
 const PRICE_PRESETS = [
   { label: "All Prices", min: 0, max: Infinity },
-  { label: "Under ৳500", min: 0, max: 500 },
-  { label: "৳500 – ৳1,500", min: 500, max: 1500 },
-  { label: "৳1,500 – ৳3,000", min: 1500, max: 3000 },
-  { label: "৳3,000 – ৳5,000", min: 3000, max: 5000 },
-  { label: "Above ৳5,000", min: 5000, max: Infinity },
+  { label: "Under $500", min: 0, max: 500 },
+  { label: "$500 – $1,500", min: 500, max: 1500 },
+  { label: "$1,500 – $3,000", min: 1500, max: 3000 },
+  { label: "$3,000 – $5,000", min: 3000, max: 5000 },
+  { label: "Above $5,000", min: 5000, max: Infinity },
 ];
 
 // ─── Discount Percentage Presets ──────────────────────────────────────────────
@@ -725,7 +725,7 @@ function ProductListingContent() {
           onClick={() => toggleSection("price")}
           className="w-full flex items-center justify-between text-sm font-bold text-gray-900 mb-3 cursor-pointer"
         >
-          <span>Price Range (৳)</span>
+          <span>Price Range ($)</span>
           {expandedSections.price ? (
             <ChevronUp className="w-4 h-4 text-gray-500" />
           ) : (
@@ -1182,7 +1182,7 @@ function ProductListingContent() {
 
                 {(priceRange.min > 0 || priceRange.max < 100000) && (
                   <span className="inline-flex items-center gap-1 bg-gray-100 text-gray-800 text-xs px-2.5 py-0.5 rounded-full font-medium">
-                    ৳{priceRange.min} - ৳{priceRange.max}
+                    ${priceRange.min} - ${priceRange.max}
                     <button
                       onClick={() => {
                         setPriceRange({ min: 0, max: 100000 });
@@ -1312,11 +1312,11 @@ function ProductListingContent() {
 
                       <div className="flex items-center justify-center sm:justify-start gap-2">
                         <span className="text-[#eb1c24] font-black text-base sm:text-lg">
-                          ৳{Math.round(p.price).toLocaleString()}
+                          ${Math.round(p.price).toLocaleString()}
                         </span>
                         {p.mrp > p.price && (
                           <span className="text-gray-400 text-xs sm:text-sm line-through">
-                            ৳{Math.round(p.mrp).toLocaleString()}
+                            ${Math.round(p.mrp).toLocaleString()}
                           </span>
                         )}
                       </div>

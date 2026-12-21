@@ -363,7 +363,7 @@ export default function DealsPage() {
                 }`}
               >
                 <TrendingDown className="w-3.5 h-3.5" />
-                <span>Under ৳300</span>
+                <span>Under $300</span>
               </button>
 
               <button
@@ -375,7 +375,7 @@ export default function DealsPage() {
                 }`}
               >
                 <TrendingDown className="w-3.5 h-3.5" />
-                <span>Under ৳500</span>
+                <span>Under $500</span>
               </button>
             </div>
 

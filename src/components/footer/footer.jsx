@@ -38,11 +38,11 @@ export default function Footer() {
     setEmailInput("");
   };
 
-  const phone = settings?.contactAndSocial?.phone || "+88 01810-185636";
+  const phone = settings?.contactAndSocial?.phone || "+1 (302) 555-0192";
   const email = settings?.contactAndSocial?.email || "support@xpoimpo.com";
   const address =
     settings?.contactAndSocial?.address ||
-    "Dhaka, Bangladesh";
+    "New York, NY, United States";
 
   return (
     <footer className="w-full bg-[#11161f] text-gray-300 font-sans select-none border-t border-gray-800">
@@ -71,7 +71,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-xs sm:text-sm text-gray-400 leading-relaxed pr-2">
-              Xpoimpo is a B2B wholesale and sourcing marketplace connecting verified manufacturers, factories, and distributors with bulk buyers across Bangladesh.
+              Xpoimpo is a US-based B2B wholesale and sourcing marketplace connecting verified manufacturers, factories, and distributors with bulk buyers across the United States and worldwide.
             </p>
 
             {/* Contact Details List */}
@@ -103,7 +103,7 @@ export default function Footer() {
 
               <li className="flex items-center gap-3 text-gray-400">
                 <Clock className="w-4 h-4 text-[#eb1c24] shrink-0" />
-                <span>Sat - Thu: 9:00 AM - 10:00 PM</span>
+                <span>Mon - Fri: 9:00 AM - 6:00 PM EST</span>
               </li>
             </ul>
           </div>
@@ -294,19 +294,21 @@ export default function Footer() {
             <div className="flex items-center gap-2 text-[11px] text-gray-400">
               <span className="hidden sm:inline font-medium text-gray-500">We Accept:</span>
               <div className="flex items-center gap-1.5 font-bold">
-                <div className="h-7 w-[46px] bg-white border border-gray-700/60 rounded flex items-center justify-center p-1">
-                  <img src="https://res.cloudinary.com/duqlhfshv/image/upload/v1789622843/c34b1744cdd3f245d55d444f74c9f9b9_qowrwo.png" />
-                </div>
-                <div className="h-7 w-[46px] bg-white border border-gray-700/60 rounded flex items-center justify-center p-1">
-                  <img src="https://download.logo.wine/logo/Nagad/Nagad-Logo.wine.png" alt="Nagad" className="w-full h-full object-contain" />
-                </div>
-                <div className="h-7 w-[46px] bg-white border border-gray-700/60 rounded flex items-center justify-center p-1">
-                  <img src="https://res.cloudinary.com/duqlhfshv/image/upload/v1789622944/vecteezy_rocket-color-logo-mobile-banking-icon_68706013_mlyiud.png" alt="Rocket" className="w-full h-full object-contain" />
-                </div>
+                <span className="px-2.5 py-1 h-7 flex items-center bg-[#161c27] border border-gray-700/60 rounded text-white text-[11px] tracking-wide">
+                  VISA
+                </span>
                 <div className="h-7 w-[46px] bg-white border border-gray-700/60 rounded flex items-center justify-center p-1">
                   <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard" className="w-full h-full object-contain" />
                 </div>
-                <span className="px-2 py-1 h-7 flex items-center bg-[#161c27] border border-gray-700/60 rounded text-gray-300 text-xs">COD</span>
+                <span className="px-2.5 py-1 h-7 flex items-center bg-[#161c27] border border-gray-700/60 rounded text-sky-300 text-[11px]">
+                  AMEX
+                </span>
+                <span className="px-2.5 py-1 h-7 flex items-center bg-[#161c27] border border-gray-700/60 rounded text-emerald-300 text-[11px]">
+                  ACH / WIRE
+                </span>
+                <span className="px-2.5 py-1 h-7 flex items-center bg-[#161c27] border border-gray-700/60 rounded text-amber-300 text-[11px]">
+                  STRIPE
+                </span>
               </div>
             </div>
           </div>

@@ -91,7 +91,7 @@ export default function TermsAndConditions() {
               </h1>
             </div>
             <p className="text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed">
-              Please review the terms that govern your use of Rong Maya. By accessing or using our website and services, you acknowledge and agree to these terms.
+              Please review the terms that govern your use of Xpoimpo. By accessing or using our website and services, you acknowledge and agree to these terms.
             </p>
           </div>
         </div>

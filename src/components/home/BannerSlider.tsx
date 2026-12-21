@@ -229,7 +229,7 @@ export default function BannerSlider({ ssrSettings }: { ssrSettings?: any }) {
               </div>
               <div>
                 <label className="text-[11px] font-bold text-gray-700 block mb-1">
-                  Target (৳)
+                  Target ($)
                 </label>
                 <input
                   type="number"

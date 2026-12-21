@@ -44,7 +44,7 @@ export default function BuyerRegisterPage() {
   const [contactNo, setContactNo] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [city, setCity] = useState("Dhaka");
+  const [city, setCity] = useState("New York");
   const [selectedCountry, setSelectedCountry] = useState<CountryOption | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -200,7 +200,7 @@ export default function BuyerRegisterPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Dhaka, Chittagong, Sylhet"
+                  placeholder="e.g. New York, Chicago, Los Angeles"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#eb1c24] focus:ring-1 focus:ring-[#eb1c24] focus:outline-none"
@@ -236,7 +236,7 @@ export default function BuyerRegisterPage() {
                 <input
                   type="tel"
                   required
-                  placeholder="+880 1XXXXXXXXX"
+                  placeholder="+1 (555) 234-5678"
                   value={contactNo}
                   onChange={(e) => setContactNo(e.target.value)}
                   className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#eb1c24] focus:ring-1 focus:ring-[#eb1c24] focus:outline-none"

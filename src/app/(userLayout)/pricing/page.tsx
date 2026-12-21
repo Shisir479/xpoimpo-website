@@ -97,9 +97,7 @@ export default function PricingPage() {
                         <span className="text-3xl font-extrabold text-gray-900 tabular-nums">
                           {Number(tier.price) === 0
                             ? "Free"
-                            : `${tier.currency === "USD" ? "$" : "৳"}${Number(
-                                tier.price
-                              ).toLocaleString()}`}
+                            : `$${Number(tier.price).toLocaleString()}`}
                         </span>
                         {Number(tier.price) > 0 && (
                           <span className="text-xs text-gray-500 font-medium">

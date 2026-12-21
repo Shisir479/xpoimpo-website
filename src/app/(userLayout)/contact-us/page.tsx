@@ -20,7 +20,6 @@ export default function ContactUs() {
       <div className="pointer-events-none absolute -top-24 left-1/2 lg:h-[600px] h-[300px] lg:w-[900px] w-[400px] -translate-x-1/2 rounded-full bg-[linear-gradient(90deg,#9747FF80_0%,#9747FF80_50%,#FFCC0080_50%,#FFCC0080_100%)] blur-3xl opacity-20" />
       {/* ===== div2 ===== */}
       <div className="text-center overflow-hidden mb-20 relative">
-        
         <h1 className="text-4xl font-bold mb-2">Contact Us</h1>
         <p className="max-w-2xl mx-auto text-[#464747]">
           We’re here to help! Reach out to our team for inquiries, support, or
@@ -39,7 +38,7 @@ export default function ContactUs() {
             height={650}
             className="object-cover rounded-xl w-full h-[400px] lg:h-[500px]"
           />
-          <Card className="absolute top-28 left-4  md:left-18 w-[300px] rounded-2xl p-6 bg-white/80 backdrop-blur-md border border-white/30 shadow-xl">
+          <Card className="absolute top-28 left-4 md:left-18 w-[300px] rounded-2xl p-6 bg-white/80 backdrop-blur-md border border-white/30 shadow-xl">
             <CardHeader>
               <CardTitle className="text-2xl font-bold text-center text-black">
                 Come See Us
@@ -54,7 +53,7 @@ export default function ContactUs() {
                     <h1 className="font-bold">Email</h1>
                     <div className="flex gap-2">
                       <Mail className="w-5 h-5 text-black shrink-0" />
-                      <p>{contactInfo?.email || 'Loading...'}</p>
+                      <p>{contactInfo?.email || "support@xpoimpo.com"}</p>
                     </div>
                   </div>
                 </div>
@@ -64,7 +63,7 @@ export default function ContactUs() {
                     <h1 className="font-bold">Phone</h1>
                     <div className="flex gap-2">
                       <Phone className="w-5 h-5 text-black shrink-0" />
-                      <p>{contactInfo?.phone || 'Loading...'}</p>
+                      <p>{contactInfo?.phone || "+1 (302) 555-0192"}</p>
                     </div>
                   </div>
                 </div>
@@ -74,18 +73,17 @@ export default function ContactUs() {
                     <h1 className="font-bold">Address</h1>
                     <div className="flex gap-2">
                       <MapPin className="w-5 h-5 text-black shrink-0" />
-                      <p>{contactInfo?.address || 'Loading...'}</p>
+                      <p>{contactInfo?.address || "New York, NY, United States"}</p>
                     </div>
                   </div>
                 </div>
-                
               </div>
             </CardContent>
           </Card>
         </div>
 
         {/* Right form card */}
-        <Card className="w-full rounded-2xl  bg-white shadow-lg">
+        <Card className="w-full rounded-2xl bg-white shadow-lg">
           <CardHeader>
             <CardTitle className="text-2xl font-bold">Get in touch</CardTitle>
           </CardHeader>
@@ -133,7 +131,7 @@ export default function ContactUs() {
         </div>
         <div className="w-full h-[400px] rounded-xl overflow-hidden shadow-lg">
           <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3652.123456789!2d91.4!3d23.0!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjPCsDAyJzAwLjAiTiA5McKwMjQnMDAuMCJF!5e0!3m2!1sen!2sbd!4v1234567890123!5m2!1sen!2sbd&q=Starline+Pump+Fatehpur+Feni+Sadar+Feni+Bangladesh"
+            src="https://www.google.com/maps?q=New+York,NY,USA&output=embed"
             width="100%"
             height="100%"
             style={{ border: 0 }}

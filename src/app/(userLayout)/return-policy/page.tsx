@@ -31,7 +31,7 @@ export default function ReturnPolicyPage() {
     settings?.returnPolicy?.description ||
     "At Xpoimpo, transparent trade terms and buyer protection are core priorities. If a wholesale shipment arrives damaged, defective, or outside agreed specifications, we provide a clear return and resolution process.";
 
-  const phoneNumber = settings?.contactAndSocial?.phone || "+880 1886-068412";
+  const phoneNumber = settings?.contactAndSocial?.phone || "+1 (302) 555-0192";
   const emailAddress =
     settings?.contactAndSocial?.email || "support@xpoimpo.com";
 

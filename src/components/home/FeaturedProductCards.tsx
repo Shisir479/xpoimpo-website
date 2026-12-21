@@ -315,7 +315,7 @@ export default function FeaturedProductCards({
                     MOQ: <strong className="text-gray-900">{moq} pcs</strong>
                   </div>
                   <div>
-                    Price: <strong className="text-gray-900">৳{Number(price).toLocaleString()}</strong>
+                    Price: <strong className="text-gray-900">${Number(price).toLocaleString()}</strong>
                   </div>
                   <div>
                     Lead Time: <strong className="text-gray-900">{p?.productInfo?.leadTime || "7 - 15 days"}</strong>
@@ -411,7 +411,7 @@ export default function FeaturedProductCards({
                       {moq} pcs
                     </td>
                     <td className="p-3.5 font-black text-gray-900">
-                      ৳{Number(price).toLocaleString()}
+                      ${Number(price).toLocaleString()}
                     </td>
                     <td className="p-3.5 text-gray-600">
                       {p?.productInfo?.leadTime || "7 - 15 days"}
@@ -504,7 +504,7 @@ export default function FeaturedProductCards({
                 </div>
                 <div>
                   <label className="font-bold text-gray-700 block mb-1">
-                    Target Price (৳)
+                    Target Price ($)
                   </label>
                   <input
                     type="number"

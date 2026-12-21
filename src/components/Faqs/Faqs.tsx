@@ -40,60 +40,60 @@ interface FaqItem {
 const DEFAULT_FAQS: FaqItem[] = [
   // Orders & Delivery
   {
-    question: "How fast will my order arrive?",
+    question: "How fast will my bulk order arrive?",
     answer:
-      "We usually deliver orders within 2–5 business days across Bangladesh. Orders inside Dhaka may arrive sooner, while delivery to other areas may take a little longer. You’ll receive your order and delivery updates through your provided contact information.",
+      "Standard wholesale deliveries arrive within 2–5 business days across the United States. Express and international freight timelines vary by supplier location and port clearance, with real-time tracking updates provided.",
     category: "Delivery & Orders",
   },
   {
-    question: "How can I track my live order status?",
+    question: "How can I track my live order or RFQ status?",
     answer:
-      "You can track your order in real time from the 'Dashboard > Order History' section. Additionally, you will receive SMS and email notifications with live courier dispatch details as soon as your order is on the way.",
+      "You can track your orders and quotations directly from your buyer dashboard. You will also receive email updates whenever suppliers submit quotes or dispatch shipments.",
     category: "Delivery & Orders",
   },
   {
     question: "Can I modify or cancel my order after placing it?",
     answer:
-      "Orders can be modified or cancelled within 10 minutes of placement before our kitchen or warehouse starts preparation. Please reach out quickly via our hotline or WhatsApp support with your Order ID.",
+      "Orders can be modified or cancelled before supplier dispatch or production begins. Please contact our support team or message your supplier directly with your Order or RFQ ID.",
     category: "Delivery & Orders",
   },
   // Payments & Refunds
   {
     question: "What payment methods do you accept?",
     answer:
-      "We accept all major payment methods including Cash on Delivery (COD), bKash, Nagad, Rocket, Visa, MasterCard, and direct Internet Banking via our secure SSL-encrypted checkout gateway.",
+      "We accept all major USD payment methods including Visa, Mastercard, American Express, ACH / Wire Transfer, and Stripe through our secure encrypted payment gateway.",
     category: "Payments & Refunds",
   },
   {
-    question: "Is online payment secure on Rong Maya?",
+    question: "Is online payment secure on Xpoimpo?",
     answer:
-      "Yes, 100% secure. All transactions are protected with bank-grade 256-bit SSL encryption and processed through certified PCI-DSS compliant payment gateways. We never store your card numbers or PINs.",
+      "Yes, 100% secure. All transactions are protected with bank-grade 256-bit SSL encryption and processed through certified PCI-DSS compliant payment gateways. We never store your card details.",
     category: "Payments & Refunds",
   },
   {
-    question: "What is your refund policy if I receive a damaged product?",
+    question: "What is your refund policy if a shipment arrives damaged?",
     answer:
-      "If you receive any damaged, incorrect, or spoiled item, report it within 24 hours of delivery. We will issue an instant replacement or full refund to your original payment method with zero hassle.",
+      "If any wholesale shipment arrives damaged, defective, or outside agreed specifications, report it with photos within 7 days of delivery for a fast replacement or refund.",
     category: "Payments & Refunds",
   },
-  // Quality & Tea Blends
+  // Quality & Products
   {
-    question: "How do you ensure the quality of your products?",
+    question: "How do you ensure supplier and product quality?",
     answer:
-      "We carefully select and review every product before it is added to our collection. From women’s clothing and cosmetics to kids’ fashion and accessories, we focus on quality, comfort, durability, and authentic product details.",
+      "Every supplier storefront goes through business verification and product review. We display clear MOQ terms, product specifications, and supplier tiers so buyers can source with confidence.",
     category: "Quality & Products",
   },
   {
-    question: "Can I customize the sweetness or brew strength in orders?",
+    question: "Can I request custom packaging or OEM branding?",
     answer:
-      "Yes! When ordering fresh tea or beverages from our live tea bars, you can specify your sweetness preference (Low Sugar, Regular, Extra Sweet) or ice levels in the order notes during checkout.",
+      "Yes! When submitting an RFQ or product inquiry, you can specify custom packaging, private-label OEM requirements, and target volume to receive tailored quotes from verified manufacturers.",
     category: "Quality & Products",
   },
   // Partnership & Wholesale
   {
-    question: "Do you offer wholesale or business partnership opportunities?",
+    question: "Do you offer wholesale or supplier partnership opportunities?",
     answer:
-      "Yes, we welcome wholesale and business partnership opportunities. If you’re interested in working with Rong Maya, please contact our support team to discuss available products, pricing, and partnership options.",
+      "Yes, manufacturers, exporters, and distributors can register as verified suppliers on Xpoimpo to showcase bulk catalogs and submit quotations to active buyers.",
     category: "Partnership & Support",
   },
   {
@@ -123,14 +123,14 @@ const TOPIC_CARDS = [
   {
     icon: CreditCard,
     title: "Payments & Billing",
-    desc: "bKash, cards, COD & instant refunds",
+    desc: "Cards, ACH, wire transfer & refunds",
     category: "Payments & Refunds",
     color: "bg-emerald-50 text-emerald-600 border-emerald-100",
   },
   {
     icon: ShieldCheck,
-    title: "Quality & Freshness",
-    desc: "100% natural ingredients & hygiene",
+    title: "Quality & Verification",
+    desc: "Verified factories & bulk standards",
     category: "Quality & Products",
     color: "bg-amber-50 text-amber-600 border-amber-100",
   },
@@ -219,9 +219,9 @@ export default function FAQPage() {
     }, 600);
   };
 
-  const phoneNumber = settings?.contactAndSocial?.phone || "+880 1886-068412";
-  const emailAddress = settings?.contactAndSocial?.email || "support@milkomart.com";
-  const address = settings?.contactAndSocial?.address || "Dhaka, Bangladesh";
+  const phoneNumber = settings?.contactAndSocial?.phone || "+1 (302) 555-0192";
+  const emailAddress = settings?.contactAndSocial?.email || "support@xpoimpo.com";
+  const address = settings?.contactAndSocial?.address || "New York, NY, United States";
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50/70 via-white to-gray-50/40 text-gray-900 pb-20 font-sans">
@@ -255,14 +255,14 @@ export default function FAQPage() {
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs font-semibold uppercase tracking-wider backdrop-blur-md mb-4">
             <HelpCircle className="w-4 h-4 " />
-            <span>24/7 Rong maya Customer Assistance</span>
+            <span>Xpoimpo Trade &amp; Customer Assistance</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight drop-shadow-sm">
             How can we help you today?
           </h1>
           <p className="mt-3 text-sm sm:text-base  max-w-2xl mx-auto font-normal leading-relaxed">
-            Find immediate answers to common questions about orders, live tea brewing, doorstep delivery, secure payments, and franchises.
+            Find immediate answers to common questions about bulk orders, RFQs, shipping, secure USD payments, and supplier memberships.
           </p>
 
           {/* Interactive Search Box */}

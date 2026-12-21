@@ -232,7 +232,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
         <div>
           <span className="text-[11px] text-gray-400 block font-medium">Wholesale Price</span>
           <span className="text-[#eb1c24] font-black text-sm sm:text-base">
-            ৳{Math.round(numericPrice).toLocaleString("en-US")}
+            ${numericPrice.toLocaleString("en-US", { maximumFractionDigits: 2 })}
           </span>
         </div>
 

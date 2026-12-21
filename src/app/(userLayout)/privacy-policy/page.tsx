@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
     "At Xpoimpo, we prioritize the protection and confidentiality of your business and account information. This Privacy Policy details how we collect, use, and safeguard your data when you browse wholesale catalogs, submit RFQs, or manage your supplier storefront.";
 
   const phoneNumber =
-    settings?.contactAndSocial?.phone || "+880 1886-068412";
+    settings?.contactAndSocial?.phone || "+1 (302) 555-0192";
   const emailAddress =
     settings?.contactAndSocial?.email || "support@xpoimpo.com";
 

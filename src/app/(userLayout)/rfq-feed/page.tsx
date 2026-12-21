@@ -6,12 +6,8 @@ import { useAppSelector } from "@/redux/hooks";
 import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
 import {
   Search,
-  Clock,
-  MapPin,
-  Send,
   PlusCircle,
   MessageSquare,
-  Package,
   X,
   RefreshCw,
   ImagePlus,
@@ -19,10 +15,10 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import CountryFlagSelect from "@/components/shared/CountryFlagSelect";
+import RfqCard from "@/components/rfq/RfqCard";
 import {
   CountryOption,
   findCountryByNameOrCode,
-  getFlagUrl,
 } from "@/data/countries";
 
 const CATEGORIES = [
@@ -73,7 +69,9 @@ export default function RFQFeedPage() {
   const [quantity, setQuantity] = useState(100);
   const [unit, setUnit] = useState("Pieces");
   const [targetPrice, setTargetPrice] = useState("");
-  const [deliveryLocation, setDeliveryLocation] = useState("Dhaka, Bangladesh");
+  const [deliveryLocation, setDeliveryLocation] = useState("New York, USA");
+  const [packaging, setPackaging] = useState("");
+  const [deadline, setDeadline] = useState("");
   const [buyerCountry, setBuyerCountry] = useState<CountryOption | null>(null);
   const [rfqImages, setRfqImages] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
@@ -207,7 +205,9 @@ export default function RFQFeedPage() {
           quantity: Number(quantity) || 1,
           unit,
           targetPrice: targetPrice ? Number(targetPrice) : undefined,
-          deliveryLocation: deliveryLocation || "Bangladesh",
+          deliveryLocation: deliveryLocation || "United States",
+          packaging: packaging.trim() || undefined,
+          deadline: deadline || undefined,
           ...(buyerCountry
             ? {
                 buyerCountry: buyerCountry.name,
@@ -234,6 +234,8 @@ export default function RFQFeedPage() {
         setTitle("");
         setDescription("");
         setTargetPrice("");
+        setPackaging("");
+        setDeadline("");
         setRfqImages([]);
         setImagePreviews([]);
         fetchRFQs();
@@ -394,183 +396,16 @@ export default function RFQFeedPage() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {filteredRfqs.map((rfq: any) => (
-              <div
+              <RfqCard
                 key={rfq._id}
-                className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs hover:border-[#eb1c24]/50 hover:shadow-md transition flex flex-col justify-between space-y-4"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="px-2.5 py-0.5 rounded-full bg-red-50 text-[#eb1c24] font-bold text-[10px] uppercase">
-                      {rfq.category}
-                    </span>
-                    <span className="text-gray-400 flex items-center gap-1 text-[11px]">
-                      <Clock size={11} />
-                      {rfq.createdAt
-                        ? new Date(rfq.createdAt).toLocaleDateString()
-                        : "Recent"}
-                    </span>
-                  </div>
-
-                  <h3 className="font-bold text-sm text-gray-900 line-clamp-2">
-                    {rfq.title}
-                  </h3>
-
-                  {Array.isArray(rfq.images) && rfq.images.length > 0 && (
-                    <div className="space-y-2">
-                      <a
-                        href={rfq.images[0]}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block w-full h-40 rounded-xl overflow-hidden border border-gray-100 bg-gray-50"
-                      >
-                        <img
-                          src={rfq.images[0]}
-                          alt={rfq.title}
-                          className="w-full h-full object-cover hover:scale-105 transition duration-300"
-                        />
-                      </a>
-                      {rfq.images.length > 1 && (
-                        <div className="flex gap-1.5 overflow-x-auto pb-0.5">
-                          {rfq.images.slice(1).map((img: string, idx: number) => (
-                            <a
-                              key={idx}
-                              href={img}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="w-12 h-12 rounded-lg overflow-hidden border border-gray-200 shrink-0"
-                            >
-                              <img
-                                src={img}
-                                alt={`${rfq.title} ${idx + 2}`}
-                                className="w-full h-full object-cover"
-                              />
-                            </a>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {(() => {
-                    const buyerCountryName =
-                      rfq.buyerCountry ||
-                      rfq.buyerId?.country ||
-                      rfq.buyerId?.address?.country ||
-                      "";
-                    const buyerCountryFlag = getFlagUrl(
-                      buyerCountryName,
-                      rfq.buyerCountryCode || rfq.buyerId?.countryCode,
-                      rfq.buyerCountryFlag || rfq.buyerId?.countryFlag
-                    );
-                    if (!buyerCountryName) return null;
-                    return (
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-100 border border-gray-200 text-[11px] font-bold text-gray-800">
-                        {buyerCountryFlag && (
-                          <img
-                            src={buyerCountryFlag}
-                            alt={buyerCountryName}
-                            className="w-4 h-3 object-cover rounded-[2px] border border-gray-200 shrink-0"
-                          />
-                        )}
-                        <span>Buyer Country: {buyerCountryName}</span>
-                      </div>
-                    );
-                  })()}
-
-                  {(isVendor || isAdmin) && rfq.buyerId && (
-                    <div className="text-xs text-gray-700 bg-red-50/40 px-3 py-2.5 rounded-xl border border-red-100 space-y-1.5">
-                      <div className="font-semibold text-gray-900">
-                        Buyer: <span className="font-bold">{rfq.buyerId.name}</span>
-                        {rfq.buyerId.companyName ? (
-                          <span className="text-gray-500 font-normal"> ({rfq.buyerId.companyName})</span>
-                        ) : null}
-                      </div>
-                      {(rfq.buyerId.contactNo || rfq.buyerId.email) && (
-                        <div className="flex flex-col gap-1 pt-1 border-t border-red-100/70">
-                          {rfq.buyerId.contactNo && (
-                            <a
-                              href={`tel:${rfq.buyerId.contactNo}`}
-                              className="text-xs font-bold text-[#eb1c24] hover:underline flex items-center gap-1.5"
-                            >
-                              <span>📞</span>
-                              <span>{rfq.buyerId.contactNo}</span>
-                            </a>
-                          )}
-                          {rfq.buyerId.email && (
-                            <a
-                              href={`mailto:${rfq.buyerId.email}`}
-                              className="text-xs font-semibold text-gray-800 hover:text-[#eb1c24] hover:underline flex items-center gap-1.5 truncate"
-                            >
-                              <span>✉️</span>
-                              <span className="truncate">{rfq.buyerId.email}</span>
-                            </a>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                  <p className="text-xs text-gray-500 line-clamp-3 leading-relaxed">
-                    {rfq.description}
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t border-gray-100 space-y-2 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-500">Required Quantity:</span>
-                    <strong className="text-gray-900">
-                      {rfq.quantity} {rfq.unit || "Pieces"}
-                    </strong>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-500">Target Price:</span>
-                    <strong className="text-[#eb1c24]">
-                      {rfq.targetPrice ? `৳${rfq.targetPrice}` : "Negotiable"}
-                    </strong>
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-gray-500">
-                    <span className="flex items-center gap-1">
-                      <MapPin size={11} className="text-gray-400" />
-                      {rfq.deliveryLocation || "Bangladesh"}
-                    </span>
-                    <span className="font-semibold text-gray-700">
-                      {rfq.proposalsCount || 0} Quotes
-                    </span>
-                  </div>
-
-                  {isVendor && (() => {
-                    const alreadyQuoted =
-                      Array.isArray(rfq.proposals) &&
-                      rfq.proposals.some(
-                        (p: any) =>
-                          userId && String(p.vendorId?._id || p.vendorId) === String(userId)
-                      );
-                    const isDisabled =
-                      rfq.canSubmitQuotation === false || alreadyQuoted;
-                    return (
-                      <button
-                        disabled={isDisabled}
-                        onClick={() => setQuotingRfq(rfq)}
-                        className={`w-full mt-2 py-2.5 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition ${
-                          isDisabled
-                            ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                            : "bg-red-50 hover:bg-[#eb1c24] text-[#eb1c24] hover:text-white cursor-pointer"
-                        }`}
-                      >
-                        <Send size={13} />
-                        <span>
-                          {rfq.canSubmitQuotation === false
-                            ? "Upgrade Tier to Quote"
-                            : alreadyQuoted
-                            ? "Already Quoted"
-                            : "Submit Quotation"}
-                        </span>
-                      </button>
-                    );
-                  })()}
-                </div>
-              </div>
+                rfq={rfq}
+                isVendor={isVendor}
+                isAdmin={isAdmin}
+                userId={userId}
+                onSubmitQuote={(r) => setQuotingRfq(r)}
+              />
             ))}
           </div>
         )}
@@ -579,7 +414,7 @@ export default function RFQFeedPage() {
       {/* Post New RFQ Modal */}
       {showPostModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b pb-3">
               <h2 className="text-lg font-black text-gray-900">
                 Post New Buying Request (RFQ)
@@ -641,7 +476,7 @@ export default function RFQFeedPage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Dhaka, Chittagong Port..."
+                    placeholder="e.g. New York, Los Angeles Port..."
                     value={deliveryLocation}
                     onChange={(e) => setDeliveryLocation(e.target.value)}
                     className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
@@ -716,7 +551,7 @@ export default function RFQFeedPage() {
                 </div>
                 <div>
                   <label className="font-bold text-gray-700 block mb-1">
-                    Target Price (৳)
+                    Target Price ($)
                   </label>
                   <input
                     type="number"
@@ -724,6 +559,32 @@ export default function RFQFeedPage() {
                     placeholder="Optional"
                     value={targetPrice}
                     onChange={(e) => setTargetPrice(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">
+                    Packaging (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Bulk / 25 kg"
+                    value={packaging}
+                    onChange={(e) => setPackaging(e.target.value)}
+                    className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">
+                    Deadline (Optional)
+                  </label>
+                  <input
+                    type="date"
+                    value={deadline}
+                    onChange={(e) => setDeadline(e.target.value)}
                     className="w-full border border-gray-200 rounded-xl p-2.5 focus:outline-none"
                   />
                 </div>
@@ -787,7 +648,7 @@ export default function RFQFeedPage() {
 
               <div>
                 <label className="font-bold text-gray-700 block mb-1">
-                  Offered Unit Price (৳) *
+                  Offered Unit Price ($) *
                 </label>
                 <input
                   type="number"

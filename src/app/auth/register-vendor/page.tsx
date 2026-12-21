@@ -58,7 +58,7 @@ export default function VendorRegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [contactNo, setContactNo] = useState("");
   const [category, setCategory] = useState(CATEGORIES[0]);
-  const [district, setDistrict] = useState("Dhaka");
+  const [district, setDistrict] = useState("New York");
   const [streetAddress, setStreetAddress] = useState("");
 
 
@@ -85,7 +85,7 @@ export default function VendorRegisterPage() {
               slug: "standard",
               description: "Annual free storefront for budding manufacturers and artisans",
               price: 0,
-              currency: "BDT",
+              currency: "USD",
               maxProducts: 10,
               maxImagesPerProduct: 4,
               features: ["Upload up to 10 products", "4 photos per product", "Standard storefront profile"],
@@ -103,7 +103,7 @@ export default function VendorRegisterPage() {
               slug: "gold",
               description: "One-time registration for established factories and wholesale traders",
               price: 2500,
-              currency: "BDT",
+              currency: "USD",
               maxProducts: 50,
               maxImagesPerProduct: 8,
               features: ["Upload up to 50 products", "8 photos per product", "Verified Gold badge", "Access to RFQ Inquiries"],
@@ -121,7 +121,7 @@ export default function VendorRegisterPage() {
               slug: "platinum",
               description: "Annual VIP tier for high-capacity manufacturers and export houses",
               price: 6000,
-              currency: "BDT",
+              currency: "USD",
               maxProducts: 200,
               maxImagesPerProduct: 12,
               features: ["Upload up to 200 products", "Priority search ranking", "VIP Platinum badge", "Unlimited inquiries"],
@@ -279,7 +279,7 @@ export default function VendorRegisterPage() {
 
                         <div className="mb-3">
                           <span className="text-2xl font-black text-gray-900">
-                            {plan.price === 0 ? "FREE" : `${plan.currency || "৳"}${plan.price.toLocaleString()}`}
+                            {plan.price === 0 ? "FREE" : `${plan.currency === "BDT" ? "$" : plan.currency || "$"}${plan.price.toLocaleString()}`}
                           </span>
                           <span className="text-[11px] text-gray-500 block font-semibold">
                             {plan.durationMonths === 12
@@ -442,7 +442,7 @@ export default function VendorRegisterPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Bangladesh Garments Wholesalers"
+                  placeholder="e.g. Apex Wholesale Supply LLC"
                   value={shopName}
                   onChange={(e) => setShopName(e.target.value)}
                   className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#eb1c24] focus:ring-1 focus:ring-[#eb1c24] focus:outline-none"
@@ -468,12 +468,12 @@ export default function VendorRegisterPage() {
 
               <div>
                 <label className="block text-xs font-bold uppercase text-gray-700 mb-1">
-                  District / City *
+                  State / City *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Dhaka"
+                  placeholder="e.g. New York, NY"
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
                   className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#eb1c24] focus:ring-1 focus:ring-[#eb1c24] focus:outline-none"
@@ -482,11 +482,11 @@ export default function VendorRegisterPage() {
 
               <div>
                 <label className="block text-xs font-bold uppercase text-gray-700 mb-1">
-                  Business Address / Market
+                  Business Address / Suite
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Islampur Road, Old Dhaka"
+                  placeholder="e.g. 1240 Market Street, Suite 400"
                   value={streetAddress}
                   onChange={(e) => setStreetAddress(e.target.value)}
                   className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#eb1c24] focus:ring-1 focus:ring-[#eb1c24] focus:outline-none"
@@ -523,7 +523,7 @@ export default function VendorRegisterPage() {
                 <input
                   type="tel"
                   required
-                  placeholder="+880 1XXXXXXXXX"
+                  placeholder="+1 (555) 234-5678"
                   value={contactNo}
                   onChange={(e) => setContactNo(e.target.value)}
                   className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:border-[#eb1c24] focus:ring-1 focus:ring-[#eb1c24] focus:outline-none"

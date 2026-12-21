@@ -28,7 +28,7 @@ import { useGetAllShopsQuery } from "@/redux/featured/shop/shopApi";
 import { useSession } from "next-auth/react";
 import { useAppSelector } from "@/redux/hooks";
 import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
-import { getFlagUrl } from "@/data/countries";
+import RfqCard from "@/components/rfq/RfqCard";
 
 export default function ClientHome({
   ssrProducts,
@@ -183,102 +183,16 @@ export default function ClientHome({
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {rfqList
             .filter((r: any) => !r.targetShopId && !r.targetProductId)
-            .map((rfq: any) => {
-              const buyerCountry =
-                rfq.buyerCountry ||
-                rfq.buyerId?.country ||
-                rfq.buyerId?.address?.country ||
-                "";
-              const buyerFlag = getFlagUrl(
-                buyerCountry,
-                rfq.buyerCountryCode || rfq.buyerId?.countryCode,
-                rfq.buyerCountryFlag || rfq.buyerId?.countryFlag
-              );
-
-              return (
-            <div
-              key={rfq._id}
-              className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs hover:border-[#eb1c24]/50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-3"
-            >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono text-gray-400 font-bold">
-                    RFQ-{String(rfq._id || "").slice(-5).toUpperCase()}
-                  </span>
-                  <span className="text-gray-400 flex items-center gap-1 text-[11px]">
-                    <Clock size={11} />{" "}
-                    {rfq.createdAt
-                      ? new Date(rfq.createdAt).toLocaleDateString()
-                      : "Recent"}
-                  </span>
-                </div>
-                {Array.isArray(rfq.images) && rfq.images.length > 0 && (
-                  <div className="w-full h-36 rounded-xl overflow-hidden border border-gray-100 bg-gray-50">
-                    <img
-                      src={rfq.images[0]}
-                      alt={rfq.title}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-                <h4 className="text-sm font-bold text-gray-900 hover:text-[#eb1c24] transition line-clamp-2">
-                  {rfq.title}
-                </h4>
-                <div className="flex items-center justify-between gap-2 text-xs text-gray-500">
-                  <span>
-                    Category: <strong className="text-gray-800">{rfq.category}</strong>
-                  </span>
-                  {buyerCountry && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 text-[11px] font-bold text-gray-800 shrink-0">
-                      {buyerFlag && (
-                        <img
-                          src={buyerFlag}
-                          alt={buyerCountry}
-                          className="w-3.5 h-2.5 object-cover rounded-[1px]"
-                        />
-                      )}
-                      <span>{buyerCountry}</span>
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-gray-100 space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-500">Required Quantity:</span>
-                  <span className="font-extrabold text-gray-900">
-                    {rfq.quantity} {rfq.unit || "Pcs"}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-gray-500">Target Budget:</span>
-                  <span className="font-bold text-[#eb1c24]">
-                    {rfq.targetPrice ? `৳${rfq.targetPrice}` : "Negotiable"}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-gray-500">
-                  <span className="flex items-center gap-1">
-                    <MapPin size={11} className="text-gray-400" />{" "}
-                    {rfq.deliveryLocation || buyerCountry || "Bangladesh"}
-                  </span>
-                </div>
-
-                <div className="pt-1">
-                  <Link
-                    href="/rfq-feed"
-                    className="w-full py-2.5 bg-red-50 hover:bg-[#eb1c24] text-[#eb1c24] hover:text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition duration-200"
-                  >
-                    <span>Quote / Send Offer</span>
-                    <ArrowRight size={13} />
-                  </Link>
-                </div>
-              </div>
-            </div>
-              );
-            })}
+            .map((rfq: any) => (
+              <RfqCard
+                key={rfq._id}
+                rfq={rfq}
+                ctaHref="/rfq-feed"
+              />
+            ))}
         </div>
       </section>
       )}
@@ -341,14 +255,14 @@ export default function ClientHome({
               const shopName = shop.basicInfo?.name || "Verified Supplier";
               const shopDesc = shop.basicInfo?.description || "Wholesale manufacturer and exporter on Xpoimpo";
               const rawCity = shop.shopAddress?.city;
-              let city = "Bangladesh";
+              let city = "United States";
               if (rawCity) {
                 if (typeof rawCity === "object") {
-                  city = [rawCity.streetAddress, rawCity.district].filter(Boolean).join(", ") || "Bangladesh";
+                  city = [rawCity.streetAddress, rawCity.district].filter(Boolean).join(", ") || "United States";
                 } else if (typeof rawCity === "string" && rawCity.trim().startsWith("{")) {
                   try {
                     const parsed = JSON.parse(rawCity);
-                    city = [parsed.streetAddress, parsed.district].filter(Boolean).join(", ") || "Bangladesh";
+                    city = [parsed.streetAddress, parsed.district].filter(Boolean).join(", ") || "United States";
                   } catch {
                     city = rawCity;
                   }

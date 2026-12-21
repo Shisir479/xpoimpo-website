@@ -48,6 +48,8 @@ export default function PostRfqLandingPage() {
   const [unit, setUnit] = useState("Pieces");
   const [targetPrice, setTargetPrice] = useState("");
   const [deliveryLocation, setDeliveryLocation] = useState("");
+  const [packaging, setPackaging] = useState("");
+  const [deadline, setDeadline] = useState("");
   const [description, setDescription] = useState("");
   const [buyerCountry, setBuyerCountry] = useState<CountryOption | null>(null);
   const [rfqImages, setRfqImages] = useState<File[]>([]);
@@ -149,7 +151,9 @@ export default function PostRfqLandingPage() {
           unit,
           targetPrice: targetPrice ? Number(targetPrice) : undefined,
           deliveryLocation:
-            deliveryLocation || activeCountry?.name || "Bangladesh",
+            deliveryLocation || activeCountry?.name || "United States",
+          packaging: packaging.trim() || undefined,
+          deadline: deadline || undefined,
           description,
           ...(activeCountry
             ? {
@@ -177,6 +181,8 @@ export default function PostRfqLandingPage() {
         setQuantity("");
         setTargetPrice("");
         setDeliveryLocation("");
+        setPackaging("");
+        setDeadline("");
         setDescription("");
         setRfqImages([]);
         setImagePreviews([]);
@@ -322,7 +328,7 @@ export default function PostRfqLandingPage() {
               <input
                 type="text"
                 required
-                placeholder="e.g. Dhaka Port, Chittagong, New York"
+                placeholder="e.g. Los Angeles Port, New York, Chicago"
                 value={deliveryLocation}
                 onChange={(e) => setDeliveryLocation(e.target.value)}
                 className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:border-[#eb1c24]"
@@ -355,9 +361,9 @@ export default function PostRfqLandingPage() {
               />
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
               <label className="font-bold text-gray-700 block mb-1">
-                Target Price (৳)
+                Target Price ($)
               </label>
               <input
                 type="number"
@@ -365,6 +371,31 @@ export default function PostRfqLandingPage() {
                 placeholder="e.g. 250"
                 value={targetPrice}
                 onChange={(e) => setTargetPrice(e.target.value)}
+                className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:border-[#eb1c24]"
+              />
+            </div>
+
+            <div>
+              <label className="font-bold text-gray-700 block mb-1">
+                Packaging (Optional)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Bulk / 25 kg"
+                value={packaging}
+                onChange={(e) => setPackaging(e.target.value)}
+                className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:border-[#eb1c24]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="font-bold text-gray-700 block mb-1">
+                Quotation Deadline (Optional)
+              </label>
+              <input
+                type="date"
+                value={deadline}
+                onChange={(e) => setDeadline(e.target.value)}
                 className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:border-[#eb1c24]"
               />
             </div>
