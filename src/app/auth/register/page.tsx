@@ -14,7 +14,7 @@ export default function RegisterLandingPage() {
         <div className="text-center space-y-3">
           <Link href="/" className="inline-block">
             <h1 className="text-3xl sm:text-4xl font-black text-[#eb1c24] tracking-tight">
-              RongMaya B2B Marketplace
+              Xpoimpo B2B Marketplace
             </h1>
           </Link>
           <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900">

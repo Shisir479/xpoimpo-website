@@ -160,8 +160,8 @@ export default function BannerSlider({ ssrSettings }: { ssrSettings?: any }) {
 
       {/* ── Dark Gradient Overlay + B2B Hero & Quick RFQ Card ── */}
       <div className="absolute inset-0 z-[15] bg-gradient-to-l from-black/80 via-black/65 to-black/45 pointer-events-none" />
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center py-12 lg:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center w-full">
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center py-8 sm:py-12 lg:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center w-full">
           {/* Left: Quick RFQ Form Card */}
           <form
             onSubmit={(e) => {
@@ -173,7 +173,7 @@ export default function BannerSlider({ ssrSettings }: { ssrSettings?: any }) {
               if (rfqPrice) params.set("price", rfqPrice);
               router.push(`/post-rfq?${params.toString()}`);
             }}
-            className="order-2 lg:order-1 lg:col-span-5 bg-white rounded-xl p-6 sm:p-8 shadow-2xl space-y-5 text-left"
+            className="order-2 lg:order-1 lg:col-span-5 bg-white rounded-xl p-5 sm:p-8 shadow-2xl space-y-4 sm:space-y-5 text-left"
           >
             <div>
               <h2 className="text-lg sm:text-xl font-black text-gray-900">
@@ -258,36 +258,36 @@ export default function BannerSlider({ ssrSettings }: { ssrSettings?: any }) {
           </form>
 
           {/* Right: B2B Hero Headline & Stats */}
-          <div className="order-1 lg:order-2 lg:col-span-7 text-white space-y-4 lg:pl-8">
-            <p className="text-xs font-bold uppercase tracking-widest text-red-400">
+          <div className="order-1 lg:order-2 lg:col-span-7 text-white space-y-3 sm:space-y-4 lg:pl-8 min-w-0">
+            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-red-400">
               Global B2B Wholesale Marketplace
             </p>
-            <h1 className="text-4xl xl:text-5xl font-black leading-tight tracking-tight">
+            <h1 className="text-2xl sm:text-4xl xl:text-5xl font-black leading-tight tracking-tight">
               Direct Sourcing from Verified Factories &amp; Suppliers
             </h1>
-            <p className="text-sm text-gray-200 max-w-xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-gray-200 max-w-xl leading-relaxed">
               Connect directly with manufacturers, exporters, and wholesale traders. Post your buying requirements and receive competitive quotations.
             </p>
-            <div className="flex items-center gap-10 pt-4 border-t border-white/15">
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck className="w-6 h-6 text-[#eb1c24]" />
-                <div>
-                  <div className="text-lg font-black">Verified</div>
-                  <div className="text-[11px] text-gray-300">Factories &amp; Shops</div>
+            <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-10 pt-4 border-t border-white/15">
+              <div className="flex items-start sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+                <ShieldCheck className="w-4 h-4 sm:w-6 sm:h-6 text-[#eb1c24] shrink-0 mt-0.5 sm:mt-0" />
+                <div className="min-w-0">
+                  <div className="text-sm sm:text-lg font-black leading-tight">Verified</div>
+                  <div className="text-[10px] sm:text-[11px] text-gray-300 leading-tight">Factories &amp; Shops</div>
                 </div>
               </div>
-              <div className="flex items-center gap-2.5">
-                <Globe className="w-6 h-6 text-[#eb1c24]" />
-                <div>
-                  <div className="text-lg font-black">Global</div>
-                  <div className="text-[11px] text-gray-300">B2B Trade Network</div>
+              <div className="flex items-start sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+                <Globe className="w-4 h-4 sm:w-6 sm:h-6 text-[#eb1c24] shrink-0 mt-0.5 sm:mt-0" />
+                <div className="min-w-0">
+                  <div className="text-sm sm:text-lg font-black leading-tight">Global</div>
+                  <div className="text-[10px] sm:text-[11px] text-gray-300 leading-tight">B2B Trade Network</div>
                 </div>
               </div>
-              <div className="flex items-center gap-2.5">
-                <PackageCheck className="w-6 h-6 text-[#eb1c24]" />
-                <div>
-                  <div className="text-lg font-black">Bulk</div>
-                  <div className="text-[11px] text-gray-300">Direct Quotations</div>
+              <div className="flex items-start sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+                <PackageCheck className="w-4 h-4 sm:w-6 sm:h-6 text-[#eb1c24] shrink-0 mt-0.5 sm:mt-0" />
+                <div className="min-w-0">
+                  <div className="text-sm sm:text-lg font-black leading-tight">Bulk</div>
+                  <div className="text-[10px] sm:text-[11px] text-gray-300 leading-tight">Direct Quotations</div>
                 </div>
               </div>
             </div>

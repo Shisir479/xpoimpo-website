@@ -36,6 +36,13 @@ export const HomeService = {
       return (res?.data ?? []).slice(0, 10);
     } catch { return []; }
   },
+
+  getShops: async (limit = 30) => {
+    try {
+      const res = await fetchApi<{ data: any[] }>(`/shop?limit=${limit}`);
+      return Array.isArray(res?.data) ? res.data : [];
+    } catch { return []; }
+  },
   
   // Note: we can map getDiscounted / getDeals internally if needed, or Client can do it by passing allProducts
 };

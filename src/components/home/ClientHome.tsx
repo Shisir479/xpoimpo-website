@@ -35,12 +35,14 @@ export default function ClientHome({
   ssrCategories,
   ssrSettings,
   ssrFeatured,
+  ssrShops,
 }: {
   ssrProducts?: any[];
   ssrTopReviewed?: any[];
   ssrCategories?: any[];
   ssrSettings?: any;
   ssrFeatured?: any[];
+  ssrShops?: any[];
 }) {
   const { data: queryProducts } = useGetAllProductsLimitedQuery(
     { limit: 20 },
@@ -49,11 +51,19 @@ export default function ClientHome({
   const { data: shopsData } = useGetAllShopsQuery(undefined);
 
   const allProducts = ssrProducts ?? queryProducts;
-  const suppliers = Array.isArray(shopsData?.data)
+  const liveSuppliers = Array.isArray(shopsData?.data)
     ? shopsData.data
     : Array.isArray(shopsData)
     ? shopsData
     : [];
+  const suppliers = (
+    liveSuppliers.length > 0 ? liveSuppliers : ssrShops ?? []
+  ).filter((s: any) => s?.status !== "inactive");
+  const explicitRankedCount = suppliers.filter(
+    (s: any) => typeof s?.sortOrder === "number" && s.sortOrder < 999999
+  ).length;
+  const homeSupplierLimit =
+    explicitRankedCount > 3 ? Math.min(explicitRankedCount, 6) : 3;
 
   const { data: session } = useSession();
   const currentUser = useAppSelector(selectCurrentUser);
@@ -289,7 +299,7 @@ export default function ClientHome({
           </div>
 
           <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 lg:pb-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible">
-            {suppliers.slice(0, 3).map((shop: any, idx: number) => {
+            {suppliers.slice(0, homeSupplierLimit).map((shop: any, idx: number) => {
               const shopId = shop._id || shop.id || idx;
               const shopName = shop.basicInfo?.name || "Verified Supplier";
               const shopDesc = shop.basicInfo?.description || "Wholesale manufacturer and exporter on Xpoimpo";

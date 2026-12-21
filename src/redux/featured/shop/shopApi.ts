@@ -5,7 +5,7 @@ const shopApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getAllShops: builder.query<any, void>({
       query: () => ({
-        url: "/shop",
+        url: "/shop?limit=200",
         method: "GET",
       }),
       transformResponse: (response: { data: any }) => response.data,

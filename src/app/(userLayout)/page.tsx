@@ -15,6 +15,7 @@ export default async function HomePage() {
   let categories: any[] = [];
   let settings: any = {};
   let featured: any[] = [];
+  let shops: any[] = [];
 
   try {
     const results = await Promise.allSettled([
@@ -23,6 +24,7 @@ export default async function HomePage() {
       HomeService.getCategories(),
       HomeService.getSettings(),
       HomeService.getFeaturedProducts(30),
+      HomeService.getShops(30),
     ]);
 
     if (results[0].status === "fulfilled" && results[0].value) allProducts = results[0].value;
@@ -30,6 +32,7 @@ export default async function HomePage() {
     if (results[2].status === "fulfilled" && results[2].value) categories = results[2].value;
     if (results[3].status === "fulfilled" && results[3].value) settings = results[3].value;
     if (results[4].status === "fulfilled" && results[4].value) featured = results[4].value;
+    if (results[5].status === "fulfilled" && results[5].value) shops = results[5].value;
   } catch (error) {
     console.error("HomePage SSR load error handled:", error);
   }
@@ -41,6 +44,7 @@ export default async function HomePage() {
       ssrCategories={categories}
       ssrSettings={settings}
       ssrFeatured={featured}
+      ssrShops={shops}
     />
   );
 }

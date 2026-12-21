@@ -63,7 +63,7 @@ const getLocalCart = () => {
 };
 
 // ─── Main Navbar Component ──────────────────────────────────────────────────
-export default function Navbar() {
+export default function Navbar({ ssrSettings }: { ssrSettings?: any }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileCatOpen, setIsMobileCatOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
@@ -74,13 +74,6 @@ export default function Navbar() {
   const [isTier2UserDropdownOpen, setIsTier2UserDropdownOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const [guestCartCount, setGuestCartCount] = useState(0);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 240);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   const catDropdownRef = useRef<HTMLDivElement>(null);
   const userDropdownRef = useRef<HTMLDivElement>(null);
@@ -89,7 +82,11 @@ export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const dispatch = useAppDispatch();
-  const { data: settings } = useGetSettingsQuery();
+  const hasSsrSettings = Boolean(ssrSettings && Object.keys(ssrSettings).length > 0);
+  const { data: querySettings } = useGetSettingsQuery(undefined, {
+    skip: hasSsrSettings,
+  });
+  const settings = hasSsrSettings ? ssrSettings : querySettings;
   const { data: session } = useSession();
   const currentUser = useAppSelector(selectCurrentUser);
   const [logoutMutation, { isLoading: isLogoutLoading }] = useLogoutMutation();
@@ -251,40 +248,29 @@ export default function Navbar() {
 
 
       {/* ═══════════════════════════════════════════════════════════════
-          STICKY HEADER (Tier 2 & Tier 3 stick to top of page on scroll)
+          TIER 1 ▸ Top Utility Bar (Scrolls naturally out of view)
       ═══════════════════════════════════════════════════════════════ */}
-      <header
-        className={
-          scrolled
-            ? "fixed top-0 left-0 right-0 z-50 w-full bg-white shadow-md select-none animate-in slide-in-from-top duration-300 ease-out"
-            : "relative z-50 w-full bg-white shadow-xs select-none"
-        }
-      >
-        {/* ═══════════════════════════════════════════════════════════════
-            TIER 1 ▸ Top Utility Bar
-        ═══════════════════════════════════════════════════════════════ */}
-        <div
-          className={
-            scrolled
-              ? "hidden"
-              : "hidden lg:block w-full bg-gray-50 border-b border-gray-100 text-xs font-medium text-gray-600"
-          }
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between">
-            <span>Global B2B Wholesale &amp; Direct Sourcing Marketplace</span>
-            <div className="flex items-center gap-5">
-              <Link href="/pricing" className="hover:text-[#eb1c24] transition">
-                Supplier Plans
-              </Link>
-              <Link href="/post-rfq" className="hover:text-[#eb1c24] transition">
-                Post Buying Request
-              </Link>
-              <Link href="/shops" className="hover:text-[#eb1c24] transition">
-                Verified Suppliers
-              </Link>
-            </div>
+      <div className="hidden lg:block w-full bg-gray-50 border-b border-gray-100 text-xs font-medium text-gray-600 select-none">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between">
+          <span>Global B2B Wholesale &amp; Direct Sourcing Marketplace</span>
+          <div className="flex items-center gap-5">
+            <Link href="/pricing" className="hover:text-[#eb1c24] transition">
+              Supplier Plans
+            </Link>
+            <Link href="/post-rfq" className="hover:text-[#eb1c24] transition">
+              Post Buying Request
+            </Link>
+            <Link href="/shops" className="hover:text-[#eb1c24] transition">
+              Verified Suppliers
+            </Link>
           </div>
         </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          STICKY HEADER (Smooth native CSS sticky without layout jump)
+      ═══════════════════════════════════════════════════════════════ */}
+      <header className="sticky top-0 z-50 w-full bg-white shadow-sm select-none">
         {/* ═══════════════════════════════════════════════════════════════
             TIER 2 ▸ Top White Nav Bar (Logo + Links + Sign In)
         ═══════════════════════════════════════════════════════════════ */}
@@ -310,6 +296,7 @@ export default function Navbar() {
                     height={160}
                     className="h-14 sm:h-16 md:h-20 w-auto object-contain"
                     priority
+                    unoptimized={settings.logo.startsWith("http://")}
                   />
                 ) : (
                   <span className="text-xl sm:text-3xl lg:text-[34px] font-black tracking-tight text-red-600 font-sans">
@@ -601,6 +588,7 @@ export default function Navbar() {
                 width={150}
                 height={48}
                 className="h-18  w-auto object-contain"
+                unoptimized={settings.logo.startsWith("http://")}
               />
             ) : (
               <span className="text-2xl font-black tracking-tight text-red-600 font-sans">

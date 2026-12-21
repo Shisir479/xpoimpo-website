@@ -28,8 +28,15 @@ export default function ShopsPage() {
     return <p className="text-red-500 text-sm">Failed to load shops.</p>;
   }
 
-  // Filter shops
-  const filteredShops = shopsData.filter((shop: any) => {
+  // Filter shops (hide inactive and preserve backend sortOrder -> isFeaturedShop -> createdAt)
+  const shopList = Array.isArray(shopsData)
+    ? shopsData
+    : Array.isArray((shopsData as any)?.data)
+    ? (shopsData as any).data
+    : [];
+
+  const filteredShops = shopList.filter((shop: any) => {
+    if (shop?.status === "inactive") return false;
     const name = shop?.basicInfo?.name?.toLowerCase?.() || "";
     const address = shop?.shopAddress
       ? `${shop.shopAddress.streetAddress} ${shop.shopAddress.city} ${shop.shopAddress.state} ${shop.shopAddress.country}`.toLowerCase()
@@ -73,10 +80,16 @@ export default function ShopsPage() {
                   className="w-12 h-12 rounded-full object-cover"
                 />
                 <div className="flex-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-[16px] font-bold">
                       {shop?.basicInfo?.name ?? "Unnamed Shop"}
                     </h3>
+                    {shop?.isFeaturedShop && (
+                      <Badge className="text-[10px] bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-50 inline-flex items-center gap-1">
+                        <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                        Top Vendor
+                      </Badge>
+                    )}
                     <Badge
                       variant="secondary"
                       className={`text-xs capitalize ${shop?.status === "active"
