@@ -38,11 +38,13 @@ export default function AuthForm({ type }: AuthFormProps) {
   const { handleRegister, handleLogin } = useAuthHandlers();
   const router = useRouter();
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [selectedRole, setSelectedRole] = useState<"customer" | "sr">("customer");
 
   const onSubmit = async (data: FormData) => {
     setError("");
+    setLoading(true);
     try {
       if (type === "register") {
         const payload: any = {
@@ -66,6 +68,8 @@ export default function AuthForm({ type }: AuthFormProps) {
       }
     } catch (err: any) {
       setError(err.message || "Something went wrong");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -165,8 +169,23 @@ export default function AuthForm({ type }: AuthFormProps) {
 
           {error && <p className="text-red-500 text-sm">{error}</p>}
           {/* submit btn  */}
-          <Button type="submit" className="w-full bg-[#eb1c24] hover:bg-[#c71118] text-white font-bold rounded-sm py-2.5">
-            {type === "register" ? "Register" : "Login"}
+          <Button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-[#eb1c24] hover:bg-[#c71118] text-white font-bold rounded-sm py-2.5 disabled:opacity-60 flex items-center justify-center gap-2"
+          >
+            {loading && (
+              <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            )}
+            <span>
+              {loading
+                ? type === "register"
+                  ? "Registering..."
+                  : "Logging in..."
+                : type === "register"
+                ? "Register"
+                : "Login"}
+            </span>
           </Button>
         </form>
         {/* reg / login link */}
