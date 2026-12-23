@@ -375,7 +375,7 @@ export default function Navbar({ ssrSettings }: { ssrSettings?: any }) {
                           </Link>
                         ) : (userRole === "admin" || userRole === "super-admin") ? (
                           <a
-                            href="http://localhost:3001/admin"
+                            href={process.env.NEXT_PUBLIC_ADMIN_URL || "https://xpoimpo-admin.vercel.app"}
                             className="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 transition-colors"
                           >
                             <LayoutDashboard className="w-3.5 h-3.5 text-red-600" />
@@ -633,7 +633,7 @@ export default function Navbar({ ssrSettings }: { ssrSettings?: any }) {
                     </Link>
                   ) : (userRole === "admin" || userRole === "super-admin") ? (
                     <a
-                      href="http://localhost:3001/admin"
+                      href={process.env.NEXT_PUBLIC_ADMIN_URL || "https://xpoimpo-admin.vercel.app"}
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="flex items-center justify-center gap-2 w-full py-2 px-3 text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors"
                     >

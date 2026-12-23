@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { Send, X, CheckCircle2, ImagePlus, Trash2, Eye, EyeOff } from "lucide-react";
 import CountryFlagSelect from "@/components/shared/CountryFlagSelect";
 import { CountryOption, findCountryByNameOrCode } from "@/data/countries";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 
 const CATEGORIES = [
   "Apparel & Accessories",
@@ -38,8 +39,7 @@ export default function PostRfqLandingPage() {
     currentUser?._id ||
     currentUser?.id;
 
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+  const baseUrl = getApiBaseUrl();
 
   // Empty RFQ form fields
   const [title, setTitle] = useState("");

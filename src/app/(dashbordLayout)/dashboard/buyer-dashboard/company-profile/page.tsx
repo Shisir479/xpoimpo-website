@@ -8,6 +8,7 @@ import { useGetSingleUserQuery } from "@/redux/featured/user/userApi";
 import { Building2, Save, User, Phone, Mail, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import toast from "react-hot-toast";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 
 export default function BuyerCompanyProfilePage() {
   const { data: session } = useSession();
@@ -54,7 +55,7 @@ export default function BuyerCompanyProfilePage() {
     setSaving(true);
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/user/${userId}`,
+        `${getApiBaseUrl()}/user/${userId}`,
         {
           method: "PATCH",
           credentials: "include",

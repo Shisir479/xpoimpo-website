@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 import {
   Search,
   Building2,
@@ -90,7 +91,7 @@ export default function ClientHome({
     async function loadRfqs() {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/rfq`
+          `${getApiBaseUrl()}/rfq`
         );
         const json = await res.json();
         const list = Array.isArray(json?.data)

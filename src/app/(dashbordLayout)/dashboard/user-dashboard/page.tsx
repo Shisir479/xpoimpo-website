@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { useAppSelector } from "@/redux/hooks";
 import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
 import { selectWishlistItems } from "@/redux/featured/wishlist/wishlistSlice";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 import { Button } from "@/components/ui/button";
 import {
   MessageSquare,
@@ -41,7 +42,7 @@ export default function BuyerDashboardPage() {
     async function loadMyRfqs() {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/rfq`,
+          `${getApiBaseUrl()}/rfq`,
           {
             credentials: "include",
             headers: {

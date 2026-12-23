@@ -8,6 +8,7 @@ import { Building2, ArrowRight, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import CountryFlagSelect from "@/components/shared/CountryFlagSelect";
 import { CountryOption } from "@/data/countries";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 
 const SOURCING_CATEGORIES = [
   "Garments & Apparel",
@@ -73,7 +74,7 @@ export default function BuyerRegisterPage() {
       };
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/auth/register-buyer`,
+        `${getApiBaseUrl()}/auth/register-buyer`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

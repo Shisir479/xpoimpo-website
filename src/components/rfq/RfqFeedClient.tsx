@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useAppSelector } from "@/redux/hooks";
 import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 import {
   Search,
   PlusCircle,
@@ -97,8 +98,7 @@ export default function RfqFeedClient({
       return;
     }
     if (!token) return;
-    const apiBase =
-      process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+    const apiBase = getApiBaseUrl();
     fetch(`${apiBase}/auth/me`, {
       headers: { Authorization: `Bearer ${token}` },
     })
@@ -147,8 +147,7 @@ export default function RfqFeedClient({
   const [deliveryTimeDays, setDeliveryTimeDays] = useState("14");
   const [note, setNote] = useState("");
 
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+  const baseUrl = getApiBaseUrl();
 
   const fetchRFQs = useCallback(
     async (silent = false) => {

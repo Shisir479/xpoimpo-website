@@ -11,6 +11,7 @@ import { useGetAllProductsLimitedQuery } from "@/redux/featured/product/productA
 import type { IProduct } from "@/types/product";
 import { CheckCircle2, Download, Plus, X, Send } from "lucide-react";
 import toast from "react-hot-toast";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 
 /* ---------- safe access helpers ---------- */
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -150,8 +151,7 @@ export default function FeaturedProductCards({
     e.preventDefault();
     if (quoteTargets.length === 0) return;
     setSubmittingQuote(true);
-    const baseUrl =
-      process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+    const baseUrl = getApiBaseUrl();
     try {
       await Promise.all(
         quoteTargets.map((p: any) => {

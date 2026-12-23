@@ -1,6 +1,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 
-const baseURL = process.env.NEXT_PUBLIC_BASE_API;
+const baseURL = getApiBaseUrl();
 
 export const baseApi = createApi({
   reducerPath: "baseApi",

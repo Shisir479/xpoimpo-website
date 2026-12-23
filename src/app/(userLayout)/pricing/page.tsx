@@ -3,13 +3,13 @@
 import React, { useEffect, useState } from "react";
 import { Check, ArrowRight, ShieldCheck, Globe, Headphones } from "lucide-react";
 import Link from "next/link";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 
 export default function PricingPage() {
   const [tiers, setTiers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+  const baseUrl = getApiBaseUrl();
 
   useEffect(() => {
     const fetchTiers = async () => {

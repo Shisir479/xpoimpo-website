@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Store, ArrowRight, ShieldCheck, DollarSign, CreditCard, Upload, Image as ImageIcon, X, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 
 const CATEGORIES = [
   "Garments & Apparel",
@@ -68,7 +69,7 @@ export default function VendorRegisterPage() {
     async function fetchTiers() {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/vendor-tiers?active=true`
+          `${getApiBaseUrl()}/vendor-tiers?active=true`
         );
         const data = await res.json();
         if (data.success && Array.isArray(data.data) && data.data.length > 0) {
@@ -199,7 +200,7 @@ export default function VendorRegisterPage() {
       );
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/auth/register-vendor`,
+        `${getApiBaseUrl()}/auth/register-vendor`,
         {
           method: "POST",
           body: formData,

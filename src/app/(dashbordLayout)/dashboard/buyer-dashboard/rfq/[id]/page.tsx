@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useAppSelector } from "@/redux/hooks";
 import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 import {
   ArrowLeft,
   Award,
@@ -27,8 +28,7 @@ export default function BuyerRfqQuotesPage() {
     (session as any)?.accessToken ||
     (session as any)?.user?.accessToken;
 
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+  const baseUrl = getApiBaseUrl();
 
   const [rfq, setRfq] = useState<any>(null);
   const [loading, setLoading] = useState(true);

@@ -13,6 +13,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 
 const CATEGORIES = [
   "Apparel & Accessories",
@@ -54,8 +55,7 @@ export default function BuyerMyRFQsPage() {
   const [deliveryLocation, setDeliveryLocation] = useState("Dhaka, Bangladesh");
   const [description, setDescription] = useState("");
 
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+  const baseUrl = getApiBaseUrl();
 
   const fetchMyRfqs = useCallback(async () => {
     setLoading(true);

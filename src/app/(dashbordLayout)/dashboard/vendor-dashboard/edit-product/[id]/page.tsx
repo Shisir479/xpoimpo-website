@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Save } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 
 const UNITS = ["Piece", "KG", "Ton", "Meter", "Liter", "Box", "Carton", "Set", "Dozen"];
 
@@ -45,7 +46,7 @@ export default function VendorEditProductPage() {
       if (!productId) return;
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/product/${productId}`
+          `${getApiBaseUrl()}/product/${productId}`
         );
         const json = await res.json();
         const prod = json?.data || json;
@@ -104,7 +105,7 @@ export default function VendorEditProductPage() {
       };
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/product/update-product/${productId}`,
+        `${getApiBaseUrl()}/product/update-product/${productId}`,
         {
           method: "PATCH",
           headers: {

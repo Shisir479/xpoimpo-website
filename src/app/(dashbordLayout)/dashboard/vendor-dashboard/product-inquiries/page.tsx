@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 
 export default function VendorProductInquiriesPage() {
   const { data: session } = useSession();
@@ -53,8 +54,7 @@ export default function VendorProductInquiriesPage() {
   const [deliveryTimeDays, setDeliveryTimeDays] = useState("14");
   const [note, setNote] = useState("");
 
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+  const baseUrl = getApiBaseUrl();
 
   const fetchInquiries = useCallback(async () => {
     setLoading(true);

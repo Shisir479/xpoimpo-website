@@ -61,7 +61,8 @@ export default function AuthForm({ type }: AuthFormProps) {
         if (userRole === "vendor" || userRole === "seller") {
           router.push("/dashboard/vendor-dashboard");
         } else if (userRole === "admin" || userRole === "super-admin") {
-          window.location.href = "http://localhost:3001/admin";
+          window.location.href =
+            process.env.NEXT_PUBLIC_ADMIN_URL || "https://xpoimpo-admin.vercel.app";
         } else {
           router.push("/");
         }

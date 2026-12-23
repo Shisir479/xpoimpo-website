@@ -27,6 +27,7 @@ import clsx from 'clsx';
 import { IProduct } from '@/types/product';
 import ProductCard from '@/components/product/ProductCard';
 import { trackViewItem, trackAddToCart, trackAddToWishlist } from '@/utils/gtm';
+import { getApiBaseUrl } from '@/lib/apiConfig';
 
 // ---------- helpers ----------
 const normalizeText = (v: unknown): string =>
@@ -169,8 +170,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
       return;
     }
     if (!token) return;
-    const apiBase =
-      process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+    const apiBase = getApiBaseUrl();
     fetch(`${apiBase}/auth/me`, {
       headers: { Authorization: `Bearer ${token}` },
     })
@@ -1016,9 +1016,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                       }
                       setSendingInquiry(true);
                       try {
-                        const baseUrl =
-                          process.env.NEXT_PUBLIC_BASE_API ||
-                          "http://localhost:5000/api/v1";
+                        const baseUrl = getApiBaseUrl();
                         const formData = new FormData();
                         formData.append(
                           "data",

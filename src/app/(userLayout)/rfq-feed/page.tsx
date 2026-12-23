@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import type { Metadata } from "next";
 import { authOptions } from "@/lib/authOptions";
 import RfqFeedClient from "@/components/rfq/RfqFeedClient";
+import { SERVER_API_URL } from "@/lib/apiConfig";
 
 export const dynamic = "force-dynamic";
 
@@ -13,8 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RFQFeedPage() {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+  const baseUrl = SERVER_API_URL;
 
   let initialRfqs: any[] = [];
   let initialHasSsr = false;

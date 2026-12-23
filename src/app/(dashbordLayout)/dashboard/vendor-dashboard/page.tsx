@@ -8,6 +8,7 @@ import { useAppSelector } from "@/redux/hooks";
 import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
 import { useGetAllShopsQuery } from "@/redux/featured/shop/shopApi";
 import { useGetAllProductsLimitedQuery } from "@/redux/featured/product/productApi";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 import { Button } from "@/components/ui/button";
 import {
   Package,
@@ -44,7 +45,7 @@ export default function VendorDashboardPage() {
     async function loadRfqs() {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/rfq`,
+          `${getApiBaseUrl()}/rfq`,
           {
             credentials: "include",
             headers: {

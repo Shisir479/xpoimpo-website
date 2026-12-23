@@ -1,4 +1,6 @@
-export const NEXT_PUBLIC_BASE_API = process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1";
+import { SERVER_API_URL } from "@/lib/apiConfig";
+
+export const NEXT_PUBLIC_BASE_API = SERVER_API_URL;
 
 export async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${NEXT_PUBLIC_BASE_API}${endpoint}`;

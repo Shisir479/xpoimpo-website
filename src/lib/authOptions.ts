@@ -2,6 +2,7 @@
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import type { NextAuthOptions } from "next-auth";
+import { SERVER_API_URL } from "./apiConfig";
 
 function normalizeRole(role: unknown) {
   if (typeof role !== "string") return "customer";
@@ -28,7 +29,7 @@ export const authOptions: NextAuthOptions = {
 
         try {
           const res = await fetch(
-            `${process.env.NEXT_PUBLIC_BASE_API}/auth/login`,
+            `${SERVER_API_URL}/auth/login`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -70,7 +71,8 @@ export const authOptions: NextAuthOptions = {
             walletPoint: u.walletPoint ?? 0,
             accessToken,
           } as any;
-        } catch {
+        } catch (err) {
+          console.error("Credentials auth error:", err);
           return null;
         }
       },
@@ -83,7 +85,7 @@ export const authOptions: NextAuthOptions = {
       if (account?.provider === "google") {
         try {
           const res = await fetch(
-            `${process.env.NEXT_PUBLIC_BASE_API}/auth/login/provider`,
+            `${SERVER_API_URL}/auth/login/provider`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -150,5 +152,5 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
   },
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET || "xpoimpo-nextauth-default-secret-change-in-prod",
 };

@@ -8,6 +8,7 @@ import { useGetAllShopsQuery } from "@/redux/featured/shop/shopApi";
 import { Button } from "@/components/ui/button";
 import { Store, Upload, Save, MapPin, Phone, Globe } from "lucide-react";
 import toast from "react-hot-toast";
+import { getApiBaseUrl } from "@/lib/apiConfig";
 
 export default function VendorShopProfilePage() {
   const { data: session } = useSession();
@@ -100,7 +101,7 @@ export default function VendorShopProfilePage() {
       formData.append("data", JSON.stringify(payload));
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_API || "http://localhost:5000/api/v1"}/shop/update-shop/${myShop._id}/${userId}`,
+        `${getApiBaseUrl()}/shop/update-shop/${myShop._id}/${userId}`,
         {
           method: "PATCH",
           headers: {
