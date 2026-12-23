@@ -268,29 +268,6 @@ export default function BannerSlider({ ssrSettings }: { ssrSettings?: any }) {
             <p className="text-xs sm:text-sm text-gray-200 max-w-xl leading-relaxed">
               Connect directly with manufacturers, exporters, and wholesale traders. Post your buying requirements and receive competitive quotations.
             </p>
-            <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-10 pt-4 border-t border-white/15">
-              <div className="flex items-start sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
-                <ShieldCheck className="w-4 h-4 sm:w-6 sm:h-6 text-[#eb1c24] shrink-0 mt-0.5 sm:mt-0" />
-                <div className="min-w-0">
-                  <div className="text-sm sm:text-lg font-black leading-tight">Verified</div>
-                  <div className="text-[10px] sm:text-[11px] text-gray-300 leading-tight">Factories &amp; Shops</div>
-                </div>
-              </div>
-              <div className="flex items-start sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
-                <Globe className="w-4 h-4 sm:w-6 sm:h-6 text-[#eb1c24] shrink-0 mt-0.5 sm:mt-0" />
-                <div className="min-w-0">
-                  <div className="text-sm sm:text-lg font-black leading-tight">Global</div>
-                  <div className="text-[10px] sm:text-[11px] text-gray-300 leading-tight">B2B Trade Network</div>
-                </div>
-              </div>
-              <div className="flex items-start sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
-                <PackageCheck className="w-4 h-4 sm:w-6 sm:h-6 text-[#eb1c24] shrink-0 mt-0.5 sm:mt-0" />
-                <div className="min-w-0">
-                  <div className="text-sm sm:text-lg font-black leading-tight">Bulk</div>
-                  <div className="text-[10px] sm:text-[11px] text-gray-300 leading-tight">Direct Quotations</div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>

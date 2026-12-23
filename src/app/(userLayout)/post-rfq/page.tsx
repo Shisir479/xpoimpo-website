@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useSession, signIn } from "next-auth/react";
 import { useAppSelector } from "@/redux/hooks";
 import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { Send, X, CheckCircle2, ImagePlus, Trash2 } from "lucide-react";
+import { Send, X, CheckCircle2, ImagePlus, Trash2, Eye, EyeOff } from "lucide-react";
 import CountryFlagSelect from "@/components/shared/CountryFlagSelect";
 import { CountryOption, findCountryByNameOrCode } from "@/data/countries";
 
@@ -62,7 +62,11 @@ export default function PostRfqLandingPage() {
   const [regEmail, setRegEmail] = useState("");
   const [regPhone, setRegPhone] = useState("");
   const [regCompany, setRegCompany] = useState("");
+  const [regDesignation, setRegDesignation] = useState("");
+  const [regBusinessType, setRegBusinessType] = useState("Wholesaler / Distributor");
+  const [regBuyerCategory, setRegBuyerCategory] = useState("Garments & Apparel");
   const [regPassword, setRegPassword] = useState("");
+  const [showRegPassword, setShowRegPassword] = useState(false);
   const [regCountry, setRegCountry] = useState<CountryOption | null>(null);
   const [regLoading, setRegLoading] = useState(false);
 
@@ -229,6 +233,9 @@ export default function PostRfqLandingPage() {
           email: regEmail,
           contactNo: regPhone,
           companyName: regCompany,
+          designation: regDesignation,
+          businessType: regBusinessType,
+          buyerCategory: regBuyerCategory,
           password: regPassword,
           role: "buyer",
           country: regCountry.name,
@@ -241,7 +248,12 @@ export default function PostRfqLandingPage() {
       if (json.success) {
         const newToken = json?.data?.accessToken || json?.accessToken;
         const newUserId = json?.data?.user?._id || json?.data?._id;
-        toast.success("Buyer account created! Posting your RFQ...");
+        await signIn("credentials", {
+          email: regEmail,
+          password: regPassword,
+          redirect: false,
+        });
+        toast.success("Buyer account created & logged in! Posting your RFQ...");
         setShowRegModal(false);
         await submitRfqRequest(newToken, newUserId, regCountry);
       } else {
@@ -264,15 +276,12 @@ export default function PostRfqLandingPage() {
           <p className="text-xs sm:text-sm text-gray-500 max-w-xl mx-auto">
             Tell verified manufacturers and wholesalers what you need and receive competitive quotations directly.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 text-[11px] font-bold text-gray-700">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-3 text-[11px] font-bold text-gray-700">
             <div className="bg-gray-50 border border-gray-200/80 rounded-xl py-2 px-3">
               ✅ Verified Factories
             </div>
             <div className="bg-gray-50 border border-gray-200/80 rounded-xl py-2 px-3">
               ⚡ Direct Supplier Quotes
-            </div>
-            <div className="bg-gray-50 border border-gray-200/80 rounded-xl py-2 px-3">
-              🆓 100% Free for Buyers
             </div>
           </div>
         </div>
@@ -514,11 +523,42 @@ export default function PostRfqLandingPage() {
               />
               <input
                 type="text"
-                placeholder="Company / Organization Name"
+                required
+                placeholder="Company / Organization Name *"
                 value={regCompany}
                 onChange={(e) => setRegCompany(e.target.value)}
                 className="w-full border rounded-xl p-2.5 outline-none focus:border-[#eb1c24]"
               />
+              <input
+                type="text"
+                required
+                placeholder="Designation / Role in Company *"
+                value={regDesignation}
+                onChange={(e) => setRegDesignation(e.target.value)}
+                className="w-full border rounded-xl p-2.5 outline-none focus:border-[#eb1c24]"
+              />
+              <select
+                value={regBusinessType}
+                onChange={(e) => setRegBusinessType(e.target.value)}
+                className="w-full border rounded-xl p-2.5 outline-none focus:border-[#eb1c24] bg-white"
+              >
+                <option value="Wholesaler / Distributor">Wholesaler / Distributor</option>
+                <option value="Retailer / Shop">Retailer / Shop</option>
+                <option value="Manufacturer / Factory">Manufacturer / Factory</option>
+                <option value="Exporter / Importer">Exporter / Importer</option>
+                <option value="Corporate Buyer">Corporate Buyer</option>
+              </select>
+              <select
+                value={regBuyerCategory}
+                onChange={(e) => setRegBuyerCategory(e.target.value)}
+                className="w-full border rounded-xl p-2.5 outline-none focus:border-[#eb1c24] bg-white"
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
               <CountryFlagSelect
                 label="Country & Flag"
                 placeholder="Select your country"
@@ -526,15 +566,25 @@ export default function PostRfqLandingPage() {
                 onChange={(c) => setRegCountry(c)}
                 required
               />
-              <input
-                type="password"
-                required
-                minLength={6}
-                placeholder="Password (min 6 chars) *"
-                value={regPassword}
-                onChange={(e) => setRegPassword(e.target.value)}
-                className="w-full border rounded-xl p-2.5 outline-none focus:border-[#eb1c24]"
-              />
+              <div className="relative">
+                <input
+                  type={showRegPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  placeholder="Password (min 6 chars) *"
+                  value={regPassword}
+                  onChange={(e) => setRegPassword(e.target.value)}
+                  className="w-full border rounded-xl p-2.5 pr-10 outline-none focus:border-[#eb1c24]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowRegPassword((p) => !p)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 cursor-pointer"
+                  aria-label="Toggle Password"
+                >
+                  {showRegPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
               <button
                 type="submit"
                 disabled={regLoading}
