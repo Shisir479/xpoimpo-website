@@ -294,12 +294,12 @@ export default function Navbar({ ssrSettings }: { ssrSettings?: any }) {
                     alt="Logo"
                     width={200}
                     height={160}
-                    className="h-14 sm:h-16 md:h-20 w-auto object-contain"
+                    className="h-16 sm:h-20 w-auto object-cover"
                     priority
                     unoptimized={settings.logo.startsWith("http://")}
                   />
                 ) : (
-                  <span className="text-xl sm:text-3xl lg:text-[34px] font-black tracking-tight text-red-600 font-sans">
+                  <span className="text-2xl sm:text-3xl lg:text-[34px] font-black tracking-tight text-red-600 font-sans">
                     Xpoimpo
                   </span>
                 )}
