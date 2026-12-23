@@ -589,7 +589,7 @@ export default function RfqFeedClient({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <CountryFlagSelect
-                    label="Buyer Country & Flag"
+                    label="Buyer Country"
                     placeholder="Auto from account / select"
                     value={buyerCountry?.name || ""}
                     onChange={(c) => setBuyerCountry(c)}

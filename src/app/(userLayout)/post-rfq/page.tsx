@@ -322,7 +322,7 @@ export default function PostRfqLandingPage() {
 
             <div>
               <CountryFlagSelect
-                label="Buyer Country & Flag"
+                label="Buyer Country"
                 placeholder="Auto from account / select country"
                 value={buyerCountry?.name || ""}
                 onChange={(c) => setBuyerCountry(c)}

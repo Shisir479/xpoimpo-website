@@ -17,7 +17,7 @@ export default function CountryFlagSelect({
   value,
   onChange,
   required = true,
-  label = "Buyer Country & Flag",
+  label = "Buyer Country",
   placeholder = "Select your country",
   className = "",
 }: CountryFlagSelectProps) {

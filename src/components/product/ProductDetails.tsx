@@ -1097,7 +1097,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <CountryFlagSelect
-                        label="Buyer Country & Flag"
+                        label="Buyer Country"
                         placeholder="Auto from account / select"
                         value={inquiryCountry?.name || ""}
                         onChange={setInquiryCountry}
