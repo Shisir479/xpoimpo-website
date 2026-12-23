@@ -39,11 +39,6 @@ const buyerNavGroups = [
         href: "/dashboard/buyer-dashboard/rfqs",
         icon: MessageSquare,
       },
-      {
-        label: "Sourcing Wishlist",
-        href: "/dashboard/wishlistItems",
-        icon: Heart,
-      },
     ],
   },
   {
