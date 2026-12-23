@@ -432,36 +432,6 @@ export default function FeaturedProductCards({
             </tbody>
           </table>
         </div>
-
-        {/* Bottom Action Bar */}
-        <div className="bg-[#111827] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-          <div className="flex items-center gap-2 font-semibold">
-            <CheckCircle2 size={15} className="text-[#eb1c24]" />
-            <span>{selectedIds.length} items selected</span>
-          </div>
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => {
-                const selected = displayProducts.filter((p) =>
-                  selectedIds.includes(productId(p))
-                );
-                openQuoteModal(selected);
-              }}
-              className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-sm bg-[#eb1c24] hover:bg-[#c71118] text-white font-bold transition cursor-pointer text-center"
-            >
-              Add Selected to Quote →
-            </button>
-            <button
-              type="button"
-              onClick={handleExportCSV}
-              className="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-sm border border-white/25 hover:bg-white/10 text-white font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
-            >
-              <Download size={13} />
-              <span>Export CSV</span>
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Request Quotation Modal (Single or Bulk Selected Products) */}
