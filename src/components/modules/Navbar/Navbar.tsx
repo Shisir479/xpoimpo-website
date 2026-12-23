@@ -392,7 +392,7 @@ export default function Navbar({ ssrSettings }: { ssrSettings?: any }) {
                           </Link>
                         )}
                         <Link
-                          href="/dashboard/profile"
+                          href="/dashboard/buyer-dashboard/company-profile"
                           onClick={() => setIsTier2UserDropdownOpen(false)}
                           className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-gray-700 hover:bg-red-50 hover:text-[#eb1c24] transition-colors"
                         >
@@ -653,7 +653,7 @@ export default function Navbar({ ssrSettings }: { ssrSettings?: any }) {
 
                   <div className="grid grid-cols-2 gap-2">
                     <Link
-                      href="/dashboard/profile"
+                      href="/dashboard/buyer-dashboard/company-profile"
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="py-2 text-center text-xs font-semibold text-white bg-[#eb1c24] rounded-lg hover:bg-[#d0171f] transition-colors"
                     >
