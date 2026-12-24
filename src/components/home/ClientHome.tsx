@@ -19,6 +19,7 @@ import {
   Users,
   ChevronRight,
   Globe2,
+  Globe,
 } from "lucide-react";
 import BannerSlider from "@/components/home/BannerSlider";
 import CategoryRail from "@/components/home/CategoryRail";
@@ -170,23 +171,29 @@ export default function ClientHome({
       {/* ── 6. LATEST BUYING REQUESTS (RFQ FEED - VENDORS ONLY) ── */}
       {canViewRfqFeed && rfqList.length > 0 && (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-gray-200/80 pb-3">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#eb1c24] uppercase tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-[#eb1c24] animate-pulse" />
+        <div className="bg-gradient-to-r from-red-50/90 via-white to-red-50/60 border border-red-200 rounded-2xl p-5 sm:p-6 shadow-xs flex items-center justify-between gap-4">
+          <div className="space-y-2.5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eb1c24] text-white text-[11px] font-extrabold uppercase tracking-wider shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-white animate-ping" />
               Live Marketplace
             </span>
-            <h2 className="text-lg sm:text-2xl font-black text-gray-900 tracking-tight animate-pulse">
+            <h2 className="text-xl sm:text-3xl font-black text-gray-900 tracking-tight">
               Latest Buying Requests (RFQ Feed)
             </h2>
+            <div>
+              <Link
+                href="/rfq-feed"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#eb1c24] hover:bg-[#c71118] text-white text-xs sm:text-sm font-bold transition shadow-sm"
+              >
+                <span>View All Buying Requests</span>
+                <ArrowRight size={15} />
+              </Link>
+            </div>
           </div>
-          <Link
-            href="/rfq-feed"
-            className="text-xs sm:text-sm font-bold text-[#eb1c24] hover:text-[#c71118] flex items-center gap-1 transition"
-          >
-            <span>View All Buying Requests</span>
-            <ArrowRight size={15} />
-          </Link>
+
+          <div className="hidden sm:flex items-center justify-center w-20 h-20 rounded-full bg-red-100/70 border border-red-200 text-[#eb1c24] shrink-0">
+            <Globe className="w-10 h-10 animate-pulse" />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -204,17 +211,17 @@ export default function ClientHome({
       )}
 
       {/* ── 7. FEATURED PRODUCTS (WHOLESALE SHOWCASE) ── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+      {/* <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
 
         <FeaturedProductCards ssrFeatured={ssrFeatured} />
-      </section>
+      </section> */}
 
       {/* ── 8. OUR PRODUCTS (B2B WHOLESALE CATALOG) ── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-gray-200/80 pb-3">
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
-              Our Products
+              All Products
             </h2>
             <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
               Browse wholesale items from verified suppliers
@@ -236,163 +243,6 @@ export default function ClientHome({
       </section>
 
       {/* ── 9. FEATURED SUPPLIERS ── */}
-      {suppliers.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-gray-200/80 pb-3">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
-                Featured Verified Suppliers &amp; Factories
-              </h2>
-              <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                Connect directly with verified wholesale manufacturers
-              </p>
-            </div>
-            <Link
-              href="/shops"
-              className="text-sm font-semibold text-gray-600 hover:text-[#eb1c24] transition-colors"
-            >
-              View all →
-            </Link>
-          </div>
-
-          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 lg:pb-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible">
-            {suppliers.slice(0, homeSupplierLimit).map((shop: any, idx: number) => {
-              const shopId = shop._id || shop.id || idx;
-              const shopName = shop.basicInfo?.name || "Verified Supplier";
-              const shopDesc = shop.basicInfo?.description || "Wholesale manufacturer and exporter on Xpoimpo";
-              const rawCity = shop.shopAddress?.city;
-              let city = "United States";
-              if (rawCity) {
-                if (typeof rawCity === "object") {
-                  city = [rawCity.streetAddress, rawCity.district].filter(Boolean).join(", ") || "United States";
-                } else if (typeof rawCity === "string" && rawCity.trim().startsWith("{")) {
-                  try {
-                    const parsed = JSON.parse(rawCity);
-                    city = [parsed.streetAddress, parsed.district].filter(Boolean).join(", ") || "United States";
-                  } catch {
-                    city = rawCity;
-                  }
-                } else {
-                  city = rawCity;
-                }
-              }
-              const logo = shop.logo;
-              const cover = shop.bannerImg || shop.coverImg || shop.coverImage;
-              const tier = String(shop.tier || "Verified");
-              const tierLower = tier.toLowerCase();
-              const tierStyle =
-                tierLower === "gold"
-                  ? "bg-amber-50 text-amber-700 border-amber-200"
-                  : tierLower === "silver"
-                  ? "bg-slate-100 text-slate-700 border-slate-200"
-                  : "bg-emerald-50 text-emerald-700 border-emerald-200";
-              const sinceYear = shop.createdAt
-                ? new Date(shop.createdAt).getFullYear()
-                : null;
-              const shopHref = `/product-listing?shopId=${shopId}&shopName=${encodeURIComponent(shopName)}`;
-
-              return (
-                <Link
-                  key={shopId}
-                  href={shopHref}
-                  className="group shrink-0 w-[82%] sm:w-[60%] lg:w-auto snap-start bg-white rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col justify-between"
-                >
-                  <div>
-                    {/* Storefront Cover Header */}
-                    <div className="h-32 sm:h-40 lg:h-44 relative bg-gray-900 overflow-hidden">
-                      {cover ? (
-                        <Image
-                          src={cover}
-                          alt={`${shopName} cover`}
-                          fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-300"
-                          unoptimized
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center text-gray-600">
-                          <Store size={36} />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Overlapping Circular Logo & Tier Badge */}
-                    <div className="px-5 -mt-8 relative z-10 flex items-end justify-between gap-2">
-                      <div className="w-16 h-16 rounded-full bg-white border-2 border-white shadow-md flex items-center justify-center overflow-hidden relative shrink-0">
-                        {logo ? (
-                          <Image
-                            src={logo}
-                            alt={shopName}
-                            fill
-                            className="object-contain"
-                            unoptimized
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gray-50 text-gray-600 flex items-center justify-center">
-                            <Store size={20} />
-                          </div>
-                        )}
-                      </div>
-
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide border ${tierStyle}`}
-                      >
-                        <ShieldCheck size={11} />
-                        {tier}
-                      </span>
-                    </div>
-
-                    {/* Store Name & Location */}
-                    <div className="px-5 pt-3">
-                      <h4 className="font-bold text-base text-gray-900 group-hover:text-[#eb1c24] transition-colors line-clamp-1">
-                        {shopName}
-                      </h4>
-                      <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5 line-clamp-1">
-                        <MapPin size={12} className="text-gray-400 shrink-0" />
-                        <span className="truncate">{city}</span>
-                      </p>
-                    </div>
-
-                    {/* 3-Column Stats Row */}
-                    <div className="mx-4 lg:mx-5 mt-3 lg:mt-4 py-2 lg:py-3 border-t border-b border-gray-100 grid grid-cols-3 gap-2 text-center">
-                      <div>
-                        <div className="text-xs font-extrabold text-gray-900 uppercase">
-                          {tier}
-                        </div>
-                        <div className="text-[10px] text-gray-500 mt-0.5">
-                          Membership
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs font-extrabold text-gray-900">
-                          {Array.isArray(shop.products) ? shop.products.length : "Bulk"}
-                        </div>
-                        <div className="text-[10px] text-gray-500 mt-0.5">
-                          Catalog
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs font-extrabold text-gray-900">
-                          &lt; 4 hrs
-                        </div>
-                        <div className="text-[10px] text-gray-500 mt-0.5">
-                          Response
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="px-4 pb-4 pt-3 lg:px-5 lg:pb-5 lg:pt-4">
-                    <div className="w-full py-2.5 rounded-sm border border-gray-300 text-gray-900 group-hover:bg-[#eb1c24] group-hover:text-white group-hover:border-[#eb1c24] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
-                      <span>Visit Storefront</span>
-                      <ArrowRight size={13} />
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
       {/* ── 9. BECOME A SUPPLIER CTA ── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-gradient-to-r from-red-600 to-[#c71118] text-white rounded-3xl p-8 sm:p-12 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">

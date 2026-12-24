@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { usePathname } from "next/navigation";
-import { Home, Layers, Package, Store, User } from "lucide-react";
+import { Home, Headphones, User } from "lucide-react";
 import { ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { useAppSelector } from "@/redux/hooks";
 import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
 
-type NavKey = "home" | "categories" | "products" | "suppliers" | "account";
+type NavKey = "home" | "support" | "account";
 
 type NavItem = {
   key: NavKey;
@@ -44,14 +44,12 @@ export default function MobileBottomNav() {
 
   const items: NavItem[] = useMemo(
     () => [
-      { key: "home", label: "Home", icon: <Home size={18} />, href: "/" },
-      { key: "categories", label: "Categories", icon: <Layers size={18} />, href: "/category" },
-      { key: "products", label: "Products", icon: <Package size={18} />, href: "/product-listing" },
-      { key: "suppliers", label: "Suppliers", icon: <Store size={18} />, href: "/shops" },
+      { key: "home", label: "Home", icon: <Home size={20} />, href: "/" },
+      { key: "support", label: "Support", icon: <Headphones size={20} />, href: "/contact-us" },
       {
         key: "account",
         label: isLoggedIn ? "Account" : "Sign In",
-        icon: <User size={18} />,
+        icon: <User size={20} />,
         href: accountHref,
       },
     ],
@@ -59,8 +57,8 @@ export default function MobileBottomNav() {
   );
 
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-lg lg:hidden">
-      <ul className="grid grid-cols-5">
+    <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] lg:hidden">
+      <ul className="grid grid-cols-3">
         {items.map((it) => {
           const isActive =
             it.href === "/" ? pathname === "/" : pathname.startsWith(it.href);
@@ -68,14 +66,15 @@ export default function MobileBottomNav() {
             <li key={it.key}>
               <Link
                 href={it.href}
-                className={`flex flex-col items-center justify-center py-2.5 transition-colors ${
+                aria-label={it.label}
+                className={`flex flex-col items-center justify-center py-3 transition-colors ${
                   isActive
                     ? "text-[#eb1c24]"
                     : "text-gray-700 hover:text-[#eb1c24]"
                 }`}
               >
                 {it.icon}
-                <span className="text-[11px] font-semibold mt-1">{it.label}</span>
+                <span className="text-[10px] font-semibold mt-1">{it.label}</span>
               </Link>
             </li>
           );

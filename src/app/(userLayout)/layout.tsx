@@ -1,6 +1,7 @@
 import Footer from "@/components/footer/footer";
 import Navbar from "@/components/modules/Navbar/Navbar";
 import TrustFeaturesBar from "@/components/shared/TrustFeaturesBar";
+import MobileBottomNav from "@/components/home/MobileBottomNav";
 import { HomeService } from "@/services/home.service";
 
 const UserLayout = async ({ children }: { children: React.ReactNode }) => {
@@ -16,6 +17,7 @@ const UserLayout = async ({ children }: { children: React.ReactNode }) => {
 
       <TrustFeaturesBar />
       <Footer />
+      <MobileBottomNav />
     </div>
   );
 };
